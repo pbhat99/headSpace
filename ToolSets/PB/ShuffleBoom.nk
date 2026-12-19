@@ -1,0 +1,16 @@
+set cut_paste_input [stack 0]
+version 12.2 v6
+push $cut_paste_input
+NoOp {
+ name ShuffleBoom
+ knobChanged "n = nuke.thisNode()\nn\['sOut'].setEnabled(False)\n\nif n.input(0) == None:\n  print ('no input')\nelse:\n  print ('input is ' + n.input(0).name())\n  n\['sOut'].setEnabled(True)\n"
+ selected true
+ xpos 3840
+ ypos 1679
+ addUserKnob {20 User l "Shuffle Boom" t "by Prasannakuma T Bhat\npbhat99@gmail.com"}
+ addUserKnob {6 alphaFromAlpha l "shuffle alpha from RGBA layer?" +STARTLINE}
+ addUserKnob {26 ""}
+ addUserKnob {22 sOut l "Shuffle Them All" T "layers = \[]\ncrypto = \[]\n\nn = nuke.thisNode()\nnode = nuke.activeViewer().node().input(nuke.activeViewer().activeInput())\n\nchannels = node.channels()\nlayers = list( set(\[channel.split('.')\[0] for channel in channels]) )\nlayers.sort()\nif 'rgba' in layers:\n   layers.remove('rgba')\nfor i in layers:\n   if i.startswith('crypto'):\n       crypto.append(i)\n\nlayers = list(set(layers) - set(crypto))\nlayers.sort()\n\n\nxpos = node.knob('xpos').value() - (len(layers) * 50 )\nypos = node.knob('ypos').value() + 100\n\n\nfor layer in layers:\n  \n    try:\n        shuffle = nuke.createNode('Shuffle2')\n        shuffle.setInput(0,n)\n        shuffle\['in1'].setValue(layer)\n        shuffle\['label'].setValue('\[value in1]')\n        shuffle\['postage_stamp'].setValue(True)\n        shuffle\['xpos'].setValue(xpos)\n        shuffle\['ypos'].setValue(ypos)\n        xpos = xpos + 100\n\n        p = filter(lambda x: x.startswith(layer), channels) \n        while 4 > len(p) : p.append(p\[0]) #adds single channel to fill\n        layers_out = \['rgba.red', 'rgba.green', 'rgba.blue', 'rgba.alpha',]\n        mapping = zip(\[0, 0, 0, -1], p , layers_out)\n        shuffle\[\"mappings\"].setValue(mapping)\n\n        if n.knob('alphaFromAlpha').value() == True :\n           shuffle\['in2'].setValue('rgba')\n           shuffle\[\"mappings\"].setValue(\[('rgba.alpha', 'rgba.alpha')])\n          \n    except:\n        shuffle = nuke.createNode('Shuffle')\n        shuffle.setInput(0,n)\n        shuffle\['in'].setValue(layer)\n        shuffle\['label'].setValue('\[value in]')\n        shuffle\['postage_stamp'].setValue(True)\n        if n.knob('alphaFromAlpha').value() == True :\n           shuffle\['in2'].setValue('alpha')\n           shuffle\['alpha'].setValue('red2')\n\n\nif not crypto == \[]:\n  with nuke.Root():\n    cryptomatte = nuke.createNode('Cryptomatte')\n    cryptomatte.setInput(0,n)\n    cryptomatte\['xpos'].setValue(xpos)\n    cryptomatte\['ypos'].setValue(ypos + 25 )\n\n     \nnuke.delete(nuke.thisNode())\n  \n" +STARTLINE}
+ addUserKnob {26 text l "" +STARTLINE}
+ addUserKnob {26 text_1 l "" +STARTLINE T "(c) Prasannakumar T Bhat\nv0.5"}
+}

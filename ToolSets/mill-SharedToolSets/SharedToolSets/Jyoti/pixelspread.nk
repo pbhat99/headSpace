@@ -1,0 +1,298 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push 0
+push $cut_paste_input
+Group {
+inputs 2
+name PIXELSPREAD1
+tile_color 0xff6c09ff
+note_font "DejaVu Sans"
+note_font_size 15
+note_font_color 0xffffffff
+selected true
+xpos -37477
+ypos 3107
+addUserKnob {20 User l "Pixel Spread"}
+addUserKnob {4 type l "Spread Type" M {WarpUV}}
+addUserKnob {7 spread l "Spread Amout" R 0 10}
+spread 6
+addUserKnob {7 insideMatte l "Inside Matte" R 1 10}
+insideMatte 6
+addUserKnob {41 filter T STMap1.filter}
+addUserKnob {26 ""}
+addUserKnob {41 maskChannelMask l "Spread Mask" -STARTLINE T BlurUV.maskChannelMask}
+addUserKnob {26 ""}
+addUserKnob {6 premult l Premultiply +STARTLINE}
+}
+Input {
+inputs 0
+name Matte
+xpos -461
+ypos 392
+number 1
+}
+Dot {
+name Dot2
+xpos -427
+ypos 496
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+xpos -461
+ypos 642
+}
+set Nc7ada70 [stack 0]
+Dot {
+name Dot3
+xpos -427
+ypos 699
+}
+set N264bf1d0 [stack 0]
+Dot {
+name Dot11
+xpos -427
+ypos 1247
+}
+push $N264bf1d0
+Input {
+inputs 0
+name Color
+selected true
+xpos -696
+ypos 389
+}
+Dot {
+name Dot1
+xpos -662
+ypos 493
+}
+set N51b3e220 [stack 0]
+Copy {
+inputs 2
+from0 rgba.alpha
+to0 rgba.alpha
+name Copy3
+xpos -696
+ypos 689
+}
+set N5fce3c00 [stack 0]
+Dot {
+name Dot5
+xpos -521
+ypos 742
+}
+FilterErode {
+size {{parent.insideMatte}}
+name FilterErode2
+xpos -549
+ypos 803
+}
+FilterErode {
+size {{parent.FilterErode2.size}}
+filter gaussian
+name FilterErode1
+xpos -555
+ypos 836
+}
+Premult {
+name Premult1
+xpos -555
+ypos 887
+}
+Dot {
+name Dot9
+xpos -521
+ypos 1106
+}
+push $N5fce3c00
+Dot {
+name Dot10
+xpos -1088
+ypos 1070
+hide_input true
+}
+set N31dec2f0 [stack 0]
+Input {
+inputs 0
+name SpreadMask
+xpos -1122
+ypos 386
+number 2
+}
+Dot {
+name Dot7
+xpos -1088
+ypos 497
+}
+Dot {
+name Dot4
+xpos -1088
+ypos 818
+}
+push $Nc7ada70
+push $N51b3e220
+Shuffle {
+red black
+green black
+blue black
+alpha black
+name Shuffle2
+xpos -978
+ypos 489
+}
+Ramp {
+output {-rgba.red rgba.green -rgba.blue -rgba.alpha}
+p0 {0 0}
+p1 {0 {input.height}}
+name Y
+xpos -978
+ypos 546
+}
+Ramp {
+output {rgba.red -rgba.green -rgba.blue -rgba.alpha}
+p0 {0 0}
+p1 {{input.width} 0}
+name X
+xpos -978
+ypos 591
+}
+Copy {
+inputs 2
+from0 rgba.red
+to0 rgba.alpha
+name Copy2
+xpos -978
+ypos 636
+}
+Premult {
+name Premult2
+xpos -978
+ypos 740
+}
+Blur {
+inputs 1+1
+channels rgba
+size {{parent.spread}}
+maskChannelInput -rgba.alpha
+name BlurUV
+xpos -978
+ypos 814
+}
+Unpremult {
+name Unpremult1
+xpos -978
+ypos 840
+}
+set Neb034110 [stack 0]
+push $Nc7ada70
+Dot {
+name Dot6
+xpos -1088
+ypos 901
+hide_input true
+}
+STMap {
+inputs 2
+channels rgb
+uv rgb
+blur_scale 0
+name STMap2
+xpos -978
+ypos 897
+}
+push $Neb034110
+push $N5fce3c00
+STMap {
+inputs 2
+channels rgb
+uv rgb
+blur_scale 0
+filter Mitchell
+name STMap1
+xpos -696
+ypos 870
+}
+set N5f7e6e20 [stack 0]
+Dot {
+name Dot8
+xpos -800
+ypos 933
+}
+Copy {
+inputs 2
+from0 rgba.red
+to0 rgba.alpha
+name Copy1
+xpos -978
+ypos 923
+}
+Dilate {
+channels alpha
+size -1
+name Dilate1
+xpos -978
+ypos 961
+}
+Premult {
+name Premult4
+xpos -978
+ypos 1019
+}
+push $N31dec2f0
+Merge2 {
+inputs 2
+name Merge2
+xpos -978
+ypos 1066
+}
+Copy {
+inputs 2
+from0 rgba.alpha
+to0 rgba.alpha
+name Copy4
+xpos -978
+ypos 1107
+}
+push $N5f7e6e20
+Premult {
+name Premult3
+xpos -696
+ypos 925
+}
+Switch {
+inputs 2
+which {{1-parent.premult}}
+name Switch1
+xpos -696
+ypos 1113
+}
+Merge2 {
+inputs 2
+name Merge1
+xpos -696
+ypos 1179
+}
+Copy {
+inputs 2
+from0 rgba.alpha
+to0 rgba.alpha
+name Copy5
+xpos -696
+ypos 1237
+}
+Output {
+name Output1
+xpos -696
+ypos 1313
+}
+Viewer {
+frame_range 1-60
+viewerProcess "MillView (default)"
+name Viewer1
+xpos -868
+ypos 840
+}
+end_group

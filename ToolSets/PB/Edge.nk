@@ -1,0 +1,166 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+Group {
+name Edge
+selected true
+xpos 90
+ypos 2262
+addUserKnob {20 Controls l controls}
+addUserKnob {6 xor +STARTLINE}
+xor true
+addUserKnob {41 erodeIN l "erode in" t "erode the source alpha" T Dilate2.size}
+addUserKnob {41 InBlur l "in blure" T Blur36.size}
+addUserKnob {41 erodeOUT l "erode out" T Dilate1.size}
+addUserKnob {41 OutBlur l "out blur" T Blur37.size}
+addUserKnob {26 invert}
+addUserKnob {41 erode T Dilate3.size}
+addUserKnob {41 finalBLUR l "blur all" T Blur38.size}
+addUserKnob {26 ""}
+addUserKnob {41 mask t "\[]" T Multiply21.disable}
+addUserKnob {41 blurmask l "blure mask" T Blur2.size}
+}
+Input {
+inputs 0
+name HoldOut_matte
+note_font "Bitstream Vera Sans Bold Bold Bold Bold Bold Bold Bold"
+xpos -641
+ypos 484
+number 1
+}
+Clamp {
+name Clamp1
+selected true
+xpos -641
+ypos 508
+}
+Blur {
+size 2
+name Blur2
+xpos -641
+ypos 553
+}
+Input {
+inputs 0
+name sourceAlpha
+xpos -451
+ypos -4
+}
+Dot {
+name Dot70
+xpos -417
+ypos 81
+}
+Dot {
+name Dot69
+xpos -417
+ypos 161
+}
+set Nc37a8b0 [stack 0]
+Dilate {
+size -68
+name Dilate2
+label "IN erode"
+xpos -539
+ypos 219
+hide_input true
+lifetimeStart 1
+lifetimeEnd 81
+}
+Blur {
+size 10
+name Blur36
+label "In blur"
+note_font "Bitstream Vera Sans Bold Bold Bold Bold Bold Bold Bold"
+xpos -539
+ypos 269
+}
+push $Nc37a8b0
+Dilate {
+size 1
+name Dilate1
+label "OUT erode"
+xpos -451
+ypos 220
+}
+Blur {
+size 1
+name Blur37
+label "out blur"
+note_font "Bitstream Vera Sans Bold Bold Bold Bold Bold Bold Bold"
+xpos -451
+ypos 270
+}
+Merge2 {
+inputs 2
+operation xor
+name Merge38
+xpos -451
+ypos 328
+}
+push $Nc37a8b0
+Dot {
+name Dot68
+xpos -274
+ypos 161
+}
+Invert {
+name Invert3
+xpos -308
+ypos 271
+}
+Dilate {
+name Dilate3
+label "invert erode"
+note_font "Bitstream Vera Sans Bold Bold Bold Bold Bold Bold Bold"
+xpos -308
+ypos 309
+}
+Switch {
+inputs 2
+which {{parent.xor}}
+name Switch1
+xpos -451
+ypos 418
+}
+Blur {
+name Blur38
+label "overal blur"
+note_font "Bitstream Vera Sans Bold Bold Bold Bold Bold Bold Bold"
+xpos -451
+ypos 472
+}
+Multiply {
+inputs 1+1
+value 0
+invert_mask true
+name Multiply21
+xpos -451
+ypos 553
+disable true
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+xpos -451
+ypos 591
+}
+Grade {
+channels all
+name Grade1
+xpos -451
+ypos 617
+}
+Dot {
+name Dot71
+xpos -417
+ypos 672
+}
+Output {
+name Output1
+xpos -451
+ypos 746
+}
+end_group

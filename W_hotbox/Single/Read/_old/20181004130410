@@ -1,0 +1,113 @@
+#----------------------------------------------------------------------------------------------------------
+#
+# AUTOMATICALLY GENERATED FILE TO BE USED BY W_HOTBOX
+#
+# NAME: Auto Shuffle
+#
+#----------------------------------------------------------------------------------------------------------
+
+#!/usr/bin/env python2.7
+# -*- coding: utf-8 -*-
+
+import nuke
+
+
+class AutoShuffleChannels(object):
+    """Automatically shuffle a render buffer layer to RGB
+    """
+
+    def __init__(self, parent=None):
+        self._parent = parent
+        self._valid_channels = ['red', 'green', 'blue', 'alpha', 'black', 'white']
+
+    def auto_shuffle(self):
+        nodes = [n for n in nuke.selectedNodes() if n.Class() == "Read"]
+        if len(nodes) == 0:
+            nuke.message("No Read node to shuffle.")
+            return
+
+        nodes_to_shuffle = self._validation(nodes)
+        if len(nodes_to_shuffle) == 0:
+            nuke.message("No need to shuffle.")
+        else:
+            self.split_layers(nodes_to_shuffle)
+
+    def _validation(self, nodes):
+        nodes_to_shuffle = list()
+
+        for node in nodes:
+            layers = [channel.split(".")[0] for channel in node.channels()]
+            if False in [layer in ['rgba', 'rgb'] for layer in layers]:
+                nodes_to_shuffle.append(node)
+
+        return nodes_to_shuffle
+
+    def get_layers(self, channels):
+        layers = dict()
+
+        # Gather channel per layer
+        for channel in channels:
+            try:
+                layer_name, channel_name = channel.split('.')
+            except ValueError:
+                continue
+
+            if layer_name not in layers.keys():
+                layers[layer_name] = list()
+
+            if channel_name not in layers[layer_name]:
+                layers[layer_name].append(channel_name)
+
+        # Fill empty channels in white to shuffle layer in rgba
+        for channels_list in layers.values():
+            if len(channels_list) < 4:
+                for i in range(4 - len(channels_list)):
+                    channels_list.append("white")
+
+        return layers
+
+    def split_layers(self, nodes_to_shuffle):
+        for node_to_shuffle in nodes_to_shuffle:
+            layers_dict = self.get_layers(node_to_shuffle.channels())
+            alpha_channel = False
+
+            if 'rgba' in layers_dict.keys():
+                alpha_channel = True
+            elif 'rgb' not in layers_dict.keys():
+                node_to_shuffle['postage_stamp'].setValue(False)
+
+            node_input = node_to_shuffle
+            xpos = node_to_shuffle['xpos'].value()
+            ypos = node_to_shuffle['ypos'].value()
+
+            if len(layers_dict.keys()) > 1:
+                dot = nuke.createNode('Dot')
+                height = 100 if node_to_shuffle['postage_stamp'].value() else 50
+                dot['xpos'].setValue(xpos + 34)
+                dot['ypos'].setValue(ypos + height)
+                xpos = dot['xpos'].value()
+                ypos = dot['ypos'].value()
+                dot.setInput(0, node_input)
+                node_input = dot
+
+            i = 0
+            for layer, ch in layers_dict.iteritems():
+                ch1 = "%s %s" % (ch[0], ch[0]) if ch[0] in self._valid_channels else "red red"
+                ch2 = "%s %s" % (ch[1], ch[1]) if ch[1] in self._valid_channels else "green green"
+                ch3 = "%s %s" % (ch[2], ch[2]) if ch[2] in self._valid_channels else "blue blue"
+
+                pref = "in %s %s %s %s" % (layer, ch1, ch2, ch3)
+                if alpha_channel:
+                    pref += " in2 alpha alpha red2"
+
+                shuffle = nuke.createNode('Shuffle', pref, inpanel=False)
+
+                if len(layers_dict.keys()) > 1:
+                    shuffle['ypos'].setValue(ypos + 100)
+                    position_x_rel = ((len(layers_dict) * 80) + ((len(layers_dict) - 1) * 30)) / 2 - i * 110
+                    shuffle['xpos'].setValue(xpos - position_x_rel)
+
+                shuffle['postage_stamp'].setValue(True)
+                shuffle['label'].setValue(layer)
+                shuffle.setInput(0, node_input)
+                i += 1

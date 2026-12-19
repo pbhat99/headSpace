@@ -1,0 +1,12 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+NoOp {
+ name open_script_from_comp
+ selected true
+ xpos 389
+ ypos -258
+ hide_input true
+ addUserKnob {20 User}
+ addUserKnob {22 openScript l "Open Script from Comp" T "try:\n    node=nuke.selectedNode()\n    if node.Class()!='Read':\n        nuke.message('Selected Node is not a Read') \n        pass\n    else:\n        nFile=node\['file'].getValue()\n        ncompDir=nFile.split('/')\[:7]\n        ncompDir='/'.join(ncompDir)+'/'+'scripts/'\n        allScripts=\[]\n        for file in os.listdir(ncompDir):\n        \n            if '.nk' in file and '~' not in file and 'autosave' not in file:\n                allScripts.append(file)\n        allScriptsDict=\{\}\n        for script in allScripts:\n            scriptPath=ncompDir+script\n            allScriptsDict\[script]=scriptPath\n        \n        lallScripts=' '.join(allScripts)\n        \n        p = nuke.Panel('Choose Script')\n        p.addEnumerationPulldown('Script Versions', lallScripts)\n          \n        ret = p.show()\n        scriptOpen= p.value('Script Versions')\n        \n        \n        scriptOpen=allScriptsDict\[scriptOpen]\n        nuke.scriptOpen(scriptOpen)\n\n\n\n\n\nexcept ValueError:\n    nuke.message('No Nodes Selected')\n" +STARTLINE}
+}

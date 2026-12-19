@@ -1,0 +1,10 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+StickyNote {
+ inputs 0
+ name StickyNote1
+ label "import math\nfor x in xrange(1000):\n    n = nuke.nodes.Dot( xpos = math.sin(x)*x/10, ypos = math.cos(x)*x/10)\n    n\['hide_input'].setValue(True)"
+ selected true
+ xpos -168
+ ypos 181
+}

@@ -1,0 +1,66 @@
+#! /mill3d/server/apps/FOUNDRY/linux-x86-64/Nuke10.0v6/libnuke-10.0.6.so -nx
+version 10.0 v6
+Gizmo {
+ inputs 2
+ tile_color 0x4c92c4ff
+ gl_color 0x7b9eb7ff
+ addUserKnob {20 distort l Distort}
+ addUserKnob {41 channels T IDistort1.channels}
+ addUserKnob {41 uv_offset l "UV offset" T IDistort1.uv_offset}
+ addUserKnob {41 uv_scale l "UV scale" T IDistort1.uv_scale}
+ addUserKnob {41 blur l "blur channel" T IDistort1.blur}
+ addUserKnob {41 blur_scale l "blur scale" T IDistort1.blur_scale}
+ addUserKnob {41 maskChannel l "mask channel" T IDistort1.maskChannel}
+ addUserKnob {41 invert_mask l invert T IDistort1.invert_mask}
+ addUserKnob {41 premultiplied T IDistort1.premultiplied}
+ addUserKnob {41 filter T IDistort1.filter}
+ addUserKnob {20 about l About}
+ addUserKnob {26 text l "" +STARTLINE T "Distort v1.0\nBy Jason M. Bergman"}
+}
+ Input {
+  inputs 0
+  name distort
+  xpos -856
+  ypos -325
+  number 1
+ }
+ Shuffle {
+  in rgb
+  black green
+  white blue
+  out2 forward
+  name Shuffle5
+  xpos -856
+  ypos -111
+ }
+ Input {
+  inputs 0
+  name bg
+  xpos -670
+  ypos -335
+ }
+ Copy {
+  inputs 2
+  from0 forward.u
+  to0 forward.u
+  from1 forward.v
+  to1 forward.v
+  name Copy1
+  xpos -670
+  ypos -123
+ }
+ IDistort {
+  channels rgba
+  uv forward
+  uv_scale 40
+  blur_scale 7.5
+  name IDistort1
+  xpos -670
+  ypos -18
+ }
+ Output {
+  name Output1
+  xpos -670
+  ypos 102
+ }
+end_group

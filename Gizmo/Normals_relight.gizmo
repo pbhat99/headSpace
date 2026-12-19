@@ -1,0 +1,56 @@
+#! /mill3d/server/apps/FOUNDRY/linux-x86-64/Nuke10.0v6/libnuke-10.0.6.so -nx
+version 10.0 v6
+Gizmo {
+ tile_color 0x4c92c4ff
+ gl_color 0x7b9eb7ff
+ addUserKnob {20 Nrml_relight l "Normals Relight"}
+ addUserKnob {41 in l "input channel" T input_channel.in}
+ addUserKnob {41 round T Controls.round}
+ addUserKnob {41 about T Controls.about}
+ addUserKnob {20 about_1 l About}
+ addUserKnob {26 text l "" +STARTLINE T "\n\nNormals Relight v1.0\nBy Jason M. Bergman"}
+}
+ Input {
+  inputs 0
+  name normal_img
+  xpos -148
+  ypos -351
+ }
+ Shuffle {
+  name input_channel
+  xpos -148
+  ypos -279
+ }
+ NoOp {
+  name Controls
+  xpos -148
+  ypos -229
+  addUserKnob {20 User}
+  addUserKnob {7 round R -180 180}
+  round 112
+  addUserKnob {7 about R -180 180}
+  about 8
+  addUserKnob {7 lx}
+  lx {{rad*cos(radians(round)) x1 0}}
+  addUserKnob {7 ly}
+  ly {{sin(radians(about))}}
+  addUserKnob {7 lz}
+  lz {{rad*sin(radians(round))}}
+  addUserKnob {7 rad}
+  rad {{cos(radians(about))}}
+  addUserKnob {18 norm}
+  norm {{lx/sqrt(pow2(lx)+pow2(ly)+pow2(lz))} {ly/sqrt(pow2(lx)+pow2(ly)+pow2(lz))} {lz/sqrt(pow2(lx)+pow2(ly)+pow2(lz))}}
+  addUserKnob {6 norm_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+ }
+ Expression {
+  expr3 max((r*Controls.norm.r)+(g*Controls.norm.g)+(b*Controls.norm.b),0)
+  name Expression4
+  xpos -149
+  ypos -170
+ }
+ Output {
+  name Output1
+  xpos -148
+  ypos -106
+ }
+end_group

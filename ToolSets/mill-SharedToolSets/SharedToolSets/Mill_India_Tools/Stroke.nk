@@ -1,0 +1,194 @@
+#! /mill3d/server/apps/FOUNDRY/linux-x86-64/Nuke10.0v6/libnuke-10.0.6.so -nx
+version 10.0 v6
+Gizmo {
+ inputs 2
+ tile_color 0x4c92c4ff
+ gl_color 0x7b9eb7ff
+ addUserKnob {20 stroke l Stroke}
+ addUserKnob {41 size l "Stroke Size" T ErodeStroke.size}
+ addUserKnob {41 color l "Stroke Color" T Constant1.color}
+ addUserKnob {41 blending l "Blending Mode" T Merge4.operation}
+ addUserKnob {26 Opacity l <b>Opacity}
+ addUserKnob {41 mix l "Stroke Opacity" T Merge4.mix}
+ addUserKnob {41 mix_1 l "Fill Opacity" T Merge5.mix}
+ addUserKnob {26 blur l <b>Blur<b>}
+ addUserKnob {41 size_1 l size T Blur1.size}
+ addUserKnob {41 filter T Blur1.filter}
+ addUserKnob {41 quality l "" -STARTLINE T Blur1.quality}
+ addUserKnob {41 crop l "crop to format" T Blur1.crop}
+ addUserKnob {20 about l About t "\n\nPixel Spread v1.0\nBy Jason M. Bergman"}
+ addUserKnob {26 text l "" +STARTLINE T "\n\nStroke v1.0\nBy Jason M. Bergman"}
+}
+ Input {
+  inputs 0
+  name roto
+  xpos 464
+  ypos -469
+  number 1
+ }
+set N9f3ffe0 [stack 0]
+ Dot {
+  name Dot3
+  xpos 498
+  ypos -383
+ }
+set N94c0a00 [stack 0]
+ Dot {
+  name Dot4
+  xpos 660
+  ypos -383
+ }
+ Erode {
+  channels rgba
+  size {{Stroke_JMB.ErodeStroke.size}}
+  name Erode2
+  xpos 626
+  ypos -305
+ }
+push $N94c0a00
+ Merge2 {
+  inputs 2
+  operation stencil
+  name Merge2
+  xpos 626
+  ypos -222
+ }
+ Dot {
+  name Dot5
+  xpos 660
+  ypos -86
+ }
+push $N94c0a00
+push $N94c0a00
+ Dot {
+  name Dot1
+  xpos 345
+  ypos -383
+ }
+ Erode {
+  channels rgba
+  size {{-Stroke_JMB.ErodeStroke.size}}
+  name Erode1
+  xpos 311
+  ypos -308
+ }
+ Dot {
+  name Dot2
+  xpos 345
+  ypos -147
+ }
+ Merge2 {
+  inputs 2
+  operation stencil
+  name Merge1
+  label "\[expr \[value mix] * 100]%"
+  xpos 464
+  ypos -157
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  name Merge3
+  xpos 464
+  ypos -90
+ }
+ Blur {
+  channels rgba
+  name Blur1
+  label "\[value size]"
+  xpos 464
+  ypos -38
+ }
+ Constant {
+  inputs 0
+  channels rgb
+  color {1 0 0 0}
+  color_panelDropped true
+  name Constant1
+  xpos 202
+  ypos -223
+ }
+set N96a0210 [stack 0]
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy1
+  xpos 464
+  ypos 30
+ }
+ Premult {
+  name Premult1
+  xpos 464
+  ypos 68
+ }
+push $N9f3ffe0
+ Dot {
+  name Dot6
+  xpos 102
+  ypos -465
+ }
+push $N96a0210
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy2
+  xpos 68
+  ypos -206
+ }
+ Premult {
+  name Premult2
+  xpos 68
+  ypos -168
+ }
+ Dot {
+  name Dot7
+  xpos 102
+  ypos -85
+ }
+ Input {
+  inputs 0
+  name bg
+  xpos -331
+  ypos -505
+ }
+ Merge2 {
+  inputs 2
+  operation screen
+  mix 0.1
+  name Merge5
+  xpos -331
+  ypos -89
+ }
+ Merge2 {
+  inputs 2
+  name Merge4
+  xpos -331
+  ypos 68
+ }
+ Output {
+  name Output1
+  xpos -331
+  ypos 166
+ }
+push $N94c0a00
+ Erode {
+  inputs 0
+  channels rgba
+  size 1
+  name ErodeStroke
+  xpos 470
+  ypos -551
+ }
+ Viewer {
+  inputs 2
+  frame_range 100-100
+  fps 23.97602463
+  viewerProcess "rec709 (default)"
+  input_process false
+  name Viewer1
+  xpos -325
+  ypos 328
+ }
+end_group

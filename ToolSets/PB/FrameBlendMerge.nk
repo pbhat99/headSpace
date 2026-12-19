@@ -1,0 +1,126 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+Group {
+ name FrameBlendMerge
+ help http://richardfrazer.com/tools-tutorials/frameblendmerge/
+ knobChanged "\nn = nuke.thisNode()\nk = nuke.thisKnob()\n#print n\['customframerange'].getValue()\nif k.name()==\"customframerange\":\n    n\['framerangestart'].setEnabled((n\['customframerange'].getValue())!=0)\n    n\['framerangeend'].setEnabled(n\['customframerange'].getValue()!=0)\n    n\['numberframes'].setEnabled((1-n\['customframerange'].getValue())!=0)\nif k.name()==\"invertalpha\":\n    n\['defaultinvert'].setValue((n\['invertalpha'].getValue())!=0)\nif k.name()==\"method\":\n    n\['vectordetail'].setVisible((n\['method'].getValue())!=0)\n    n\['smooth'].setVisible(n\['method'].getValue()!=0)\n    if n\['method'].getValue()==0:\n        n\['invertalpha'].setValue(n\['defaultinvert'].getValue())\n    if n\['method'].getValue()==1:\n        n\['invertalpha'].setValue(0)\n"
+ selected true
+ xpos -373
+ ypos -267
+ addUserKnob {20 User}
+ addUserKnob {41 operation_1 l operation T MergeFrames.operation}
+ addUserKnob {26 ""}
+ addUserKnob {3 framerangestart l "Frame Range"}
+ framerangestart 1001
+ addUserKnob {3 framerangeend l "" -STARTLINE}
+ framerangeend 1005
+ addUserKnob {22 InputRange l "Input Range" -STARTLINE T "n = nuke.thisNode()\nf = n.firstFrame()\nl = n.lastFrame() \n\nn\['framerangestart'].setValue(f)\nn\['framerangeend'].setValue(l)"}
+ addUserKnob {22 update l Update -STARTLINE T "t = nuke.thisNode()\n\ntname = t.name()\n\n#print ('tname: ' + tname)\n\nnuke.thisNode().begin()\n\n\ntoperation = nuke.toNode('MergeFrames')\['operation'].value()\n\nframestart = int(t\['framerangestart'].value())\nframeend = int(t\['framerangeend'].value())\n\np = -1000\n\nfor d in nuke.allNodes():\n    if (d.Class() == 'FrameHold') or (d.Class() == 'Merge2'):\n         nuke.delete(d) \n    #else:\n    #     print (\"Ignore this\" + d.Class() )\n\n\nfor x in xrange(framestart, frameend):\n    nname = 'FrameHoldMerge' +str(x)\n    if(nuke.exists( nname )):\n        #print (nname + \" exists\")\n        k = nuke.toNode ( nname ) \n        nuke.delete ( k )\n    n = nuke.createNode( 'FrameHold' , inpanel=False)        \t\t\n    n\['name'].setValue( nname )\n    n\['first_frame'].setValue( x )\n    n.setXYpos( p, 600 )\n    n.setInput(0, nuke.toNode( 'inputDot' ))\n    p = p + 100\n\nnewMerge = nuke.createNode('Merge2')\nnewMerge\['name'].setValue( 'MergeFrames' )\nnewMerge.setXYpos( -900, 700 )  \n\ni = 0\n\nfor x in xrange(framestart, frameend):\n    nname = 'FrameHoldMerge' +str(x)\n    n = nuke.toNode( nname )\n    if(i==2):\n        i=i+1\n    #print(\"connecting input \" + str(i))\n    newMerge.setInput(i, nuke.toNode( nname ))\n    i=i+1\n\nnewMerge.setInput(2, nuke.toNode( \"mask_dot\" ))\n\n#toperation = t\['operation'].value()\nnewMerge\['operation'].setValue( toperation )\n\no = nuke.toNode( 'OutputBlend' )\no.setInput(0, newMerge)\n\nnewMerge.hideControlPanel()\n\nnuke.thisNode().end()\n\nt = nuke.toNode( tname )\n\n#print ('t: ' +  t.name() )\n\nnuke.show(t)\n"}
+ addUserKnob {26 ""}
+ addUserKnob {26 textabout l About: -STARTLINE T "FrameBlendMerge v1.4\nby Richard Frazer Customized by Prasannakumar T Bhat\n"}
+ addUserKnob {26 ""}
+ addUserKnob {41 maskChannelMask l mask -STARTLINE T MergeFrames.maskChannelMask}
+ addUserKnob {41 inject -STARTLINE T MergeFrames.inject}
+ addUserKnob {41 invert_mask l invert -STARTLINE T MergeFrames.invert_mask}
+ addUserKnob {41 fringe -STARTLINE T MergeFrames.fringe}
+ addUserKnob {41 mix T MergeFrames.mix}
+}
+ Input {
+  inputs 0
+  name Input
+  xpos -905
+  ypos 401
+ }
+ Dot {
+  name Dot1
+  xpos -871
+  ypos 461
+ }
+set N8b66f70 [stack 0]
+ Dot {
+  name inputDot
+  xpos -871
+  ypos 524
+ }
+set N8b482c0 [stack 0]
+ FrameHold {
+  first_frame 1004
+  name FrameHoldMerge1004
+  xpos -700
+  ypos 600
+ }
+push $N8b482c0
+ FrameHold {
+  first_frame 1003
+  name FrameHoldMerge1003
+  xpos -800
+  ypos 600
+ }
+ Input {
+  inputs 0
+  name Mask
+  xpos -1267
+  ypos 399
+  number 1
+ }
+push $N8b66f70
+ Dot {
+  name Dot2
+  xpos -1120
+  ypos 461
+ }
+ Remove {
+  name Remove1
+  xpos -1154
+  ypos 603
+ }
+ Shuffle {
+  red black
+  green black
+  blue black
+  alpha white
+  name Shuffle1
+  xpos -1154
+  ypos 647
+ }
+ Switch {
+  inputs 2
+  which {{"\[exists parent.input1]"}}
+  name Switch3
+  xpos -1267
+  ypos 647
+ }
+ Dot {
+  name mask_dot
+  xpos -1233
+  ypos 703
+ }
+push $N8b482c0
+ FrameHold {
+  first_frame 1002
+  name FrameHoldMerge1002
+  xpos -900
+  ypos 600
+ }
+push $N8b482c0
+ FrameHold {
+  first_frame 1001
+  name FrameHoldMerge1001
+  xpos -1000
+  ypos 600
+ }
+ Merge2 {
+  inputs 4+1
+  operation max
+  bbox B
+  name MergeFrames
+  xpos -900
+  ypos 700
+ }
+ Output {
+  name OutputBlend
+  xpos -900
+  ypos 831
+ }
+end_group

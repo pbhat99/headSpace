@@ -1,0 +1,72 @@
+#----------------------------------------------------------------------------------------------------------
+#
+# AUTOMATICALLY GENERATED FILE TO BE USED BY W_HOTBOX
+#
+# NAME: Cycle Through
+#
+#----------------------------------------------------------------------------------------------------------
+
+# Max van Leeuwen - maxvanleeuwen.com
+# CycleOperations - 1.0
+#
+# The 'CycleOperations()' or 'CycleOperations(1)' function can be called to cycle through all selected Merge, ChannelMerge, and MergeMat nodes (forwards or backwards, respectively).
+# Their operations will then cycle through the lists defined at the beginning of the code. Currently, all operations are in the lists - remove the ones you never use to cycle only through the relevant ones!
+
+
+# define cycles to go through for nodes (can be changed if you like!)
+C_Merge = ['atop', 'average', 'color-burn', 'color-dodge', 'conjoint-over', 'copy', 'difference', 'disjoint-over', 'divide', 'exclusion', 'from', 'geometric', 'hard-light', 'hypot', 'in', 'mask', 'matte', 'max', 'min', 'minus', 'multiply', 'out', 'over', 'overlay', 'plus', 'screen', 'soft-light', 'stencil', 'under', 'xor']
+C_ChannelMerge = ['absminus', 'b if not a', 'divide', 'from', 'in', 'max', 'min', 'minus', 'multiply', 'out', 'plus', 'stencil', 'union', 'xor']
+C_MergeMat = ['none', 'replace', 'over', 'stencil', 'mask', 'plus', 'max', 'min']
+
+
+import nuke
+
+
+# function
+def Cycle(n, cycle, forwards_backwards):
+	try:
+		# get value
+		currOp = n.knob("operation").value()
+
+		# check if current value is in cycle
+		nextOp = ''
+		if currOp in cycle:
+			# get next or pevious item index (depending on forwards_backwards)
+			index = cycle.index(currOp) + (1 if forwards_backwards == 0 else -1)
+
+			# return to 0 if out of range
+			if(index > (len(cycle)) - 1):
+				index = 0
+
+			# set new value
+			nextOp = cycle[index]
+		else:
+			# reset to first in cycle
+			nextOp = cycle[0]
+
+		# set new value to knob
+		n.knob("operation").setValue(nextOp)
+	
+	except:
+		pass
+
+
+# forwards_backwards is an int - 0 or 1 - which specifies the direction to go forwards or backwards, respectively (this can be added to the keyboard shortcut as a parameter) (default is 0, forwards)
+def CycleOperations(forwards_backwards = 0):
+
+	# catch any weird arguments for forwards_backwards (only allow 1 and 0)
+	forwards_backwards = 1 if forwards_backwards == 1 else 0
+
+	# call function with cycle for each node
+	for i in nuke.selectedNodes():
+		if i.Class() == 'Merge2': # normal merge nodes in nuke are called 'Merge2'
+			Cycle(i, C_Merge, forwards_backwards)
+		if i.Class() == 'ChannelMerge':
+			Cycle(i, C_ChannelMerge, forwards_backwards)
+		if i.Class() == 'MergeMat':
+			Cycle(i, C_MergeMat, forwards_backwards)
+
+
+# autostart (if not imported) - using the script this way does not give a possibility for backwards cyling through operations, though
+if __name__ == "__main__":
+	CycleOperations()

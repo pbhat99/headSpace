@@ -1,0 +1,20 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+add_layer {two two.red two.green two.blue two.alpha}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+red2 alpha
+green2 alpha
+out two
+name ShufflePlus
+selected true
+xpos 16012
+ypos 3845
+addUserKnob {20 Create}
+addUserKnob {1 cName l "Channel name"}
+cName two
+addUserKnob {22 cCreate l Create T "n = nuke.thisNode()\n\ncName = n.knob(\"cName\").value()\nprint (cName)\nnuke.Layer(cName, \[cName+\".red\", cName+\".green\", cName+\".blue\", cName+\".alpha\"])\n\nn\['out'].setValue(cName)\n\n\nn\['red'].setValue('alpha')\nn\['green'].setValue('alpha')\nn\['blue'].setValue('alpha')\nn\['alpha'].setValue('alpha')" +STARTLINE}
+}

@@ -1,0 +1,74 @@
+Group {
+name Edge_from_alpha
+addUserKnob {20 Edge_from_alpha t "Created by Siam"}
+addUserKnob {26 ""}
+addUserKnob {41 size l Extend_edge_outside T Erode1.size}
+addUserKnob {41 size_1 l Blur_outside T Blur1.size}
+addUserKnob {41 size_2 l Extend_edge_inside T Erode2.size}
+addUserKnob {41 size_3 l Blur_inside T Blur2.size}
+}
+Input {
+inputs 0
+name Input1
+xpos -87
+ypos -286
+}
+Dot {
+name Dot2
+xpos -53
+ypos -246
+}
+set N860193f0 [stack 0]
+Dot {
+name Dot3
+xpos 31
+ypos -197
+}
+Erode {
+size 1
+name Erode2
+xpos -3
+ypos -166
+}
+Blur {
+name Blur2
+xpos -3
+ypos -108
+}
+push $N860193f0
+Dot {
+name Dot1
+xpos -156
+ypos -195
+}
+Erode {
+name Erode1
+xpos -190
+ypos -177
+}
+Blur {
+name Blur1
+xpos -190
+ypos -102
+}
+Merge2 {
+inputs 2
+operation from
+name Merge1
+xpos -104
+ypos -24
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+xpos -104
+ypos 24
+}
+Output {
+name Output1
+xpos -104
+ypos 110
+}
+end_group

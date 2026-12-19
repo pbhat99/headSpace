@@ -1,0 +1,230 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+Group {
+name N_Fill
+selected true
+xpos 1915
+ypos -722
+addUserKnob {20 User l N_Fill}
+addUserKnob {41 channels T Keymix2.channels}
+addUserKnob {41 size l Fill T Blur31.size}
+addUserKnob {41 size_1 l B_size T Blur32.size}
+addUserKnob {26 T l "" +STARTLINE}
+addUserKnob {41 translate T Transform31.translate}
+addUserKnob {41 size_2 l Laplacian T Laplacian3.size}
+addUserKnob {26 C l Color}
+addUserKnob {41 disable_1 l Red_Disable T Keymix1.disable}
+addUserKnob {41 mix l Red_Mix T Keymix1.mix}
+addUserKnob {41 disable_2 l Green_Disable T Keymix3.disable}
+addUserKnob {41 mix_1 l Green_Mix T Keymix3.mix}
+addUserKnob {41 disable_3 l Blue_Disable T Keymix4.disable}
+addUserKnob {41 mix_2 l Blue_Mix T Keymix4.mix}
+addUserKnob {26 Mix l "" +STARTLINE}
+addUserKnob {41 mix_3 l mix T Keymix2.mix}
+}
+Input {
+inputs 0
+name InputInput
+xpos -15
+ypos 413
+number 1
+}
+Dot {
+name Dot10
+xpos 19
+ypos 453
+}
+set N3b67ac0 [stack 0]
+Dot {
+name Dot11
+xpos 19
+ypos 727
+}
+set Nbb1ec70 [stack 0]
+Transform {
+translate {25 0}
+center {1916 108}
+filter Rifman
+name Transform31
+xpos 75
+ypos 723
+}
+set N8367ba0 [stack 0]
+push $N8367ba0
+Laplacian {
+size 7.4
+name Laplacian3
+xpos 197
+ypos 717
+}
+Input {
+inputs 0
+name Mask
+xpos 605
+ypos 413
+}
+Dot {
+name Dot8
+xpos 639
+ypos 453
+}
+set Nbb17ad0 [stack 0]
+Invert {
+name Invert2
+xpos 498
+ypos 443
+}
+push $N3b67ac0
+Copy {
+inputs 2
+from0 rgba.alpha
+to0 rgba.alpha
+name Copy2
+selected true
+xpos 307
+ypos 444
+}
+Premult {
+name Premult3
+xpos 307
+ypos 507
+}
+Blur {
+size 12
+name Blur31
+xpos 307
+ypos 558
+}
+Unpremult {
+name Unpremult3
+xpos 307
+ypos 628
+}
+Blur {
+size 49.5
+name Blur32
+xpos 307
+ypos 654
+}
+Merge2 {
+inputs 2
+name Merge7
+xpos 307
+ypos 723
+}
+set N8c11ad0 [stack 0]
+ShuffleCopy {
+inputs 2
+alpha alpha2
+name ShuffleCopy1
+xpos -290
+ypos 651
+}
+push $N8367ba0
+push $Nbb17ad0
+Dot {
+name Dot9
+xpos 639
+ypos 1186
+}
+push $N8367ba0
+Dot {
+name Dot2
+xpos 109
+ypos 806
+}
+set Nfa34210 [stack 0]
+Keyer {
+invert true
+operation "blue keyer"
+range {0 0 1 1}
+name Keyer3
+xpos 150
+ypos 880
+}
+Constant {
+inputs 0
+channels rgb
+name Constant1
+xpos -89
+ypos 951
+}
+set N8ea1270 [stack 0]
+push $Nfa34210
+Keyer {
+invert true
+operation "green keyer"
+range {0 0 1 1}
+name Keyer2
+xpos 34
+ypos 875
+}
+push $N8ea1270
+push $Nfa34210
+Keyer {
+invert true
+operation "red keyer"
+range {0 0 1 1}
+name Keyer1
+xpos -89
+ypos 875
+}
+push $N8ea1270
+push $N8c11ad0
+Dot {
+name Dot1
+xpos 341
+ypos 902
+}
+Keymix {
+inputs 3
+channels {rgba.red -rgba.green -rgba.blue none}
+name Keymix1
+xpos 307
+ypos 974
+disable true
+}
+Keymix {
+inputs 3
+channels {-rgba.red rgba.green -rgba.blue none}
+mix 0.9
+name Keymix3
+xpos 307
+ypos 1056
+disable true
+}
+Keymix {
+inputs 3
+channels {-rgba.red -rgba.green rgba.blue none}
+name Keymix4
+xpos 307
+ypos 1122
+disable true
+}
+push $Nbb1ec70
+Dot {
+name Dot12
+xpos 19
+ypos 1186
+}
+Keymix {
+inputs 3
+name Keymix2
+xpos 307
+ypos 1176
+}
+Output {
+name Output1
+xpos 307
+ypos 1276
+}
+Viewer {
+inputs 2
+frame_range 0-234
+colour_sample_bbox {0.6020833254 -0.5201388597 0.6027777791 -0.5194444656}
+name Viewer1
+xpos -312
+ypos 873
+}
+end_group

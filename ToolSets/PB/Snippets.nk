@@ -1,0 +1,14 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+NoOp {
+ name Snippets
+ selected true
+ xpos -547
+ ypos -162
+ addUserKnob {20 PB}
+ addUserKnob {26 gCheck_info l "" +STARTLINE T "Check for a gizmo in your script:   "}
+ addUserKnob {22 gCheck -STARTLINE T "def gCheck():\n if not nuke.selectedNodes() == None:\n  for i in nuke.allNodes('Viewer'):\n   i.setSelected(True)\n\n nuke.display('gList()', nuke.selectedNode(), 'Gizmos Found in this Script:')\n\ndef gList():\n gzm = ''\n for i in nuke.allNodes():\n  kn = i.knobs()\n  if 'gizmo_file' in kn :\n   gzm = gzm + '\\n\\n' + i.name()\n return gzm\n\ngCheck()"}
+ addUserKnob {26 oComp_info l "" +STARTLINE T "Open comp of a selected read node:"}
+ addUserKnob {22 oComp -STARTLINE T "try:\n    node=nuke.selectedNode()\n    if node.Class()!='Read':\n        nuke.message('Selected Node is not a Read') \n        pass\n    else:\n        nFile=node\['file'].getValue()\n        ncompDir=nFile.split('/')\[:7]\n        ncompDir='/'.join(ncompDir)+'/'+'scripts/'\n        allScripts=\[]\n        for file in os.listdir(ncompDir):\n        \n            if '.nk' in file and '~' not in file and 'autosave' not in file:\n                allScripts.append(file)\n        allScriptsDict=\{\}\n        for script in allScripts:\n            scriptPath=ncompDir+script\n            allScriptsDict\[script]=scriptPath\n        \n        lallScripts=' '.join(sorted(allScripts))\n        print lallScripts\n        \n        p = nuke.Panel('Choose Script')\n        p.addEnumerationPulldown('Script Versions', lallScripts)\n          \n        ret = p.show()\n        scriptOpen= p.value('Script Versions')\n        \n        \n        scriptOpen=allScriptsDict\[scriptOpen]\n        nuke.scriptOpen(scriptOpen)\n\nexcept ValueError:\n    nuke.message('No Nodes Selected')\n"}
+}

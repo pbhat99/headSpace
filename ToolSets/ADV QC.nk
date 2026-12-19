@@ -1,0 +1,894 @@
+set cut_paste_input [stack 0]
+version 12.2 v5
+push $cut_paste_input
+Group {
+name QC_gv
+tile_color 0xaaff55ff
+gl_color 0xffffffff
+label "\[value QCChoice]"
+selected true
+xpos -568
+ypos 6464
+addUserKnob {20 User l "A D V   Q C"}
+addUserKnob {26 controls l "" +STARTLINE T "<font color=#9aff78><b>CONTROLS"}
+addUserKnob {26 spacer l "" +STARTLINE T " "}
+addUserKnob {4 QCChoice l QC M {"Contact Sheet" "3 Stops Down" "3 Stops Up" Saturation Clipping Grain Composite ""}}
+QCChoice Composite
+addUserKnob {68 which l Quadrant M {"Bottom Left" "Bottom Right" "Top Right" "Top Left" "Full Frame" "" ""}}
+which "Full Frame"
+addUserKnob {6 corners l "Check Corners" +STARTLINE}
+addUserKnob {26 spacer_1 l "" +STARTLINE T " "}
+addUserKnob {6 Basic +STARTLINE}
+Basic true
+addUserKnob {41 white l brightness T Grade1.white}
+addUserKnob {26 spacer_2 l "" +STARTLINE T " "}
+addUserKnob {6 labels +STARTLINE}
+}
+BackdropNode {
+inputs 0
+name BackdropNode1
+tile_color 0x222222ff
+label "<center>MAIN QC"
+note_font_size 42
+xpos 535
+ypos -2986
+bdwidth 1292
+bdheight 1305
+}
+BackdropNode {
+inputs 0
+name BackdropNode2
+tile_color 0x222222ff
+label "<center>CORNERS AND QUADRANTS"
+note_font_size 42
+xpos -333
+ypos -716
+bdwidth 1470
+bdheight 1769
+}
+Input {
+inputs 0
+name INPUT
+xpos 1065
+ypos -3968
+}
+Dot {
+name Dot6
+xpos 1099
+ypos -2815
+}
+set N8d9dd00 [stack 0]
+Text2 {
+font_size_toolbar 100
+font_width_toolbar 100
+font_height_toolbar 100
+message COMP
+old_message {{67 79 77 80}
+  }
+box {0 0 {width} {height}}
+xjustify center
+yjustify bottom
+transforms {{0 2}
+  }
+cursor_position 4
+scale {1 1}
+cursor_initialised true
+autofit_bbox false
+initial_cursor_position {{0 1080}
+  }
+group_animations {{0} imported: 0 selected: items: "root transform/"}
+animation_layers {{1 11 960 540 0 0 1 1 0 0 0 0}
+  }
+enable_background true
+background_opacity 0.5
+name Text7
+xpos 1158
+ypos -1945
+disable {{!parent.labels}}
+}
+set N8d9d600 [stack 0]
+push $N8d9dd00
+Dot {
+name Dot7
+xpos 1233
+ypos -2815
+}
+set N8f7b200 [stack 0]
+Dot {
+name Dot8
+xpos 1653
+ypos -2632
+}
+set N8f7ab00 [stack 0]
+Dot {
+name Dot9
+xpos 1754
+ypos -2632
+}
+Dot {
+name Dot10
+xpos 1754
+ypos -2277
+}
+push $N8f7ab00
+Colorspace {
+name Colorspace4
+xpos 1619
+ypos -2529
+}
+set N8f79600 [stack 0]
+push $N8f79600
+Blur {
+size 1.7
+name Blur1
+xpos 1664
+ypos -2489
+}
+Merge2 {
+inputs 2
+operation minus
+name Merge3
+xpos 1619
+ypos -2434
+}
+Grade {
+white 500
+black_clamp false
+name Grade10
+xpos 1619
+ypos -2364
+}
+Saturation {
+saturation 3
+name Saturation2
+xpos 1619
+ypos -2315
+}
+ShuffleCopy {
+inputs 2
+name ShuffleCopy2
+xpos 1619
+ypos -2261
+}
+push $N8f7b200
+Log2Lin {
+operation lin2log
+name Log2Lin4
+xpos 1355
+ypos -2688
+}
+Dot {
+name Dot18
+xpos 1389
+ypos -2633
+}
+set N8f39d00 [stack 0]
+Dot {
+name Dot19
+xpos 1490
+ypos -2633
+}
+Dot {
+name Dot20
+xpos 1490
+ypos -2282
+}
+push $N8f39d00
+Colorspace {
+colorspace_out Cineon
+name Colorspace3
+xpos 1355
+ypos -2587
+}
+set N8f38800 [stack 0]
+push $N8f38800
+Blur {
+size 1.7
+name Blur2
+xpos 1422
+ypos -2524
+}
+Merge2 {
+inputs 2
+operation minus
+name Merge4
+xpos 1355
+ypos -2453
+}
+Grade {
+white 100
+black_clamp false
+name Grade11
+xpos 1355
+ypos -2378
+}
+Saturation {
+saturation 3
+name Saturation1
+xpos 1355
+ypos -2335
+}
+ShuffleCopy {
+inputs 2
+name ShuffleCopy1
+xpos 1355
+ypos -2263
+}
+Merge2 {
+inputs 2
+operation max
+name Max
+xpos 1489
+ypos -2166
+}
+push $N8f7b200
+Merge2 {
+inputs 2
+operation plus
+name Plus3
+xpos 1320
+ypos -2084
+}
+Text2 {
+font_size_toolbar 100
+font_width_toolbar 100
+font_height_toolbar 100
+message GRAIN
+old_message {{71 82 65 73 78}
+  }
+box {0 0 {width} {height}}
+xjustify center
+yjustify bottom
+transforms {{0 2}
+  }
+cursor_position 5
+scale {1 1}
+cursor_initialised true
+autofit_bbox false
+initial_cursor_position {{0 1080}
+  }
+group_animations {{0} imported: 0 selected: items: "root transform/"}
+animation_layers {{1 11 960 540 0 0 1 1 0 0 0 0}
+  }
+enable_background true
+background_opacity 0.5
+name Text6
+xpos 1320
+ypos -2025
+disable {{!parent.labels}}
+}
+set N8f05d00 [stack 0]
+push $N8d9dd00
+Dot {
+name Dot39
+xpos 1036
+ypos -2224
+}
+Expression {
+temp_name0 peak
+temp_expr0 14
+expr0 "((r+g+b)/3) > peak ? 1 : r"
+expr1 "((r+g+b)/3) > peak ?0 : g"
+expr2 "((r+g+b)/3) > peak ?0 : b"
+name Expression1
+xpos 935
+ypos -2134
+}
+Expression {
+expr0 "r < 0 ? 0 : r "
+expr1 "r < 0 ? 0 : g "
+expr2 "r < 0 ? 100 : b "
+name Expression2
+xpos 935
+ypos -2110
+}
+set N8edab00 [stack 0]
+Expression {
+expr0 "isnan (r) ? 0:0"
+expr1 "isnan (g) ? 100:0"
+expr2 "isnan (b) ? 0:0"
+channel3 none
+name Expression3
+selected true
+xpos 1061
+ypos -2038
+}
+push $N8edab00
+Expression {
+expr0 "isinf(r) ? 0 : r"
+expr1 "isinf(g) ? 100 : g "
+expr2 "isinf(b) ? 0 :b "
+name expressionnoder
+xpos 935
+ypos -2054
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos 935
+ypos -2028
+}
+Text2 {
+font_size_toolbar 100
+font_width_toolbar 100
+font_height_toolbar 100
+message CLIPPING
+old_message {{67 76 73 80 80 73 78 71}
+  }
+box {0 0 {width} {height}}
+xjustify center
+yjustify bottom
+transforms {{0 2}
+  }
+cursor_position 8
+scale {1 1}
+cursor_initialised true
+autofit_bbox false
+initial_cursor_position {{0 1080}
+  }
+group_animations {{0} imported: 0 selected: items: "root transform/"}
+animation_layers {{1 11 960 540 0 0 1 1 0 0 0 0}
+  }
+enable_background true
+background_opacity 0.5
+name Text5
+xpos 935
+ypos -2002
+disable {{!parent.labels}}
+}
+set N8ed8f00 [stack 0]
+push $N8d9dd00
+HueShift {
+saturation 4
+name HueShift1
+xpos 814
+ypos -2099
+}
+Text2 {
+font_size_toolbar 100
+font_width_toolbar 100
+font_height_toolbar 100
+message SATURATION
+old_message {{83 65 84 85 82 65 84 73 79 78}
+  }
+box {0 0 {width} {height}}
+xjustify center
+yjustify bottom
+transforms {{0 2}
+  }
+cursor_position 4
+scale {1 1}
+cursor_initialised true
+autofit_bbox false
+initial_cursor_position {{0 1080}
+  }
+group_animations {{0} imported: 0 selected: items: "root transform/"}
+animation_layers {{1 11 960 540 0 0 1 1 0 0 0 0}
+  }
+enable_background true
+background_opacity 0.5
+name Text4
+xpos 814
+ypos -2075
+disable {{!parent.labels}}
+}
+set N8e9cf00 [stack 0]
+push $N8d9dd00
+EXPTool {
+mode Stops
+red 3
+green 3
+blue 3
+name Exposure2
+xpos 691
+ypos -2101
+}
+Text2 {
+font_size_toolbar 100
+font_width_toolbar 100
+font_height_toolbar 100
+message "3 STOPS UP"
+old_message {{51 32 83 84 79 80 83 32 85 80}
+  }
+box {0 0 {width} {height}}
+xjustify center
+yjustify bottom
+transforms {{0 2}
+  }
+cursor_position 10
+scale {1 1}
+cursor_initialised true
+autofit_bbox false
+initial_cursor_position {{0 1080}
+  }
+group_animations {{0} imported: 0 selected: items: "root transform/"}
+animation_layers {{1 11 960 540 0 0 1 1 0 0 0 0}
+  }
+enable_background true
+background_opacity 0.5
+name Text3
+xpos 691
+ypos -2075
+disable {{!parent.labels}}
+}
+set N865dd00 [stack 0]
+push $N8d9dd00
+EXPTool {
+mode Stops
+red -3
+green -3
+blue -3
+name Exposure1
+xpos 545
+ypos -2100
+}
+Text2 {
+font_size_toolbar 100
+font_width_toolbar 100
+font_height_toolbar 100
+message "3 STOPS DOWN"
+old_message {{51 32 83 84 79 80 83 32 68 79 87 78}
+  }
+box {0 0 {width} {height}}
+xjustify center
+yjustify bottom
+transforms {{0 2}
+  }
+cursor_position 12
+scale {1 1}
+cursor_initialised true
+autofit_bbox false
+initial_cursor_position {{0 1080}
+  }
+group_animations {{0} imported: 0 selected: items: "root transform/"}
+animation_layers {{1 11 960 540 0 0 1 1 0 0 0 0}
+  }
+enable_background true
+background_opacity 0.5
+name Text2
+xpos 545
+ypos -2074
+disable {{!parent.labels}}
+}
+set N863ab00 [stack 0]
+push $N8d9d600
+push $N8f05d00
+push $N8ed8f00
+push $N8e9cf00
+push $N865dd00
+push $N863ab00
+ContactSheet {
+inputs 6
+width {{input.width}}
+height {{input.height}}
+rows 2
+columns 3
+gap 20
+center true
+roworder TopBottom
+name ContactSheet1
+xpos 1507
+ypos -1762
+}
+Switch {
+inputs 7
+which {{parent.QCChoice}}
+name Switch3
+xpos 1081
+ypos -1762
+}
+Dot {
+name Dot40
+xpos 1115
+ypos -636
+}
+Dot {
+name Dot41
+xpos 265
+ypos -636
+}
+set N8613200 [stack 0]
+Shuffle {
+alpha white
+name Shuffle4
+xpos 231
+ypos -537
+}
+set N8612b00 [stack 0]
+push $N8612b00
+Dot {
+name Dot1
+xpos 477
+ypos -534
+}
+Dot {
+name Dot22
+xpos 477
+ypos -401
+}
+set N8611d00 [stack 0]
+Dot {
+name Dot12
+xpos 592
+ypos -401
+}
+set N8611600 [stack 0]
+Dot {
+name Dot13
+xpos 702
+ypos -401
+}
+set N8610f00 [stack 0]
+Dot {
+name Dot25
+xpos 794
+ypos -401
+}
+Dot {
+name Dot11
+xpos 794
+ypos -7
+}
+push $N8610f00
+Crop {
+box {2 0 {width-2 i} {height i}}
+crop false
+name Crop13
+xpos 668
+ypos -349
+}
+Blur {
+channels rgba
+size {0 100}
+name Blur9
+xpos 668
+ypos -281
+}
+Dot {
+name Dot29
+xpos 702
+ypos -208
+}
+push $N8611600
+Blur {
+channels rgba
+size {0 100}
+name Blur10
+xpos 558
+ypos -281
+}
+Merge2 {
+inputs 2
+operation divide
+bbox B
+name Merge9
+xpos 558
+ypos -212
+}
+Dot {
+name Dot30
+xpos 592
+ypos -144
+}
+push $N8611d00
+Dot {
+name Dot26
+xpos 371
+ypos -401
+}
+Crop {
+box {0 2 {width i} {height-2 i}}
+crop false
+name Crop14
+xpos 337
+ypos -345
+}
+Blur {
+channels rgba
+size {100 0}
+name Blur11
+xpos 337
+ypos -280
+}
+Dot {
+name Dot31
+xpos 371
+ypos -212
+}
+push $N8611d00
+Blur {
+channels rgba
+size {100 0}
+name Blur12
+xpos 443
+ypos -281
+}
+Merge2 {
+inputs 2
+operation divide
+name Merge10
+xpos 443
+ypos -215
+}
+Merge2 {
+inputs 2
+operation max
+bbox B
+name Merge11
+xpos 443
+ypos -147
+}
+Grade {
+add -1
+gamma 0.5
+black_clamp false
+name Grade4
+xpos 443
+ypos -78
+}
+Dissolve {
+inputs 2
+which 0.1
+name Dissolve3
+xpos 443
+ypos -16
+}
+Dot {
+name Dot2
+xpos 477
+ypos 95
+}
+Switch {
+inputs 2
+which {{parent.Basic}}
+name Switch1
+xpos 231
+ypos 92
+}
+set N85a9600 [stack 0]
+Dot {
+name Dot21
+xpos 678
+ypos 221
+}
+set N85a8f00 [stack 0]
+Dot {
+name Dot23
+xpos 751
+ypos 221
+}
+set N85a8800 [stack 0]
+Dot {
+name Dot24
+xpos 852
+ypos 221
+}
+set N85a8100 [stack 0]
+Dot {
+name Dot27
+xpos 994
+ypos 221
+}
+Dot {
+name Dot35
+xpos 994
+ypos 543
+}
+push $N85a8100
+Transform {
+translate {{width/10 i} {height/10 i}}
+scale 4
+filter impulse
+name Transform_BL2
+xpos 818
+ypos 284
+}
+Crop {
+box {0 0 {width/2 i} {height/2 i}}
+name Crop15
+xpos 818
+ypos 325
+}
+Dot {
+name Dot28
+xpos 852
+ypos 457
+}
+push $N85a8800
+Transform {
+translate {{-width/10 i} {height/10 i}}
+scale 4
+center {{width i} 0}
+filter impulse
+name Transform_BR2
+xpos 717
+ypos 283
+}
+Crop {
+box {{width/2 i} 0 {width i} {height/2 i}}
+name Crop16
+xpos 717
+ypos 325
+}
+Dot {
+name Dot32
+xpos 751
+ypos 393
+}
+push 0
+push $N85a8f00
+Dot {
+name Dot33
+xpos 599
+ypos 221
+}
+set N8588100 [stack 0]
+Dot {
+name Dot34
+xpos 489
+ypos 221
+}
+Transform {
+translate {{width/10} {-height/10}}
+scale 4
+center {0 {height}}
+filter impulse
+name Transform_TL2
+xpos 455
+ypos 279
+}
+Crop {
+box {0 {height/2 i} {width/2 i} {height i}}
+name Crop17
+xpos 455
+ypos 320
+}
+Dot {
+name Dot36
+xpos 489
+ypos 457
+}
+push $N8588100
+Transform {
+translate {{-width/10 i} {-height/10 i}}
+scale 4
+center {{width i} {height i}}
+filter impulse
+name Transform_TR2
+xpos 565
+ypos 277
+}
+Crop {
+box {{width/2 i} {height/2 i} {width i} {height i}}
+name Crop18
+xpos 565
+ypos 319
+}
+Dot {
+name Dot37
+xpos 599
+ypos 396
+}
+Merge2 {
+inputs 4+1
+operation plus
+name Merge12
+xpos 644
+ypos 453
+}
+CopyBBox {
+inputs 2
+name CopyBBox2
+xpos 644
+ypos 539
+}
+Dot {
+name Dot38
+xpos 678
+ypos 935
+}
+push $N8613200
+Dot {
+name Dot3
+xpos -323
+ypos -636
+}
+Dot {
+name Dot4
+xpos -323
+ypos 452
+}
+push $N85a9600
+Dot {
+name Dot17
+xpos 265
+ypos 235
+}
+set N832a400 [stack 0]
+Crop {
+box {0 {INPUT.height} {INPUT.width/2} {INPUT.height/2}}
+reformat true
+crop false
+name Crop4
+xpos 231
+ypos 310
+}
+push $N832a400
+Dot {
+name Dot16
+xpos 135
+ypos 235
+}
+set N8329600 [stack 0]
+Crop {
+box {{INPUT.width/2} {INPUT.height} 1920 {INPUT.height/2}}
+reformat true
+crop false
+name Crop5
+xpos 101
+ypos 309
+}
+push $N8329600
+Dot {
+name Dot15
+xpos 3
+ypos 235
+}
+set N8328800 [stack 0]
+Crop {
+box {{INPUT.width/2} {INPUT.height/2} {INPUT.width} 0}
+reformat true
+crop false
+name Crop2
+xpos -31
+ypos 316
+}
+push $N8328800
+Dot {
+name Dot14
+xpos -119
+ypos 235
+}
+Crop {
+box {0 0 {INPUT.width/2} {INPUT.height/2}}
+reformat true
+name Crop1
+xpos -153
+ypos 311
+}
+Switch {
+inputs 5
+which {{parent.which}}
+name Switch2
+xpos 35
+ypos 449
+}
+Reformat {
+type "to box"
+box_width {{INPUT.width}}
+box_height {{INPUT.height}}
+name Reformat2
+xpos 35
+ypos 513
+disable true
+}
+Switch {
+inputs 2
+which {{parent.corners}}
+name Switch4
+xpos 35
+ypos 932
+}
+Grade {
+multiply 1.02
+name Grade1
+xpos 35
+ypos 1257
+}
+Output {
+name Output1
+xpos 35
+ypos 1693
+}
+end_group

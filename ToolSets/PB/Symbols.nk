@@ -1,0 +1,10 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+StickyNote {
+ inputs 0
+ name StickyNote1
+ label "↶ ↷ ⟲ ⟳ ↺ ↻ 🔇 🔈 🔉 🔊  ◼ ⏯ ⏮ ⏭ ⏪ ⏩ ⏫ ⏬ ⚛ ☠ ☢ ☣ ⚡ ◀ ▶ ▲ ▼\n\nⒶ Ⓑ Ⓒ Ⓓ Ⓔ Ⓕ Ⓖ Ⓗ Ⓘ Ⓙ Ⓚ Ⓛ Ⓜ Ⓝ Ⓞ Ⓟ Ⓠ Ⓡ Ⓢ Ⓣ Ⓤ Ⓥ Ⓦ Ⓧ Ⓨ Ⓩ ✔\n\nⓐ ⓑ ⓒ ⓓ ⓔ ⓕ ⓖ ⓗ ⓘ ⓙ ⓚ ⓛ ⓜ ⓝ ⓞ ⓟ ⓠ ⓡ ⓢ ⓣ ⓤ ⓥ ⓦ ⓧ ⓨ ⓩ ✘\n\n① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨ ⑩\n\n₹ ㏕ ॐ\n\n\n\n"
+ selected true
+ xpos -325
+ ypos -369
+}

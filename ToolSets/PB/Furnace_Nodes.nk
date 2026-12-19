@@ -1,0 +1,430 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+BackdropNode {
+ inputs 0
+ name f_nodes
+ tile_color 0x388e8e00
+ label "furnaceCore\n"
+ note_font_size 42
+ selected true
+ xpos -412
+ ypos -406
+ bdwidth 247
+ bdheight 499
+}
+push $cut_paste_input
+OFXuk.co.thefoundry.furnace.f_steadiness_v403 {
+ renderOn true
+ range "Source Clip Range"
+ start 0
+ stop 100
+ mode Smooth
+ scale false
+ rotate true
+ translate true
+ perspective false
+ "Analysis Region" 0
+ regionBL {409.6000061 311.2000046}
+ regionTR {1638.400024 1244.800019}
+ Advanced 0
+ smooth 10
+ lockFrame 0
+ accuracy 0.6
+ filtering Medium
+ invert false
+ autoScale 1
+ "Four Corner Pin" 0
+ pinBL {0 0}
+ pinBR {2048 0}
+ pinTL {0 1556}
+ pinTR {2048 1556}
+ badAnalysis true
+ pinOriginBL {0 0}
+ pinOriginTR {2048 1556}
+ mat00 1
+ mat10 0
+ mat20 0
+ mat01 0
+ mat11 1
+ mat21 0
+ mat02 0
+ mat12 0
+ mat22 1
+ autoScaleBL {0 0}
+ autoScaleTR {2048 1556}
+ cacheBreaker false
+ name F_Steadiness1
+ selected true
+ xpos -391
+ ypos -45
+}
+OFXuk.co.thefoundry.furnace.f_rigremoval_v403 {
+ inputs 0
+ rigRegion Box
+ framesSearched "Forward and Backward"
+ frameRange 4
+ framesUsed "Half of Frames"
+ maxRigMove 30
+ "Rig Region Box" 0
+ regionBL {716.7999878 544.5999907}
+ regionTR {1331.199951 1011.399963}
+ Advanced 0
+ filtering Medium
+ lumCorrect false
+ perspCorrect false
+ overlapCorrect 1
+ failOpacity 0.5
+ preserveAlpha false
+ cacheBreaker false
+ name F_RigRemoval1
+ selected true
+ xpos -272
+ ypos -11
+}
+OFXuk.co.thefoundry.furnace.f_motionblur_v403 {
+ inputs 0
+ shutterTime 0.75
+ shutterSamples 3
+ vectorDetail 0.2
+ matteComponent None
+ cacheBreaker false
+ name F_MotionBlur1
+ selected true
+ xpos -272
+ ypos -80
+}
+OFXuk.co.thefoundry.furnace.f_kronos_v403 {
+ inputs 0
+ method "Motion Estimation"
+ timing Speed
+ speed 0.5
+ frame 1
+ vectorDetail 0.2
+ smoothness 0.5
+ Shutter 0
+ shutterTime 0
+ shutterSamples 1
+ autoShutterTime true
+ output Result
+ matteComponent None
+ Advanced 0
+ blockSize 6
+ oversmooth false
+ filtering Normal
+ warpMode Normal
+ showVectors false
+ lumCorrect false
+ Tolerances 0
+ weightRed 0.3
+ weightGreen 0.6
+ weightBlue 0.1
+ cacheBreaker false
+ name F_Kronos1
+ selected true
+ xpos -272
+ ypos -149
+}
+OFXuk.co.thefoundry.furnace.f_vectorgenerator_v403 {
+ inputs 0
+ vectorDetail 0.2
+ smoothness 0.5
+ output Foreground
+ matteComponent None
+ Advanced 0
+ blockSize 6
+ oversmooth false
+ Tolerances 0
+ weightRed 0.3
+ weightGreen 0.6
+ weightBlue 0.1
+ cacheBreaker true
+ name F_VectorGenerator1
+ selected true
+ xpos -272
+ ypos 57
+}
+OFXuk.co.thefoundry.furnace.f_wireremoval_v403 {
+ inputs 0
+ wireType "Three Points"
+ onScreenWire Show
+ showUI false
+ output Source
+ range "Source Clip Range"
+ start 0
+ end 100
+ repairMethod Spatial
+ filterSize 5
+ tempOffset 1
+ lumCorrect false
+ lumBlockSize 31.12
+ Points 0
+ point1 {614.4000244 466.8000185}
+ point2 {819.2000122 622.4000093}
+ point3 {1024 778}
+ point4 {1228.800049 933.6000371}
+ point5 {1433.599976 1089.199981}
+ startWidth 15.56
+ endWidth 15.56
+ overallWidth 15.56
+ wireRangeStartInternal 1
+ wireRangeEndInternal 100
+ isUserKeyFrame 0
+ cacheBreaker true
+ name F_WireRemoval1
+ selected true
+ xpos -391
+ ypos 23
+}
+OFXuk.co.thefoundry.furnace.f_regrain_v403 {
+ inputs 0
+ grainType "Preset Stock"
+ presetStock "FUJIF250Under 2K"
+ amount 1
+ size 1
+ output Result
+ "Analysis Region" 0
+ regionBL {921.5999756 700.1999815}
+ regionTR {1126.400024 855.8000185}
+ frame 1
+ grainColourSpace sRGB
+ Advanced 0
+ processRed true
+ redAmount 1
+ redSize 1
+ processGreen true
+ greenAmount 1
+ greenSize 1
+ processBlue true
+ blueAmount 1
+ blueSize 1
+ "Grain Response" 0
+ srcColourSpace "Grain Colour Space"
+ lowGain 1
+ midGain 1
+ highGain 1
+ useResponse false
+ responseMix 1
+ drawResponse false
+ needsGrainSample true
+ notBeenAnalysed true
+ grainClipNeeded true
+ inputHasChanged false
+ responseR0Counts 0
+ responseR0Samples 0
+ responseG0Counts 0
+ responseG0Samples 0
+ responseB0Counts 0
+ responseB0Samples 0
+ responseR1Counts 0
+ responseR1Samples 0
+ responseG1Counts 0
+ responseG1Samples 0
+ responseB1Counts 0
+ responseB1Samples 0
+ responseR2Counts 0
+ responseR2Samples 0
+ responseG2Counts 0
+ responseG2Samples 0
+ responseB2Counts 0
+ responseB2Samples 0
+ responseR3Counts 0
+ responseR3Samples 0
+ responseG3Counts 0
+ responseG3Samples 0
+ responseB3Counts 0
+ responseB3Samples 0
+ responseR4Counts 0
+ responseR4Samples 0
+ responseG4Counts 0
+ responseG4Samples 0
+ responseB4Counts 0
+ responseB4Samples 0
+ responseR5Counts 0
+ responseR5Samples 0
+ responseG5Counts 0
+ responseG5Samples 0
+ responseB5Counts 0
+ responseB5Samples 0
+ responseR6Counts 0
+ responseR6Samples 0
+ responseG6Counts 0
+ responseG6Samples 0
+ responseB6Counts 0
+ responseB6Samples 0
+ responseR7Counts 0
+ responseR7Samples 0
+ responseG7Counts 0
+ responseG7Samples 0
+ responseB7Counts 0
+ responseB7Samples 0
+ responseR8Counts 0
+ responseR8Samples 0
+ responseG8Counts 0
+ responseG8Samples 0
+ responseB8Counts 0
+ responseB8Samples 0
+ responseR9Counts 0
+ responseR9Samples 0
+ responseG9Counts 0
+ responseG9Samples 0
+ responseB9Counts 0
+ responseB9Samples 0
+ grainSample ""
+ cacheBreaker false
+ name F_ReGrain1
+ selected true
+ xpos -391
+ ypos -115
+}
+OFXuk.co.thefoundry.furnace.f_matchgrade_v403 {
+ inputs 0
+ iterations 6
+ Advanced 0
+ sourceFrom "Specified Frame"
+ sourceFrame 0
+ targetFrom "Specified Frame"
+ targetFrame 0
+ cacheBreaker false
+ name F_MatchGrade1
+ selected true
+ xpos -391
+ ypos -184
+}
+OFXuk.co.thefoundry.furnace.f_align_v403 {
+ inputs 0
+ renderOn true
+ range "Source Clip Range"
+ start 0
+ stop 100
+ scale false
+ rotate true
+ translate true
+ perspective false
+ "Analysis Region" 0
+ regionBL {204.8000031 155.6000023}
+ regionTR {1843.199951 1400.399963}
+ Advanced 0
+ accuracy 0.9
+ filtering Medium
+ invert false
+ "Four Corner Pin" 0
+ pinBL {0 0}
+ pinBR {2048 0}
+ pinTL {0 1556}
+ pinTR {2048 1556}
+ badAnalysis true
+ pinOriginBL {0 0}
+ pinOriginTR {2048 1556}
+ mat00 1
+ mat10 0
+ mat20 0
+ mat01 0
+ mat11 1
+ mat21 0
+ mat02 0
+ mat12 0
+ mat22 1
+ cacheBreaker false
+ name F_Align1
+ selected true
+ xpos -391
+ ypos -323
+}
+OFXuk.co.thefoundry.furnace.f_deflicker2_v403 {
+ inputs 0
+ amount 0.3
+ blockSize 9.6
+ scaleDown 0.5
+ useMotion true
+ vectorDetail 0.2
+ range 2
+ cacheBreaker false
+ name F_DeFlicker2_1
+ selected true
+ xpos -272
+ ypos -288
+}
+OFXuk.co.thefoundry.furnace.f_degrain_v403 {
+ inputs 0
+ colourSpace Cineon
+ amount 1
+ output Result
+ grain 10
+ "Analysis Region" 0
+ regionBL {921.5999756 700.1999815}
+ regionTR {1126.400024 855.8000185}
+ frame 1
+ Advanced 0
+ Frequencies 0
+ processSmall true
+ smallAmount 1
+ processMedium true
+ mediumAmount 1
+ processLarge true
+ largeAmount 1
+ processHuge true
+ hugeAmount 1
+ Channels 0
+ redAmount 1
+ greenAmount 1
+ blueAmount 1
+ notBeenAnalysed true
+ inputHasChanged true
+ magic0HR 0.003
+ magic0DR 0.003922
+ magic0HG 0.003
+ magic0DG 0.003922
+ magic0HB 0.003
+ magic0DB 0.003922
+ magic1HR 0.003922
+ magic1DR 0.003922
+ magic1HG 0.003922
+ magic1DG 0.003922
+ magic1HB 0.003922
+ magic1DB 0.003922
+ magic2HR 0.001961
+ magic2DR 0.00098
+ magic2HG 0.001961
+ magic2DG 0.00098
+ magic2HB 0.001961
+ magic2DB 0.00098
+ magic3HR 0.001961
+ magic3DR 0.00098
+ magic3HG 0.001961
+ magic3DG 0.00098
+ magic3HB 0.001961
+ magic3DB 0.00098
+ cacheBreaker false
+ name F_DeGrain1
+ selected true
+ xpos -272
+ ypos -219
+}
+OFXuk.co.thefoundry.furnace.f_denoise_v403 {
+ inputs 0
+ colourSpace Cineon
+ amount 1
+ plateSize "PAL or NTSC"
+ suppRinging false
+ output Result
+ noise 10
+ "Analysis Region" 0
+ centre {1024 778}
+ frame 1
+ Advanced 0
+ redAmount 1
+ greenAmount 1
+ blueAmount 1
+ needToAnalyse true
+ sampleFrameHasBeenInitialised true
+ notBeenMoved true
+ beenHereBefore false
+ inputHasChanged true
+ beenHereBefore2 false
+ dontAnalyse true
+ cacheBreaker false
+ name F_DeNoise1
+ selected true
+ xpos -391
+ ypos -253
+}

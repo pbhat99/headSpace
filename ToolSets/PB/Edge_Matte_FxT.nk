@@ -1,0 +1,583 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+Group {
+ name fxT_edgeMatte
+ help "Edge Matte for any alpha input with more control than Nuke's built in EdgeDetect node.\n\nDevloped by Tor Andreassen - www.fxtor.net"
+ tile_color 0xf8ff00ff
+ selected true
+ xpos 3390
+ ypos -6282
+ addUserKnob {20 fxT_edgeMatte}
+ addUserKnob {7 DialateOutside_Slider l "external edge:          " t "Drag the slider to grow/shrink the outside matte." R 0 100}
+ DialateOutside_Slider 3
+ addUserKnob {6 offOutsideMatteSize l on/off t "tur off outside matte alteration\n" -STARTLINE}
+ addUserKnob {7 ErodeInside_Slider l "internal edge:           " t "Drag the slider to grow/shrink the inside matte." R 0 100}
+ ErodeInside_Slider 11
+ addUserKnob {6 offInsideMatteSize l on/off t "tur off inside matte alteration\n" -STARTLINE}
+ addUserKnob {26 ""}
+ addUserKnob {7 BlurOutside_Slider l "blur external edge:    " t "Drag the slider to blur the external edge." R 0 100}
+ addUserKnob {6 offBlurOutside l on/off t "turn off outside matte blur" -STARTLINE}
+ addUserKnob {7 BlurInside_Slider l "blur internal edge:     " t "Drag the slider to blur the internal edge." R 0 100}
+ addUserKnob {6 offBlurInside l on/off t "turn off inside matte blur" -STARTLINE}
+ addUserKnob {26 ""}
+ addUserKnob {7 OverallBlur_Slider l "overall matte blur:     " t "Drag the slider to add overall blur to the edge matte." R 0 100}
+ addUserKnob {26 ""}
+ addUserKnob {26 alphaGrade_h3 l "" +STARTLINE T "<h3>Alpha Grade</h3>"}
+ addUserKnob {26 alphaGradeInfo l "" +STARTLINE T "<font color=grey>grade the alpha channel to addjust the edgeMatte<br /></font>"}
+ addUserKnob {41 gamma T GradeAlpha.gamma}
+ addUserKnob {41 white l gain T GradeAlpha.white}
+ addUserKnob {26 ""}
+ addUserKnob {4 previewColor l "       preview color:  " t "Pick the overlay color to use when the plate input is in use.\n\nThis is intended to show a preview of the edgeMatte if there is a plate input. If no plate input exists, there will not be a overlay displayed.\nHandy for getting a visual representation of the edgematte." -STARTLINE M {red green blue "" "" "" "" "" ""}}
+ previewColor blue
+ addUserKnob {7 previewOpacity l "    opacity:     " t "Drag the slider to set the opacity of the preview overlay." -STARTLINE}
+ previewOpacity 0.7
+ addUserKnob {26 ""}
+ addUserKnob {6 invertMask l "invert mask input" t "Click this to invert the mask input.\n____________________________<br />\nInvert mask is only applied to the mask input of this node and will not affect the main alpha-input." +STARTLINE}
+ addUserKnob {26 ""}
+ addUserKnob {26 info l "" +STARTLINE T "<font color=grey>This tool creates an edge matte based on the alpha input.<br />\nDrag the sliders to addjust the edge matte to fit your compositing needs.<br /><br />\n\nThis node only outputs an alpha channel. Hook up the plate-input<br />to preview the edge matte over a plate/comp/etc.</font>"}
+ addUserKnob {26 ""}
+ addUserKnob {26 copyright l "" +STARTLINE T "<font color='#454545'>// fxT_edgeMatte v1.9 © Tor Andreassen - www.fxtor.net</font>"}
+}
+ BackdropNode {
+  inputs 0
+  name all_to_alpha
+  tile_color 0x44444401
+  gl_color 0x44444401
+  label "all to alpha"
+  note_font "Arial Black"
+  note_font_size 20
+  xpos -1102
+  ypos 883
+  bookmark false
+  bdwidth 1663
+  bdheight 136
+ }
+ BackdropNode {
+  inputs 0
+  name createEdge
+  tile_color 0x44444401
+  gl_color 0x44444401
+  label "erode/dialate to create the edgematte\n"
+  note_font "Arial Black"
+  note_font_size 20
+  xpos -1099
+  ypos -91
+  bookmark false
+  bdwidth 1658
+  bdheight 517
+ }
+ BackdropNode {
+  inputs 0
+  name gradeAlpha
+  tile_color 0x44444401
+  gl_color 0x44444401
+  label "grade and clamp alpha"
+  note_font "Arial Black"
+  note_font_size 20
+  xpos -1105
+  ypos 1039
+  bookmark false
+  bdwidth 1666
+  bdheight 165
+ }
+ BackdropNode {
+  inputs 0
+  name "preview edgematte over RGB"
+  tile_color 0x44444401
+  gl_color 0x44444401
+  label "preview edgematte"
+  note_font "Arial Black"
+  note_font_size 20
+  xpos -1104
+  ypos 1228
+  bookmark false
+  bdwidth 1666
+  bdheight 706
+ }
+ BackdropNode {
+  inputs 0
+  name "remove inverted matte if mask is used"
+  tile_color 0x44444401
+  gl_color 0x44444401
+  label "remove inverted matte if mask is used"
+  note_font "Arial Black"
+  note_font_size 20
+  xpos -1103
+  ypos 445
+  bookmark false
+  bdwidth 1665
+  bdheight 424
+ }
+ Input {
+  inputs 0
+  name mask
+  label "\[value number]"
+  xpos -975
+  ypos 509
+  number 1
+ }
+ Dot {
+  name Dot14
+  xpos -953
+  ypos 590
+ }
+set Nf145a2f0 [stack 0]
+ NoOp {
+  name autoAlphaCheck
+  xpos -812
+  ypos 598
+  addUserKnob {20 autoAlphaCheck}
+  addUserKnob {6 a +STARTLINE}
+  a {{"\[string first \".a\" \[channels \[input this 0]]]>-1"}}
+ }
+push $Nf145a2f0
+ Invert {
+  name InvertMask
+  xpos -975
+  ypos 671
+  disable {{(parent.invertMask)}}
+ }
+ Expression {
+  expr0 r
+  expr1 g
+  expr2 b
+  expr3 a<0.6?smoothstep(0,0.6,a):1
+  name smoothStep
+  label "kill visable pixels on the edge of the inverted matte"
+  xpos -975
+  ypos 749
+ }
+ Input {
+  inputs 0
+  name alpha
+  label "\[value number]"
+  xpos -509
+  ypos -222
+ }
+ Remove {
+  channels rgb
+  name Remove1
+  label "kill RGB channels"
+  xpos -509
+  ypos -160
+ }
+ Dot {
+  name Dot6
+  tile_color 0x494949ff
+  xpos -484
+  ypos 21
+ }
+set Nf4e45f0 [stack 0]
+ Dot {
+  name Dot7
+  tile_color 0x494949ff
+  xpos -315
+  ypos 21
+ }
+set N303eeef0 [stack 0]
+ Erode {
+  size {0 0}
+  name ErodeInsideDefault
+  xpos -211
+  ypos 142
+ }
+push $N303eeef0
+ Group {
+  name ErodeInside
+  help "Dilate that works on subpixel level"
+  xpos -340
+  ypos 89
+  addUserKnob {20 User l Dilate}
+  addUserKnob {41 channels T Copy1.channels}
+  addUserKnob {7 size R -100 100}
+  size {{(parent.ErodeInside_Slider)-1}}
+  addUserKnob {41 maskChannelInput l mask T Copy1.maskChannelInput}
+  addUserKnob {41 inject -STARTLINE T Copy1.inject}
+  addUserKnob {41 invert_mask l invert -STARTLINE T Copy1.invert_mask}
+  addUserKnob {41 fringe -STARTLINE T Copy1.fringe}
+  addUserKnob {26 ""}
+  addUserKnob {6 bbox l "keep original bbox" t "check box to keep the original bbox" -STARTLINE}
+  addUserKnob {6 allToAlpha l "alpha in all channels" t "output alpha in all channels (rgba to aaaa)" -STARTLINE}
+  addUserKnob {26 ""}
+  addUserKnob {7 mix t "mix between the original input at 0 and the dilated output at 1"}
+  mix 1
+  addUserKnob {26 ""}
+  addUserKnob {26 info l "" +STARTLINE T "<font color=grey>Dilate node that works on subpixel level</font>"}
+ }
+  Input {
+   inputs 0
+   name alpha
+   xpos 91
+   ypos -255
+  }
+  Dot {
+   name Dot4
+   note_font_size 50
+   xpos 119
+   ypos -153
+  }
+set Nf223a20 [stack 0]
+  Erode {
+   size {{ceil(parent.size)} {ceil(parent.size)}}
+   name ErodeInside1
+   xpos 193
+   ypos -50
+  }
+push $Nf223a20
+  Erode {
+   size {{floor(parent.size)} {floor(parent.size)}}
+   name ErodeInside2
+   selected true
+   xpos -21
+   ypos -48
+  }
+  Dissolve {
+   inputs 2
+   which {{parent.size-floor(parent.size)}}
+   name Dissolve1
+   xpos 98
+   ypos 42
+  }
+  Dot {
+   name Dot2
+   note_font_size 50
+   xpos 123
+   ypos 159
+  }
+push $Nf223a20
+  Dot {
+   name Dot1
+   xpos 329
+   ypos -149
+  }
+  Copy {
+   inputs 2
+   from0 -rgba.alpha
+   to0 -rgba.alpha
+   channels alpha
+   maskChannelMask rgba.blue
+   name Copy1
+   xpos 303
+   ypos 152
+  }
+  Output {
+   name Output1
+   xpos 303
+   ypos 305
+  }
+  Viewer {
+   frame_range 1-100
+   center_fstop -1
+   name Viewer1
+   xpos -16
+   ypos 736
+  }
+ end_group
+ Switch {
+  inputs 2
+  which {{parent.offInsideMatteSize}}
+  name onoffInsideSwitch
+  xpos -339
+  ypos 148
+ }
+ Blur {
+  size {{(BlurInside_Slider)+(OverallBlur_Slider)}}
+  name BlurInside
+  xpos -340
+  ypos 187
+  disable {{this.parent.offBlurInside}}
+ }
+ Dot {
+  name Dot9
+  tile_color 0x494949ff
+  xpos -315
+  ypos 322
+ }
+push $Nf4e45f0
+ Dot {
+  name Dot5
+  tile_color 0x494949ff
+  xpos -670
+  ypos 21
+ }
+set Naffe1d30 [stack 0]
+ Dilate {
+  size {1 1}
+  name Dilate_OutsideDefalt
+  xpos -840
+  ypos 149
+ }
+push $Naffe1d30
+ Group {
+  name Dilate_Outside
+  help "Dilate that works on subpixel level"
+  xpos -695
+  ypos 93
+  addUserKnob {20 User l Dilate}
+  addUserKnob {41 channels T Copy1.channels}
+  addUserKnob {7 size R -100 100}
+  size {{parent.DialateOutside_Slider}}
+  addUserKnob {41 maskChannelInput l mask T Copy1.maskChannelInput}
+  addUserKnob {41 inject -STARTLINE T Copy1.inject}
+  addUserKnob {41 invert_mask l invert -STARTLINE T Copy1.invert_mask}
+  addUserKnob {41 fringe -STARTLINE T Copy1.fringe}
+  addUserKnob {26 ""}
+  addUserKnob {26 info l "" +STARTLINE T "<font color=grey>Dilate node that works on subpixel level</font>"}
+ }
+  Input {
+   inputs 0
+   name alpha
+   xpos 91
+   ypos -255
+  }
+  Dot {
+   name Dot4
+   note_font_size 50
+   xpos 116
+   ypos -149
+  }
+set Ne11b6f0 [stack 0]
+  Dilate {
+   size {{ceil(parent.size)} {ceil(parent.size)}}
+   name Dilate_Max
+   xpos 168
+   ypos -35
+  }
+push $Ne11b6f0
+  Dilate {
+   size {{floor(parent.size)} {floor(parent.size)}}
+   name Dilate_Min
+   selected true
+   xpos 31
+   ypos -35
+  }
+  Dissolve {
+   inputs 2
+   which {{parent.size-floor(parent.size)}}
+   name Dissolve1
+   xpos 98
+   ypos 42
+  }
+  Dot {
+   name Dot2
+   note_font_size 50
+   xpos 123
+   ypos 159
+  }
+push $Ne11b6f0
+  Dot {
+   name Dot1
+   xpos 329
+   ypos -149
+  }
+  Copy {
+   inputs 2
+   from0 -rgba.alpha
+   to0 -rgba.alpha
+   channels alpha
+   maskChannelMask rgba.blue
+   name Copy1
+   xpos 303
+   ypos 152
+  }
+  Output {
+   name Output1
+   xpos 303
+   ypos 273
+  }
+ end_group
+ Switch {
+  inputs 2
+  which {{parent.offOutsideMatteSize}}
+  name onoffOutsideSwitch
+  xpos -695
+  ypos 155
+ }
+ Blur {
+  size {{(BlurOutside_Slider)+(OverallBlur_Slider)}}
+  name BlurOutside
+  xpos -695
+  ypos 190
+  disable {{this.parent.offBlurOutside}}
+ }
+ Dot {
+  name Dot2
+  tile_color 0x494949ff
+  xpos -670
+  ypos 323
+ }
+ Merge2 {
+  inputs 2
+  operation stencil
+  name Merge1
+  xpos -526
+  ypos 327
+ }
+ Merge2 {
+  inputs 2
+  operation stencil
+  name Merge2
+  label "removes inverted matte if custom mask exists"
+  xpos -526
+  ypos 749
+  disable {{!parent.autoAlphaCheck.a}}
+ }
+ Shuffle {
+  red alpha
+  green alpha
+  blue alpha
+  name Shuffle2
+  tile_color 0xffffffff
+  label alphaOnly
+  xpos -526
+  ypos 947
+ }
+ Grade {
+  channels rgba
+  gamma 0.56
+  name GradeAlpha
+  xpos -526
+  ypos 1107
+ }
+ Clamp {
+  channels alpha
+  name Clamp1
+  xpos -526
+  ypos 1151
+ }
+ Dot {
+  name Dot8
+  tile_color 0x494949ff
+  xpos -504
+  ypos 1585
+ }
+set N43894710 [stack 0]
+ Dot {
+  name Dot1
+  tile_color 0x494949ff
+  xpos -504
+  ypos 1720
+ }
+set Ne99e1690 [stack 0]
+ Dot {
+  name Dot11
+  tile_color 0x494949ff
+  label "\n\ninclude edgeMatte alpha channel in preview mode"
+  xpos -25
+  ypos 1720
+ }
+push $N43894710
+ Multiply {
+  channels alpha
+  value {{parent.previewOpacity}}
+  name MultiplyOverlay
+  xpos -213
+  ypos 1584
+ }
+ Input {
+  inputs 0
+  name plate
+  label "\[value number]"
+  xpos 377
+  ypos -215
+  number 2
+ }
+ Dot {
+  name Dot12
+  tile_color 0x494949ff
+  xpos 399
+  ypos 1287
+ }
+set N3f5c1d40 [stack 0]
+ Remove {
+  name Remove2
+  xpos 44
+  ypos 1289
+ }
+ Shuffle {
+  name Shuffle5
+  label rgba
+  xpos 44
+  ypos 1353
+ }
+set N990ce750 [stack 0]
+ Add {
+  value {0 0 1 1}
+  name Add3
+  tile_color 0xffff
+  xpos 141
+  ypos 1404
+ }
+push $N990ce750
+ Add {
+  value {0 1 0 1}
+  name Add2
+  tile_color 0xff00ff
+  xpos 44
+  ypos 1400
+ }
+push $N990ce750
+ Add {
+  value {1 0 0 1}
+  name Add1
+  tile_color 0xff0000ff
+  xpos -53
+  ypos 1400
+ }
+ Switch {
+  inputs 3
+  which {{previewColor}}
+  name SwitchOverlay
+  tile_color 0x272727ff
+  xpos 44
+  ypos 1479
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy1
+  xpos 44
+  ypos 1584
+ }
+ Premult {
+  name Premult1
+  xpos 44
+  ypos 1631
+ }
+push $N3f5c1d40
+ Merge2 {
+  inputs 2
+  name Merge3
+  xpos 377
+  ypos 1631
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy2
+  xpos 374
+  ypos 1719
+ }
+ Dot {
+  name Dot10
+  tile_color 0x494949ff
+  xpos 399
+  ypos 1808
+ }
+push $Ne99e1690
+ Switch {
+  inputs 2
+  which {{"\[exists parent.input2.label]"}}
+  name previewMatte
+  xpos -529
+  ypos 1813
+ }
+ Output {
+  name Output1
+  xpos -529
+  ypos 2315
+ }
+end_group

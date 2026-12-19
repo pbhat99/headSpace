@@ -1,0 +1,63 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+ColorWheel {
+ inputs 0
+ gamma 0.45
+ name ColorWheel1
+ selected true
+ xpos -2287
+ ypos 2389
+}
+Saturation {
+ saturation 0
+ name Saturation1
+ selected true
+ xpos -2287
+ ypos 2480
+}
+push $cut_paste_input
+Card2 {
+ orientation ZX
+ rows 5
+ columns 5
+ translate {450 222 -355}
+ rotate {0 55 0}
+ scaling {0.15 1 0.5}
+ uniform_scale 5000
+ control_points {3 3 3 6 
+
+1 {-0.5 -0.5 0} 0 {0.1666666865 0 0} 0 {0 0 0} 0 {0 0.1666666865 0} 0 {0 0 0} 0 {0 0 0} 
+1 {0 -0.5 0} 0 {0.1666666716 0 0} 0 {-0.1666666716 0 0} 0 {0 0.1666666865 0} 0 {0 0 0} 0 {0.5 0 0} 
+1 {0.5 -0.5 0} 0 {0 0 0} 0 {-0.1666666865 0 0} 0 {0 0.1666666865 0} 0 {0 0 0} 0 {1 0 0} 
+1 {-0.5 0 0} 0 {0.1666666865 0 0} 0 {0 0 0} 0 {0 0.1666666716 0} 0 {0 -0.1666666716 0} 0 {0 0.5 0} 
+1 {0 0 0} 0 {0.1666666716 0 0} 0 {-0.1666666716 0 0} 0 {0 0.1666666716 0} 0 {0 -0.1666666716 0} 0 {0.5 0.5 0} 
+1 {0.5 0 0} 0 {0 0 0} 0 {-0.1666666865 0 0} 0 {0 0.1666666716 0} 0 {0 -0.1666666716 0} 0 {1 0.5 0} 
+1 {-0.5 0.5 0} 0 {0.1666666865 0 0} 0 {0 0 0} 0 {0 0 0} 0 {0 -0.1666666865 0} 0 {0 1 0} 
+1 {0 0.5 0} 0 {0.1666666716 0 0} 0 {-0.1666666716 0 0} 0 {0 0 0} 0 {0 -0.1666666865 0} 0 {0.5 1 0} 
+1 {0.5 0.5 0} 0 {0 0 0} 0 {-0.1666666865 0 0} 0 {0 0 0} 0 {0 -0.1666666865 0} 0 {1 1 0} }
+ name Card6
+ selected true
+ xpos -2128
+ ypos 2555
+}
+push 0
+ParticleEmitter {
+ inputs 3
+ start_frame 800
+ emit_from faces
+ rate 99
+ lifetime 222
+ velocity -2
+ size 1
+ name ParticleEmitter1
+ selected true
+ xpos -2287
+ ypos 2555.333333
+}
+ParticleTurbulence {
+ strength {1 0 1}
+ name ParticleTurbulence1
+ selected true
+ xpos -2287
+ ypos 2619
+}

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout version="1.0">
+    <window x="1917" y="-2" w="1926" h="1178" maximized="1" screen="1">
+        <splitter orientation="2">
+            <split size="811"/>
+            <splitter orientation="1">
+                <split size="459"/>
+                <splitter orientation="2">
+                    <split size="776"/>
+                    <dock id="" activePageId="uk.co.thefoundry.project.2" focus="true">
+                        <page id="uk.co.thefoundry.project.2" layout="splitter(160,273)"/>
+                        <page id="uk.co.thefoundry.project.1" layout="splitter(160,470)"/>
+                        <page id="Properties.1"/>
+                    </dock>
+                    <split size="31"/>
+                    <dock id="" activePageId="uk.co.thefoundry.spreadsheetview.3">
+                        <page id="uk.co.thefoundry.spreadsheetview.3"/>
+                    </dock>
+                </splitter>
+                <split size="1457"/>
+                <splitter orientation="2">
+                    <split size="811"/>
+                    <dock id="" activePageId="uk.co.thefoundry.exportqueue.1">
+                        <page id="uk.co.thefoundry.exportqueue.1"/>
+                    </dock>
+                </splitter>
+            </splitter>
+            <split size="316"/>
+            <splitter orientation="1">
+                <split size="1920"/>
+                <dock id="" activePageId="uk.co.thefoundry.timeline.4">
+                    <page id="uk.co.thefoundry.timeline.4" layout="splitter(564,1352)"/>
+                </dock>
+            </splitter>
+        </splitter>
+    </window>
+    <window x="0" y="0" w="1920" h="1174" fullscreen="1" screen="0">
+        <splitter orientation="2">
+            <split size="1174"/>
+            <dock id="" activePageId="uk.co.thefoundry.sequenceviewer.4">
+                <page id="uk.co.thefoundry.sequenceviewer.4"/>
+            </dock>
+        </splitter>
+    </window>
+</layout>

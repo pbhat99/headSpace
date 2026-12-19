@@ -1,0 +1,139 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+add_layer {P P.X P.Y P.Z}
+Group {
+name tiltShiftDepth
+tile_color 0xa8ff10ff
+selected true
+xpos -5722
+ypos 5150
+addUserKnob {20 tiltShiftDepth}
+addUserKnob {41 pworld l "input pworld" T Shuffle1.in}
+addUserKnob {7 tiltX R -45 45}
+addUserKnob {7 tiltY R -45 45}
+addUserKnob {7 focalPoint R 0 1000}
+addUserKnob {41 depth l "ouput depth" T Shuffle2.in}
+}
+Input {
+inputs 0
+name aovs
+xpos 196
+ypos 67
+}
+set N1bc508b0 [stack 0]
+Shuffle {
+in {{{Shuffle1.in}}}
+in2 rgba
+alpha alpha2
+name selectP
+xpos 0
+ypos 67
+}
+Add {
+value {{-Axis2.world_matrix.3} {-Axis2.world_matrix.7} {-Axis2.world_matrix.11} 1}
+name worldToCamTranslate
+xpos 0
+ypos 177
+}
+ColorMatrix {
+matrix {
+    {{Axis2.world_matrix.0} {Axis2.world_matrix.1} {Axis2.world_matrix.2}}
+    {{Axis2.world_matrix.4} {Axis2.world_matrix.5} {Axis2.world_matrix.6}}
+    {{Axis2.world_matrix.8} {Axis2.world_matrix.9} {Axis2.world_matrix.10}}
+  }
+invert true
+maskChannelInput -rgba.alpha
+name worldToCamRotate
+xpos 0
+ypos 254
+}
+ColorMatrix {
+matrix {
+    {{Axis1.world_matrix.0} {Axis1.world_matrix.1} {Axis1.world_matrix.2}}
+    {{Axis1.world_matrix.4} {Axis1.world_matrix.5} {Axis1.world_matrix.6}}
+    {{Axis1.world_matrix.8} {Axis1.world_matrix.9} {Axis1.world_matrix.10}}
+  }
+invert true
+name Tilt
+xpos 0
+ypos 302
+}
+Add {
+value {{parent.Axis1.world_matrix.3} {parent.Axis1.world_matrix.7} {parent.Axis1.world_matrix.11} 0}
+name tiltoffsetToFocalDistance
+xpos 0
+ypos 334
+}
+set N50f06220 [stack 0]
+Invert {
+name invertToPositive
+xpos 0
+ypos 389
+}
+Shuffle {
+red blue
+green blue
+alpha blue
+name Shuffle15
+xpos 0
+ypos 453
+}
+push $N1bc508b0
+ShuffleCopy {
+inputs 2
+red blue
+out {{{Shuffle2.in}}}
+name ShuffleCopy1
+xpos 196
+ypos 453
+}
+Output {
+name Output1
+xpos 196
+ypos 634
+}
+push $N1bc508b0
+Shuffle {
+in P
+name Shuffle1
+xpos 385
+ypos 147
+}
+push $N1bc508b0
+Shuffle {
+in depth
+name Shuffle2
+xpos 602
+ypos 144
+}
+Input {
+inputs 0
+name camera
+xpos -214
+ypos 63
+number 1
+}
+Axis2 {
+name Axis2
+xpos -204
+ypos 163
+}
+push $N50f06220
+Viewer {
+frame_range 1001-1076
+fps 23.97602463
+rgb_only true
+name Viewer1
+xpos 0
+ypos 215
+}
+Axis2 {
+inputs 0
+rotate {{parent.tiltX} {parent.tiltY} 0}
+pivot {0 0 {-parent.focalPoint}}
+name Axis1
+xpos -222
+ypos 292
+}
+end_group

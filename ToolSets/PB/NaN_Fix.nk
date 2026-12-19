@@ -1,0 +1,15 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+add_layer {NaNMatte NaNMatte.alpha}
+Expression {
+expr0 "isnan (r) ? 0:r"
+expr1 "isnan (g) ? 0:g"
+expr2 "isnan (b) ? 0:b"
+channel3 NaNMatte
+expr3 "isnan (r)&&isnan (g)&&isnan (b)?1:0"
+name NaN_Fix
+selected true
+xpos -5728
+ypos 4601
+}

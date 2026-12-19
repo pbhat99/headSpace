@@ -1,0 +1,135 @@
+Group {
+ name aeTransform
+ onCreate "groupNode = nuke.thisNode()\nwith groupNode:\n    n = nuke.toNode('uvmap')\n    f = n.knob('iformat').getValue()\n    n = nuke.thisNode()\n    k = nuke.thisKnob()\n    c = n.knob('create').getValue()\n    if c == 0:\n        n.knob('center').setValue(f)\n        n.knob('create').setValue(1)"
+ knobChanged "n = nuke.thisNode()\nk = nuke.thisKnob()\nif k.name() == \"smart\":\n    s = n.knob('smart').getValue()\n    if s == 0: \n        groupNode = nuke.thisNode()\n        with groupNode:\n            m = nuke.toNode('mask')\n            s = nuke.toNode('STMap')\n            s.setInput(2, m)\n    else:\n        groupNode = nuke.thisNode()\n        with groupNode:\n            m = nuke.toNode('mask')\n            s = nuke.toNode('STMap')\n            s.setInput(2, None)"
+ tile_color 0xa0500ff
+ note_font "Verdana Bold"
+ note_font_color 0xffffffff
+ icon aeTransform_Node.png
+ addUserKnob {20 aeTransform}
+ addUserKnob {7 width R -200 200}
+ addUserKnob {7 heigth R -200 200}
+ addUserKnob {7 rotate R -180 180}
+ addUserKnob {41 scale T Transform1.scale}
+ addUserKnob {41 center T Transform1.center}
+ addUserKnob {41 filter T Transform1.filter}
+ addUserKnob {26 text_5_1 l "" -STARTLINE T "  "}
+ addUserKnob {41 invert_matrix l invert -STARTLINE T Transform1.invert_matrix}
+ addUserKnob {26 text_5_1_1 l "" -STARTLINE T "  "}
+ addUserKnob {41 clamp -STARTLINE T Transform1.clamp}
+ addUserKnob {26 ""}
+ addUserKnob {7 add l overscan R 0 1024}
+ addUserKnob {26 text_5_2 l "" -STARTLINE T "     "}
+ addUserKnob {41 black_outside l "black outside" -STARTLINE T Transform1.black_outside}
+ addUserKnob {26 ""}
+ addUserKnob {7 mix}
+ mix 1
+ addUserKnob {26 text_5 l "" -STARTLINE T "    "}
+ addUserKnob {6 smart l "smart mask  " -STARTLINE}
+ smart true
+ addUserKnob {26 ""}
+ addUserKnob {6 create +INVISIBLE +STARTLINE}
+ create true
+ addUserKnob {26 about_1 l "" +STARTLINE T "<span style=\"color:#666\"><br/><b>aeTransform v1.0</b> - <a  style=\"color:#666;text-decoration: none;\">Aitor Echeveste</a>  © 2020</span>"}
+ addUserKnob {20 About}
+ addUserKnob {26 text_1 l "" +STARTLINE T "   "}
+ addUserKnob {26 text_2 l "" +STARTLINE T "   "}
+ addUserKnob {26 text_4 l "" +STARTLINE T "<font color=#ffffff><font size=\"7\">aeTransform</font><font size=\"5\"> v1.0</font>\n"}
+ addUserKnob {26 about_1_1 l "" +STARTLINE T "by Aitor Echeveste Izquierdo © 2020"}
+ addUserKnob {26 text_1_1 l "" +STARTLINE T "   "}
+ addUserKnob {26 ""}
+ addUserKnob {26 text_3 l "" +STARTLINE T "   "}
+ addUserKnob {26 website l "" +STARTLINE T "<b><a href=\"http://www.aitorecheveste.com\"><span style=\"color:#C8C8C8;\">www.aitorecheveste.com</span></a><b>"}
+}
+ Input {
+  inputs 0
+  name mask
+  xpos 386
+  ypos 587
+  number 2
+ }
+ Expression {
+  expr3 (1-a)
+  name invert
+  xpos 386
+  ypos 613
+ }
+ Input {
+  inputs 0
+  name img
+  xpos 386
+  ypos 637
+ }
+set Neeffc400 [stack 0]
+ Expression {
+  expr0 (x+0.5)/input.width
+  expr1 (y+0.5)/input.height
+  name uvmap
+  xpos 386
+  ypos 561
+  hide_input true
+  addUserKnob {20 User}
+  addUserKnob {12 iformat}
+  iformat {{input.width/2} {input.height/2}}
+ }
+set Nadcdfc00 [stack 0]
+ Input {
+  inputs 0
+  name crtlMask
+  xpos 474
+  ypos 507
+  number 1
+ }
+push $Nadcdfc00
+ Transform {
+  translate {{parent.knob.width} {parent.heigth}}
+  rotate {{parent.rotate}}
+  center {1024 778}
+  black_outside false
+  name Transform1
+  xpos 386
+  ypos 537
+ }
+push $Nadcdfc00
+ Keymix {
+  inputs 3
+  name Keymix1
+  xpos 474
+  ypos 531
+ }
+ Keymix {
+  inputs 3
+  name Keymix2
+  xpos 474
+  ypos 569
+  disable {{"\[exists parent.input2]==1?smart==1?0:1:1" x1001 1}}
+ }
+ Expression {
+  expr0 ((x+0.5)/width)
+  expr1 ((y+0.5)/height)
+  mix {{1-parent.mix}}
+  name mix
+  xpos 474
+  ypos 607
+  hide_input true
+ }
+push $Neeffc400
+ STMap {
+  inputs 2
+  uv rgb
+  name STMap
+  xpos 474
+  ypos 631
+ }
+ Crop {
+  box {{-(add/2)} {-(add/2)} {input.width+(add/2)} {input.height+(add/2)}}
+  name Crop1
+  xpos 474
+  ypos 667
+ }
+ Output {
+  name Output1
+  xpos 474
+  ypos 691
+ }
+end_group

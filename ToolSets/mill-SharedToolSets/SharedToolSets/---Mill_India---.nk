@@ -1,0 +1,31 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+NoOp {
+name Mill_India
+tile_color 0xff
+label <center>@mill
+note_font "DejaVu Sans Bold Bold Bold Bold"
+note_font_size 9
+selected true
+xpos -62
+ypos 2619
+addUserKnob {20 Mill_India}
+addUserKnob {26 ""}
+addUserKnob {26 text l "" +STARTLINE T "<h1>---------\{  Mill India Tools \}---------</h1>"}
+addUserKnob {26 ""}
+addUserKnob {26 text_1 l "" +STARTLINE T "Install ----->         "}
+addUserKnob {26 ""}
+addUserKnob {22 delinit l "Clear Init_py" T "try:\n    os.remove(\".nuke/init.py\")\n    nuke.message('Compleated!')\nexcept:\n    nuke.message('sorry.. Insatall failed. please go mannual way')" +STARTLINE}
+addUserKnob {22 Install t "Updates/appends init.py file with shared plugin path : '/jobs/ads/the_mill_blr_training_j_J700006/shared/Mill_India_Tools/.nuke'" -STARTLINE T "try:\n    with open(\".nuke/init.py\",\"a+\") as f:\n        f.write(\"\\nnuke.pluginAddPath('/jobs/ads/the_mill_blr_training_j_J700006/shared/Mill_India_Tools/.nuke')\")\n    nuke.message('Compleated!')\nexcept:\n    nuke.message('sorry.. Insatall failed. please go mannual way')"}
+addUserKnob {26 ""}
+addUserKnob {26 res l "" +STARTLINE T "Please restart nuke to see the changes."}
+addUserKnob {26 ""}
+addUserKnob {26 ""}
+addUserKnob {26 HB l "" +STARTLINE T "Hotbox fixes:"}
+addUserKnob {26 ""}
+addUserKnob {22 clearHotbox l "Clear Hotbox" T "import shutil\ntry:\n    shutil.rmtree('.nuke/W_hotbox')\n    nuke.message('Cleared!!')\nexcept:\n    nuke.message('Unable to clear! Please delete mannually')" +STARTLINE}
+addUserKnob {22 importHotbox l "Import Hotbox" -STARTLINE T "import shutil\n\ntry:\n    shutil.copytree('/jobs/ads/the_mill_blr_training_j_J700006/shared/Mill_India_Tools/.nuke/W_hotbox', '.nuke/W_hotbox')\n    nuke.message('Imported!!')\nexcept:\n    nuke.message('something Wrong! try clear first.')\n\n\n"}
+addUserKnob {22 importpb l "Import Hotbox(from PB)" t "Import hotbox buttons from Prasanna! May expect some bugs and errors. proceed on your own risk." -STARTLINE T "import shutil\n\ntry:\n    shutil.copytree('/usr/people/prasannab/.nuke/W_hotbox', '.nuke/W_hotbox')\n    nuke.message('Imported!!')\nexcept:\n    nuke.message('something Wrong! try clear first.')"}
+addUserKnob {26 ""}
+}

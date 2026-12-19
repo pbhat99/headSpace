@@ -1,0 +1,57 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+Group {
+ name Relight
+ selected true
+ xpos -63
+ ypos -421
+ addUserKnob {20 CustomRelight}
+ addUserKnob {41 "Local GPU: " T BlinkScript2.gpuName}
+ addUserKnob {41 "Use GPU if Available" T BlinkScript2.useGPUIfAvailable}
+ addUserKnob {26 "" +STARTLINE}
+ addUserKnob {41 Spotlight T BlinkScript2.CustomRelight_Spotlight}
+ addUserKnob {41 "Y-axis Up" T "BlinkScript2.CustomRelight_Y-axis Up"}
+ addUserKnob {41 Specular T BlinkScript2.CustomRelight_Specular}
+ addUserKnob {41 "Camera Position" T "BlinkScript2.CustomRelight_Camera Position"}
+ addUserKnob {41 "Light Position" T "BlinkScript2.CustomRelight_Light Position"}
+ addUserKnob {41 "Light Rotation" T "BlinkScript2.CustomRelight_Light Rotation"}
+ addUserKnob {41 Range T BlinkScript2.CustomRelight_Range}
+ addUserKnob {41 Intensity T BlinkScript2.CustomRelight_Intensity}
+ addUserKnob {41 "Specular Falloff" T "BlinkScript2.CustomRelight_Specular Falloff"}
+ addUserKnob {41 "Specular Intensity" T "BlinkScript2.CustomRelight_Specular Intensity"}
+ addUserKnob {41 "Cone Angle" T "BlinkScript2.CustomRelight_Cone Angle"}
+ addUserKnob {41 Penumbra T BlinkScript2.CustomRelight_Penumbra}
+}
+ Input {
+  inputs 0
+  name N
+  xpos -275
+  ypos -434
+  number 1
+ }
+ Input {
+  inputs 0
+  name P
+  xpos -74
+  ypos -438
+ }
+ BlinkScript {
+  inputs 2
+  recompileCount 1
+  ProgramGroup 1
+  KernelDescription "2 \"CustomRelight\" iterate pixelWise 8eb8060763c9494d8b2a491a7724e0a478e08d679b7feec9445bd0d324264d94 3 \"pos\" Read Point \"normal\" Read Point \"dst\" Write Point 12 \"Spotlight\" Bool 1 AA== \"Y-axis Up\" Bool 1 AQ== \"Specular\" Bool 1 AA== \"Camera Position\" Float 3 AAAAAAAAyEIAAAAAAAAAAA== \"Light Position\" Float 3 AAAAAAAAAAAAAAAAAAAAAA== \"Light Rotation\" Float 3 AAAAAAAAAAAAAAAAAAAAAA== \"Range\" Float 1 AAD6Qw== \"Intensity\" Float 1 AACAPw== \"Specular Falloff\" Float 1 AABAQA== \"Specular Intensity\" Float 1 AACAPw== \"Cone Angle\" Float 1 AAA0Qg== \"Penumbra\" Float 1 AAAgQQ== 12 \"spotlight\" 1 1 \"swizzle\" 1 1 \"spec\" 1 1 \"cam_pos\" 3 1 \"light_pos\" 3 1 \"light_rot\" 3 1 \"range\" 1 1 \"intensity\" 1 1 \"specFall\" 1 1 \"specInt\" 1 1 \"cone_angle\" 1 1 \"penumbra\" 1 1 3 \"light_dir\" Float 3 1 AAAAAAAAAAAAAAAAAAAAAA== \"cone_limit\" Float 1 1 AAAAAA== \"pen_limit\" Float 1 1 AAAAAA=="
+  kernelSource "kernel CustomRelight : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessPoint, eEdgeNone> pos;\n  Image<eRead, eAccessPoint, eEdgeNone> normal;\n  Image<eWrite> dst;\n\n  param:\n    bool spotlight;   // Enables spotlight mode\n    bool swizzle;     // Flips axis by 90 degrees so Y-axis is up\n    bool spec;        // Turns on specular highlights\n    float3 cam_pos;   // Position of camera\n    float3 light_pos; // Position of light\n    float3 light_rot; // Rotation of spotlight\n    float range;      // Range of light\n    float intensity;  // Strength of light\n    float specFall;   // Falloff of the specular\n    float specInt;    // Intensity of the specular\n    float cone_angle; // Angle of spotlight\n    float penumbra;   // Penumbra of spotlight\n\n\n  local:\n    float3 light_dir; // Normalised vector of light direction (Spotlight only)\n    float cone_limit; // Cone angle in radians\n    float pen_limit;  // Penumbra in radians\n\n\n  void define() \{\n     defineParam( spotlight, \"Spotlight\", false);\n     defineParam( swizzle, \"Y-axis Up\", true );\n     defineParam( spec, \"Specular\", false );\n     defineParam( cam_pos, \"Camera Position\", float3( 0.0f, 100.0f, 0.0f ) );\n     defineParam( light_pos, \"Light Position\", float3( 0.0f, 0.0f, 0.0f ) );\n     defineParam( light_rot, \"Light Rotation\", float3( 0.0f, 0.0f, 0.0f ) );\n     defineParam( range, \"Range\", 500.0f );\n     defineParam( intensity, \"Intensity\", 1.0f );\n     defineParam( specFall, \"Specular Falloff\", 3.0f );\n     defineParam( specInt, \"Specular Intensity\", 1.0f );\n     defineParam( cone_angle, \"Cone Angle\", 45.0f );\n     defineParam( penumbra, \"Penumbra\", 10.0f );\n  \}\n\n\n  void init() \{\n    if (spotlight) \{\n      // Degrees to Radians converter\n      float degToRad = atan2( 0, -1 ) / 180;\n\n      // Convert to Radians (atan2(0, -1) is equal to pi)\n      float3 light_rad;\n      for ( int i = 0; i < 3; i++ )\n        light_rad\[ i ] = light_rot\[ i ] * degToRad;\n\n      light_dir = float3(\n        sin(light_rad.y) * cos(light_rad.x),\n        sin(light_rad.x),\n        cos(light_rad.x) * cos(light_rad.y)\n      );\n\n      cone_limit = cos( cone_angle * degToRad );\n      pen_limit = cos( ( cone_angle + penumbra ) * degToRad );\n    \}\n  \}\n\n\n  float3 flip(float3 f) \{\n    return float3( f.x, f.z, -f.y );\n  \}\n  \n\n  void process() \{\n\n    // Set position\n    float3 position = float3( pos(0), pos(1), pos(2) );\n    if ( swizzle ) \{ position = flip( position ); \}\n\n    // Get the spread of light from range/intensity settings\n    float3 vecToLight = light_pos - position;\n    float distance = length( vecToLight );\n    float spread = ( ( range - distance ) / range ) * intensity;\n\n    if ( spread <= 0.0f ) \{\n      for ( int component = 0; component < 3; component++ )\n          dst( component ) = 0.0f;\n      return;\n    \}\n\n    // Calculate area to light based on light type\n    float target_area = 1.0f;\n\n    if ( spotlight ) \{\n      float3 vecFromLight = normalize( position - light_pos );\n      target_area = dot( vecFromLight, light_dir );\n      target_area = ( target_area - pen_limit ) / ( cone_limit - pen_limit );\n      target_area = clamp( target_area, 0.0f, 1.0f );\n\n      if ( target_area == 0.0f ) \{\n        for ( int component = 0; component < 3; component++ )\n          dst( component ) = 0.0f;\n        return;\n      \}\n    \}\n\n    // Normalise and clamp the vector to the light\n    vecToLight = vecToLight / distance;\n\n    // Get Normals\n    float3 normals = float3( normal(0), normal(1), normal(2) );\n    if ( swizzle ) \{ normals = flip( normals ); \}\n\n\n    // Specular highlights\n    float specLight = 0.0f;\n    if ( spec ) \{\n      float3 vecToCam = normalize(cam_pos - position);\n\n      // Get the result of the light bouncing off the normal (angle of incidence)\n      float3 bounce = 2.0f * dot( vecToLight, normals ) * normals - vecToLight;\n      specLight = pow( max( dot( vecToCam, bounce ), 0.0f ), specFall ) * specInt;\n    \}\n\n    // Resulting light value\n    float light = dot( vecToLight, normals );\n    light += max( specLight, 0.0f ) * light;\n\n    // Set Values\n    for ( int component = 0; component < 3; component++ )\n      dst( component ) = light * spread * target_area; // * pos(3);\n  \}\n\n\};\n"
+  rebuild ""
+  rebuild_finalise ""
+  name BlinkScript2
+  xpos -167
+  ypos -302
+ }
+ Output {
+  name Output1
+  selected true
+  xpos -167
+  ypos -191
+ }
+end_group

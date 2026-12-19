@@ -1,0 +1,67 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+Group {
+ name Fish_to_Latlong1
+ selected true
+ xpos 854
+ ypos 1486
+ addUserKnob {20 Fish_to_Latlong}
+ addUserKnob {41 "Local GPU: " T BlinkScript1.gpuName}
+ addUserKnob {41 "Use GPU if Available" T BlinkScript1.useGPUIfAvailable}
+ addUserKnob {26 ""}
+ addUserKnob {41 fullframe T BlinkScript1.Fish_to_Latlong_fullframe}
+ addUserKnob {41 fov T BlinkScript1.Fish_to_Latlong_fov}
+ addUserKnob {41 a T BlinkScript1.Fish_to_Latlong_a}
+ addUserKnob {41 b T BlinkScript1.Fish_to_Latlong_b}
+ addUserKnob {41 c T BlinkScript1.Fish_to_Latlong_c}
+ addUserKnob {41 dst_width T BlinkScript1.Fish_to_Latlong_dst_width}
+ addUserKnob {41 dst_height T BlinkScript1.Fish_to_Latlong_dst_height}
+ addUserKnob {41 rot_order1 T BlinkScript1.Fish_to_Latlong_rot_order1}
+ addUserKnob {41 rx_1 T BlinkScript1.Fish_to_Latlong_rx_1}
+ addUserKnob {41 ry_1 T BlinkScript1.Fish_to_Latlong_ry_1}
+ addUserKnob {41 rz_1 T BlinkScript1.Fish_to_Latlong_rz_1}
+ addUserKnob {41 rot_order2 T BlinkScript1.Fish_to_Latlong_rot_order2}
+ addUserKnob {41 rx_2 T BlinkScript1.Fish_to_Latlong_rx_2}
+ addUserKnob {41 ry_2 T BlinkScript1.Fish_to_Latlong_ry_2}
+ addUserKnob {41 rz_2 T BlinkScript1.Fish_to_Latlong_rz_2}
+ addUserKnob {26 ""}
+ addUserKnob {41 format T BlinkScript1.format}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 662
+  ypos 281
+ }
+ BlinkScript {
+  ProgramGroup 1
+  KernelDescription "2 \"Fish_to_Latlong\" iterate pixelWise 3231bc19a663dda2f2f79ec53a6ccc16722595bec008357d8ddfe6e5ce86fc8d 2 \"src\" Read Random \"dst\" Write Point 15 \"fullframe\" Bool 1 AA== \"fov\" Float 1 AAAAAA== \"a\" Float 1 AAAAAA== \"b\" Float 1 AAAAAA== \"c\" Float 1 AAAAAA== \"dst_width\" Int 1 AAAAAA== \"dst_height\" Int 1 AAAAAA== \"rot_order1\" Int 1 AAAAAA== \"rx_1\" Float 1 AAAAAA== \"ry_1\" Float 1 AAAAAA== \"rz_1\" Float 1 AAAAAA== \"rot_order2\" Int 1 AAAAAA== \"rx_2\" Float 1 AAAAAA== \"ry_2\" Float 1 AAAAAA== \"rz_2\" Float 1 AAAAAA== 15 \"fullframe\" 1 1 \"fov\" 1 1 \"a\" 1 1 \"b\" 1 1 \"c\" 1 1 \"dst_width\" 1 1 \"dst_height\" 1 1 \"rot_order1\" 1 1 \"rx_1\" 1 1 \"ry_1\" 1 1 \"rz_1\" 1 1 \"rot_order2\" 1 1 \"rx_2\" 1 1 \"ry_2\" 1 1 \"rz_2\" 1 1 5 \"srcconstEdgeColor\" Float 4 1 AAAAAAAAAAAAAAAAAAAAAA== \"_src_dim\" Int 2 1 AAAAAAAAAAA= \"_dst_dim\" Int 2 1 AAAAAAAAAAA= \"pi\" Float 1 1 AAAAAA== \"M\" Float 9 1 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  kernelSource "kernel Fish_to_Latlong : public ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessRandom, eEdgeConstant> src;\n    Image<eWrite, eAccessPoint> dst;\n\nlocal:\n    int2 _src_dim;\n    int2 _dst_dim;\n    float pi = 3.14159265358979f;\n    float3x3 M;\n\n\nparam:\n    bool fullframe;\n    float fov;\n    float a;\n    float b;\n    float c;\n    int dst_width;\n    int dst_height;\n\n    int rot_order1;\n    float rx_1, ry_1, rz_1;\n\n    int rot_order2;\n    float rx_2, ry_2, rz_2;\n\n\nvoid init()\n\{\n     pi = 3.14159265358979f;\n    _src_dim.x = src.bounds.x2 - src.bounds.x1;\n    _src_dim.y = src.bounds.y2 - src.bounds.y1;\n    _dst_dim.x = dst.bounds.x2 - dst.bounds.x1;\n    _dst_dim.y = dst.bounds.y2 - dst.bounds.y1;\n\n    if(dst_height == 0 || dst_width == 0)\n    \{\n        _dst_dim = _src_dim;\n    \}\n    else\n    \{\n        _dst_dim.x = dst_width;\n        _dst_dim.y = dst_height;\n    \}\n\n    float3x3 M_x1, M_y1, M_z1;\n    float3x3 M_x2, M_y2, M_z2;\n\n    //first transform\n    M_x1\[0]\[0] = 1.0f;\n    M_x1\[0]\[1] = 0.0f;\n    M_x1\[0]\[2] = 0.0f;\n    M_x1\[1]\[0] = 0.0f;\n    M_x1\[1]\[1] =  cos(rx_1*pi/180.0f);\n    M_x1\[1]\[2] = -sin(rx_1*pi/180.0f);\n    M_x1\[2]\[0] = 0.0f;\n    M_x1\[2]\[1] = sin(rx_1*pi/180.0f);\n    M_x1\[2]\[2] = cos(rx_1*pi/180.0f);\n\n    M_y1\[0]\[0] = cos(-ry_1*pi/180.0f);\n    M_y1\[0]\[1] = 0.0f;\n    M_y1\[0]\[2] = sin(-ry_1*pi/180.0f);\n    M_y1\[1]\[0] = 0.0f;\n    M_y1\[1]\[1] = 1.0f;\n    M_y1\[1]\[2] = 0.0f;\n    M_y1\[2]\[0] = -sin(-ry_1*pi/180.0f);\n    M_y1\[2]\[1] = 0.0f;\n    M_y1\[2]\[2] = cos(-ry_1*pi/180.0f);\n\n    M_z1\[0]\[0] = cos(-rz_1*pi/180.0f);\n    M_z1\[0]\[1] = -sin(-rz_1*pi/180.0f);\n    M_z1\[0]\[2] = 0.0f;\n    M_z1\[1]\[0] = sin(-rz_1*pi/180.0f);\n    M_z1\[1]\[1] = cos(-rz_1*pi/180.0f);\n    M_z1\[1]\[2] = 0.0f;\n    M_z1\[2]\[0] = 0.0f;\n    M_z1\[2]\[1] = 0.0f;\n    M_z1\[2]\[2] = 1.0f;\n\n    //second transform\n    M_x2\[0]\[0] = 1.0f;\n    M_x2\[0]\[1] = 0.0f;\n    M_x2\[0]\[2] = 0.0f;\n    M_x2\[1]\[0] = 0.0f;\n    M_x2\[1]\[1] =  cos(rx_2*pi/180.0f);\n    M_x2\[1]\[2] = -sin(rx_2*pi/180.0f);\n    M_x2\[2]\[0] = 0.0f;\n    M_x2\[2]\[1] = sin(rx_2*pi/180.0f);\n    M_x2\[2]\[2] = cos(rx_2*pi/180.0f);\n\n    M_y2\[0]\[0] = cos(-ry_2*pi/180.0f);\n    M_y2\[0]\[1] = 0.0f;\n    M_y2\[0]\[2] = sin(-ry_2*pi/180.0f);\n    M_y2\[1]\[0] = 0.0f;\n    M_y2\[1]\[1] = 1.0f;\n    M_y2\[1]\[2] = 0.0f;\n    M_y2\[2]\[0] = -sin(-ry_2*pi/180.0f);\n    M_y2\[2]\[1] = 0.0f;\n    M_y2\[2]\[2] = cos(-ry_2*pi/180.0f);\n\n    M_z2\[0]\[0] = cos(-rz_2*pi/180.0f);\n    M_z2\[0]\[1] = -sin(-rz_2*pi/180.0f);\n    M_z2\[0]\[2] = 0.0f;\n    M_z2\[1]\[0] = sin(-rz_2*pi/180.0f);\n    M_z2\[1]\[1] = cos(-rz_2*pi/180.0f);\n    M_z2\[1]\[2] = 0.0f;\n    M_z2\[2]\[0] = 0.0f;\n    M_z2\[2]\[1] = 0.0f;\n    M_z2\[2]\[2] = 1.0f;\n\n    float3x3 M1, M2;\n\n    //rotation order\n    if(rot_order1 == 0)\n    \{\n       M1 = M_z1*M_y1*M_x1;\n    \}\n    else if(rot_order1 == 1)\n    \{\n        M1 = M_y1*M_z1*M_x1;\n    \}\n    else if(rot_order1 == 2)\n    \{\n        M1 = M_z1*M_x1*M_y1;\n    \}\n    else if(rot_order1 == 3)\n    \{\n        M1 = M_x1*M_z1*M_y1;\n    \}\n    else if(rot_order1 == 4)\n    \{\n        M1 = M_y1*M_x1*M_z1;\n    \}\n    else\n    \{\n        M1 = M_x1*M_y1*M_z1;\n    \}\n\n    if(rot_order2 == 0)\n    \{\n        M2 = M_z2*M_y2*M_x2;\n    \}\n    else if(rot_order2 == 1)\n    \{\n        M2 = M_y2*M_z2*M_x2;\n    \}\n    else if(rot_order2 == 2)\n    \{\n        M2 = M_z2*M_x2*M_y2;\n    \}\n    else if(rot_order2 == 3)\n    \{\n        M2 = M_x2*M_z2*M_y2;\n    \}\n    else if(rot_order2 == 4)\n    \{\n        M2 = M_y2*M_x2*M_z2;\n    \}\n    else\n    \{\n        M2 = M_x2*M_y2*M_z2;\n    \}\n    M = M1*M2;\n\}\n\n//  the built in blink acos didn't work correctly,\n//  returns values outside the (0,pi) range\nfloat my_acos(float x) \{\n    float negate = float(x < 0);\n    x = fabs(x);\n    float ret = -0.0187293f;\n    ret = ret * x;\n    ret = ret + 0.0742610f;\n    ret = ret * x;\n    ret = ret - 0.2121144f;\n    ret = ret * x;\n    ret = ret + 1.5707288f;\n    ret = ret * sqrt(1.0f-x);\n    ret = ret - 2 * negate * ret;\n    return negate * 3.14159265358979f + ret;\n\}\n\nfloat3 LatToXYZ(float3 p)\n\{\n    float s_theta = sin(p.x);\n    float c_theta = cos(p.x);\n    float s_phi    = sin(p.y);\n    float c_phi   = cos(p.y);\n    return float3(s_theta*s_phi,  -c_theta, s_theta*c_phi);\n\}\n\nfloat3 XYZToLat(float3 p)\n\{\n    float3 sph;\n    if(p.y > 1.0f) p.y = 1.0f;\n    if(p.y < -1.0f) p.y = -1.0f;\n    sph.x = pi - my_acos(p.y) ;\n    sph.y = atan2(p.x,p.z);\n    return sph;\n\}\n\nfloat4 cubic(float v)\n\{\n  float4 n = float4(1.0, 2.0, 3.0, 4.0) -v;\n  float4 s = n*n*n;\n  float x = s.x;\n  float y = s.y - 4.0 * s.x;\n  float z = s.z - 4.0 * s.y + 6.0 * s.x;\n  float w = 6.0 - x - y - z;\n  return float4(x, y, z, w) * (1.0/6.0);\n\}\n\nfloat4 bicubic_filter(float2 texcoord)\n\{\n  texcoord = texcoord * (float2) _src_dim - 0.5;\n\n  float2 fxy = texcoord - floor( texcoord );\n  texcoord -= fxy;\n\n  float4 xcubic = cubic(fxy.x);\n  float4 ycubic = cubic(fxy.y);\n\n  float4 c = float4(texcoord.x - 0.5, texcoord.x + 1.5, texcoord.y - 0.5, texcoord.y + 1.5);\n  float4 s = float4(xcubic.x + xcubic.y, xcubic.z + xcubic.w, ycubic.x + ycubic.y, ycubic.z + ycubic.w);\n  float4 offset = c + float4(xcubic.y, xcubic.w, ycubic.y, ycubic.w) / s;\n  offset *= float4(1.0/_src_dim.x, 1.0/_src_dim.x, 1.0/_src_dim.y, 1.0/_src_dim.y);\n\n  float4 sample0 = bilinear(src,  offset.x,  offset.z);\n  float4 sample1 = bilinear(src,  offset.y,  offset.z);\n  float4 sample2 = bilinear(src,  offset.x,  offset.w);\n  float4 sample3 = bilinear(src,  offset.y,  offset.w);\n\n  float sx = s.x / (s.x + s.y);\n  float sy = s.z / (s.z + s.w);\n\n  float4 sample_mix0 = (sample3*(1-sx)+sample2*sx);\n  float4 sample_mix1 = (sample1*(1-sx)+sample0*sx);\n\n  return (sample_mix0*(1-sy) + sample_mix1*sy);\n\}\n\nvoid process(int2 pos)\n\{\n    float norm = 1.0f/(fov*0.5f*pi/180.0f);\n    float2 ndc_dest = float2((pos.x+0.5f)/float(_dst_dim.x),\n                             (pos.y+0.5f)/float(_dst_dim.y));\n\n    float theta = ndc_dest.y*pi;\n    float phi = ndc_dest.x*2.0f*pi;\n    float3 lat = float3(theta, phi, 1.0f);\n\n    float3 xyz = LatToXYZ(lat);\n    xyz = normalize(M*xyz);\n    lat = XYZToLat(xyz);\n\n    theta = lat.x;\n    phi = lat.y;\n\n    float R = norm*theta;\n\n    //take lense distortion into account\n    float d = 1.0f - a - b - c;\n    float R_src = (((a*R+b)*R+ c)*R + d)*R;\n\n    float x_src = -R_src*cos(phi);\n    float y_src = R_src*sin(phi);\n\n    x_src *= _src_dim.y/(float)_src_dim.x;\n    x_src = (x_src + 1.0f)/2.0f;\n    y_src = (y_src + 1.0f)/2.0f;\n\n    if(R > 1.0f && fullframe==false )\n    \{\n        dst()= 0;\n    \}\n    else\n    \{\n        float fx = (float)(x_src *_src_dim.x);\n        float fy = (float)(y_src *_src_dim.y);\n\n        dst () = bilinear(src,  fx,  fy);\n    \}\n\}\n\};\n"
+  rebuild ""
+  Fish_to_Latlong_fov 241.15
+  Fish_to_Latlong_a 0.0562215693
+  Fish_to_Latlong_b -0.1545605783
+  Fish_to_Latlong_c -0.0296033899
+  Fish_to_Latlong_dst_width 4096
+  Fish_to_Latlong_dst_height 2048
+  Fish_to_Latlong_rot_order1 3
+  Fish_to_Latlong_rz_1 90
+  Fish_to_Latlong_rot_order2 3
+  Fish_to_Latlong_rx_2 1.33921496
+  Fish_to_Latlong_ry_2 268.9732421
+  Fish_to_Latlong_rz_2 1.965122907
+  format "4096 2048 0 0 4096 2048 1 4K_LatLong"
+  specifiedFormat true
+  rebuild_finalise ""
+  name BlinkScript1
+  selected true
+  xpos 662
+  ypos 343
+ }
+ Output {
+  name Output1
+  xpos 662
+  ypos 421
+ }
+end_group

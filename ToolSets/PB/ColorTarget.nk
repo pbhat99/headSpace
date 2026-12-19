@@ -1,0 +1,4429 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+Group {
+ name ColorTarget
+ help "Matches the colors of two input images using the MacBeth ColorChecker \[adapted from mmColorTarget]"
+ tile_color 0xaa55ffff
+ note_font Verdana
+ note_font_color 0xedededff
+ selected true
+ xpos -185
+ ypos -245
+ addUserKnob {20 ColorTarget}
+ addUserKnob {4 current_view l "Current View" M {source target compare ""}}
+ current_view compare
+ addUserKnob {26 divider1 l " " T " "}
+ addUserKnob {20 source_title l Source n 1}
+ addUserKnob {7 source_sample_size l "Sample Size" R 0.001 100}
+ source_sample_size 20
+ addUserKnob {12 src_TL l "Top Left"}
+ src_TL {5 450}
+ addUserKnob {12 src_TR l "Top Right"}
+ src_TR {1317 852}
+ addUserKnob {12 src_BL l "Bottom Left"}
+ src_BL {5 250}
+ addUserKnob {12 src_BR l "Bottom Right"}
+ src_BR {1298 186}
+ addUserKnob {6 source_overlay l "Color Overlay" +STARTLINE}
+ source_overlay true
+ addUserKnob {20 end_source_title n -1}
+ addUserKnob {26 divider2 l " " T " "}
+ addUserKnob {20 target_title l Target n 1}
+ addUserKnob {7 target_sample_size l "Sample Size" R 0.001 100}
+ target_sample_size 20
+ addUserKnob {12 tgt_TL l "Top Left"}
+ tgt_TL {492 739}
+ addUserKnob {12 tgt_TR l "Top Right"}
+ tgt_TR {1168 752}
+ addUserKnob {12 tgt_BL l "Bottom Left"}
+ tgt_BL {450 250}
+ addUserKnob {12 tgt_BR l "Bottom Right"}
+ tgt_BR {750 250}
+ addUserKnob {6 target_overlay l "Color Overlay" +STARTLINE}
+ target_overlay true
+ addUserKnob {20 end_target_title n -1}
+ addUserKnob {26 divider3 l " " T " "}
+ addUserKnob {6 ignore_target l "Use Reference Values as Target" t "This will ignore the target input and use the reference sRGB values of the ColorChecker." +STARTLINE}
+ addUserKnob {26 divider4 l " " T " "}
+ addUserKnob {22 calc_matrix l "Calculate Matrix" +STARTLINE}
+ addUserKnob {20 patches_tab l Patches}
+ addUserKnob {26 usage l "" +STARTLINE T "Uncheck selective patches to exclude them from the calculation."}
+ addUserKnob {26 ""}
+ addUserKnob {6 darkSkin l "dark skin" +STARTLINE}
+ darkSkin true
+ addUserKnob {6 lightSkin l "light skin" -STARTLINE}
+ lightSkin true
+ addUserKnob {6 blueSky l "blue sky" -STARTLINE}
+ blueSky true
+ addUserKnob {6 foliage -STARTLINE}
+ foliage true
+ addUserKnob {6 blueFlower l "blue flower" -STARTLINE}
+ blueFlower true
+ addUserKnob {6 bluishGreen l "bluish green" -STARTLINE}
+ bluishGreen true
+ addUserKnob {6 orange +STARTLINE}
+ orange true
+ addUserKnob {6 purplishBlue l "purplish blue" -STARTLINE}
+ purplishBlue true
+ addUserKnob {6 moderateRed l "moderate red" -STARTLINE}
+ moderateRed true
+ addUserKnob {6 purple -STARTLINE}
+ purple true
+ addUserKnob {6 yellowGreen l "yellow green" -STARTLINE}
+ yellowGreen true
+ addUserKnob {6 orangeYellow l "orange yellow" -STARTLINE}
+ orangeYellow true
+ addUserKnob {6 blue +STARTLINE}
+ blue true
+ addUserKnob {6 green -STARTLINE}
+ green true
+ addUserKnob {6 red -STARTLINE}
+ red true
+ addUserKnob {6 yellow -STARTLINE}
+ yellow true
+ addUserKnob {6 magenta -STARTLINE}
+ magenta true
+ addUserKnob {6 cyan -STARTLINE}
+ cyan true
+ addUserKnob {6 white +STARTLINE}
+ white true
+ addUserKnob {6 neutral8 l "neutral 8" -STARTLINE}
+ neutral8 true
+ addUserKnob {6 neutral65 l "neutral 6.5" -STARTLINE}
+ neutral65 true
+ addUserKnob {6 neutral5 l "neutral 5" -STARTLINE}
+ neutral5 true
+ addUserKnob {6 neutral35 l "neutral 3.5" -STARTLINE}
+ neutral35 true
+ addUserKnob {6 black -STARTLINE}
+ black true
+ addUserKnob {26 id_node -STARTLINE +INVISIBLE T millColorTarget}
+}
+ BackdropNode {
+  inputs 0
+  name BackdropNode1
+  label "CALCULATION\nTARGET"
+  note_font_size 30
+  xpos -144
+  ypos -70
+  bdwidth 270
+  bdheight 252
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode2
+  tile_color 0xff9455ff
+  label TARGET
+  note_font "Verdana Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold"
+  note_font_size 50
+  xpos -336
+  ypos -223
+  bdwidth 3575
+  bdheight 121
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode3
+  label "CALCULATION\nSOURCE"
+  note_font_size 30
+  xpos -1820
+  ypos -63
+  bdwidth 270
+  bdheight 252
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode4
+  tile_color 0xe2cb03ff
+  label SOURCE
+  note_font "Verdana Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold"
+  note_font_size 50
+  xpos -5063
+  ypos -223
+  bdwidth 3535
+  bdheight 126
+ }
+ Input {
+  inputs 0
+  name source
+  xpos -1300
+  ypos -489
+ }
+ Dot {
+  name Dot1
+  label "INPUT SRC"
+  note_font_size 40
+  xpos -1266
+  ypos -326
+ }
+ Dot {
+  name Dot58
+  xpos -1266
+  ypos 74
+ }
+set Nc9b4d30 [stack 0]
+ NoOp {
+  name positionsSRC
+  xpos -1720
+  ypos 71
+  addUserKnob {20 User}
+  addUserKnob {7 samplerSize l "sampler size" R 0.01 100}
+  samplerSize {{parent.source_sample_size}}
+  addUserKnob {12 topleft}
+  topleft {{parent.src_TL.x} {parent.src_TL.y}}
+  addUserKnob {12 topright}
+  topright {{parent.src_TR.x} {parent.src_TR.y}}
+  addUserKnob {12 bottomleft}
+  bottomleft {{parent.src_BL.x} {parent.src_BL.y}}
+  addUserKnob {12 bottomright}
+  bottomright {{parent.src_BR.x} {parent.src_BR.y}}
+  addUserKnob {26 ""}
+  addUserKnob {12 p11}
+  p11 {30.41666667 425}
+  addUserKnob {12 p12}
+  p12 {81.25 425}
+  addUserKnob {12 p13}
+  p13 {132.0833333 42}
+  addUserKnob {12 p14}
+  p14 {182.9166667 425}
+  addUserKnob {12 p15}
+  p15 {233.75 425}
+  addUserKnob {12 p16}
+  p16 {284.5833333 425}
+  addUserKnob {26 ""}
+  addUserKnob {12 p21}
+  p21 {30.41666667 375}
+  addUserKnob {12 p22}
+  p22 {81.25 375}
+  addUserKnob {12 p23}
+  p23 {132.0833333 375}
+  addUserKnob {12 p24}
+  p24 {182.9166667 375}
+  addUserKnob {12 p25}
+  p25 {233.75 375}
+  addUserKnob {12 p26}
+  p26 {284.5833333 375}
+  addUserKnob {26 ""}
+  addUserKnob {12 p31}
+  p31 {30.41666667 325}
+  addUserKnob {12 p32}
+  p32 {81.25 325}
+  addUserKnob {12 p33}
+  p33 {132.0833333 325}
+  addUserKnob {12 p34}
+  p34 {182.9166667 325}
+  addUserKnob {12 p35}
+  p35 {233.75 325}
+  addUserKnob {12 p36}
+  p36 {284.5833333 325}
+  addUserKnob {26 ""}
+  addUserKnob {12 p41}
+  p41 {30.41666667 275}
+  addUserKnob {12 p42}
+  p42 {81.25 275}
+  addUserKnob {12 p43}
+  p43 {132.0833333 275}
+  addUserKnob {12 p44}
+  p44 {182.9166667 275}
+  addUserKnob {12 p45}
+  p45 {233.75 275}
+  addUserKnob {12 p46}
+  p46 {284.5833333 275}
+ }
+ Input {
+  inputs 0
+  name target
+  xpos -460
+  ypos -494
+  number 1
+ }
+ Dot {
+  name Dot2
+  label "INPUT TGT"
+  note_font_size 40
+  xpos -426
+  ypos -326
+ }
+ Dot {
+  name Dot57
+  xpos -426
+  ypos 74
+ }
+set Nb40bf50 [stack 0]
+ NoOp {
+  name positionsTGT
+  xpos -40
+  ypos 71
+  addUserKnob {20 User}
+  addUserKnob {7 samplerSize l "sampler size" R 0.01 100}
+  samplerSize {{parent.target_sample_size}}
+  addUserKnob {12 topleft}
+  topleft {{parent.tgt_TL.x} {parent.tgt_TL.y}}
+  addUserKnob {12 topright}
+  topright {{parent.tgt_TR.x} {parent.tgt_TR.y}}
+  addUserKnob {12 bottomleft}
+  bottomleft {{parent.tgt_BL.x} {parent.tgt_BL.y}}
+  addUserKnob {12 bottomright}
+  bottomright {{parent.tgt_BR.x} {parent.tgt_BR.y}}
+  addUserKnob {26 ""}
+  addUserKnob {12 p11}
+  p11 {475 425}
+  addUserKnob {12 p12}
+  p12 {525 425}
+  addUserKnob {12 p13}
+  p13 {575 425}
+  addUserKnob {12 p14}
+  p14 {625 425}
+  addUserKnob {12 p15}
+  p15 {675 425}
+  addUserKnob {12 p16}
+  p16 {725 425}
+  addUserKnob {26 ""}
+  addUserKnob {12 p21}
+  p21 {475 375}
+  addUserKnob {12 p22}
+  p22 {525 375}
+  addUserKnob {12 p23}
+  p23 {575 375}
+  addUserKnob {12 p24}
+  p24 {625 375}
+  addUserKnob {12 p25}
+  p25 {675 375}
+  addUserKnob {12 p26}
+  p26 {725 375}
+  addUserKnob {26 ""}
+  addUserKnob {12 p31}
+  p31 {475 325}
+  addUserKnob {12 p32}
+  p32 {525 325}
+  addUserKnob {12 p33}
+  p33 {575 325}
+  addUserKnob {12 p34}
+  p34 {625 325}
+  addUserKnob {12 p35}
+  p35 {675 325}
+  addUserKnob {12 p36}
+  p36 {725 325}
+  addUserKnob {26 ""}
+  addUserKnob {12 p41}
+  p41 {475 275}
+  addUserKnob {12 p42}
+  p42 {525 275}
+  addUserKnob {12 p43}
+  p43 {575 275}
+  addUserKnob {12 p44}
+  p44 {625 275}
+  addUserKnob {12 p45}
+  p45 {675 275}
+  addUserKnob {12 p46}
+  p46 {725 275}
+ }
+ Reformat {
+  inputs 0
+  type "to box"
+  box_width 1023
+  box_height 688
+  box_fixed true
+  name Reformat3
+  xpos -880
+  ypos 791
+ }
+set Nbf34e40 [stack 0]
+ Roto {
+  output alpha
+  curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 1024}
+    {t x44800000 x44428000}
+    {a}
+    {curvegroup Rectangle24 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+   {{1 0}}  x41200000 xc404c000
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}  0 1 1
+   {{1 1}}  0 0
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle23 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x43340000 xc404c000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle22 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x43af0000 xc404c000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle21 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x44020000 xc404c000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle20 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x442c8000 xc404c000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle19 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x44570000 xc404c000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle18 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x44570000 xc3b38000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle17 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x442c8000 xc3b38000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle16 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x44020000 xc3b38000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle15 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x43af0000 xc3b38000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle14 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x43340000 xc3b38000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle13 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+   {{1 0}}  x41200000 xc3b38000
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}  0 1 1
+   {{1 1}}  0 0
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle12 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+   {{1 0}}  x41200000 xc33b0000
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}  0 1 1
+   {{1 1}}  0 0
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle11 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x43340000 xc33b0000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle10 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x43af0000 xc33b0000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle9 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x44020000 xc33b0000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle8 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x442c8000 xc33b0000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle7 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x44570000 xc33b0000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle6 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x44570000 xc1700000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle5 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x442c8000 xc1700000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle4 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x44020000 xc1700000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle3 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x43af0000 xc1700000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle2 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}  x43340000 xc1700000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 1 1
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}
+    {curvegroup Rectangle1 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+   {{1 0}}  x41200000 xc1700000
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}  0 1 1
+   {{1 1}}  0 0
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000}}}}}}
+  toolbox {selectAll {
+  { undefined str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 tt 9 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+  toolbar_brush_hardness 0.200000003
+  toolbar_source_transform_scale {1 1}
+  toolbar_source_transform_center {1024 778}
+  colorOverlay {0 0 0 0}
+  lifetime_type "all frames"
+  view {}
+  "extra matrix" 1
+  motionblur_on true
+  motionblur_shutter_offset_type centred
+  source_black_outside true
+  name Roto1
+  xpos -880
+  ypos 866
+ }
+push $Nc9b4d30
+ Dot {
+  name Dot30
+  xpos -1266
+  ypos 1034
+ }
+set Ncbc60a0 [stack 0]
+ CornerPin2D {
+  to1 {0 0}
+  to2 {1023 0}
+  to3 {1023 688}
+  to4 {0 688}
+  "extra matrix" 1
+  invert false
+  from1 {{parent.src_BL.x} {parent.src_BL.y}}
+  from2 {{parent.src_BR.x} {parent.src_BR.y}}
+  from3 {{parent.src_TR.x} {parent.src_TR.y}}
+  from4 {{parent.src_TL.x} {parent.src_TL.y}}
+  name CornerPin2D2
+  xpos -1160
+  ypos 1031
+ }
+ Reformat {
+  format "1023 688 0 0 1023 688 1 "
+  resize none
+  center false
+  name Reformat1
+  xpos -1160
+  ypos 1105
+ }
+ Dot {
+  name Dot60
+  xpos -986
+  ypos 1114
+ }
+push $Nbf34e40
+ Roto {
+  output rgb
+  curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 1536}
+    {t x44800000 x44428000}
+    {a}
+    {curvegroup Rectangle24 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+   {{1 0}}  x41200000 xc404c000
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}  0 x402ccccd x402ccccd
+   {{1 1}}  0 0
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}
+   {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3f633fff g x3f657fff r x3f657fff}}
+    {curvegroup Rectangle23 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x43340000 xc404c000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3f13dfff g x3f13dfff r x3f13dfff}}
+    {curvegroup Rectangle22 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x43af0000 xc404c000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3eb3ffff g x3eb3ffff r x3eb3ffff}}
+    {curvegroup Rectangle21 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x44020000 xc404c000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3e43bfff g x3e473fff r x3e473fff}}
+    {curvegroup Rectangle20 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x442c8000 xc404c000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3db9ffff g x3db9ffff r x3db9ffff}}
+    {curvegroup Rectangle19 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x44570000 xc404c000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3d0c9fff g x3d0c9fff r x3d0c9fff}}
+    {curvegroup Rectangle18 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x44570000 xc3b38000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3eb67fff g x3e701fff r x3b1f1fff}}
+    {curvegroup Rectangle17 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x442c8000 xc3b38000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3e99dfff g x3dbe9fff r x3efe5fff}}
+    {curvegroup Rectangle16 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x44020000 xc3b38000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3c607fff g x3f123fff r x3f4c9fff}}
+    {curvegroup Rectangle15 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x43af0000 xc3b38000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3d391fff g x3d171fff r x3edb7fff}}
+    {curvegroup Rectangle14 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x43340000 xc3b38000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3d887fff g x3e979fff r x3d7adfff}}
+    {curvegroup Rectangle13 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x41200000 xc3b38000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3e9c1fff g x3d3f1fff r x3d21ffff}}
+    {curvegroup Rectangle12 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x41200000 xc33b0000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3cce5fff g x3e559fff r x3f2c1fff}}
+    {curvegroup Rectangle11 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x43340000 xc33b0000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3ec33fff g x3dd63fff r x3da43fff}}
+    {curvegroup Rectangle10 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x43af0000 xc33b0000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3dff7fff g x3dd15fff r x3f087fff}}
+    {curvegroup Rectangle9 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x44020000 xc33b0000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3e197fff g x3d391fff r x3de53fff}}
+    {curvegroup Rectangle8 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x442c8000 xc33b0000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3d51ffff g x3f00bfff r x3eac9fff}}
+    {curvegroup Rectangle7 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x44570000 xc33b0000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3cdfdfff g x3ebb7fff r x3f3edfff}}
+    {curvegroup Rectangle6 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x44570000 xc1700000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3ecddfff g x3f023fff r x3e0adfff}}
+    {curvegroup Rectangle5 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x442c8000 xc1700000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3ee11fff g x3e5cffff r x3e701fff}}
+    {curvegroup Rectangle4 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x44020000 xc1700000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3d65dfff g x3e197fff r x3dc33fff}}
+    {curvegroup Rectangle3 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x43af0000 xc1700000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3eac9fff g x3e473fff r x3dfa1fff}}
+    {curvegroup Rectangle2 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x43340000 xc1700000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3e649fff g x3e9c1fff r x3f0a1fff}}
+    {curvegroup Rectangle1 1536 bezier
+     {{cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {x42380000 x44218000}
+        {x41980000}
+        {xc1980000}
+        {x42ce0000 x44218000}
+        {0 xc1980000}
+        {0 x41980000}
+        {x42ce0000 x44134000}
+        {xc1980000}
+        {x41980000}
+        {x42380000 x44134000}
+        {0 x41980000}}}
+      {cc
+       {f 8192}
+       {p
+        {0 xc1980000}
+        {}
+        {x41980000}
+        {xc1980000}
+        {}
+        {0 xc1980000}
+        {0 x41980000}
+        {}
+        {xc1980000}
+        {x41980000}
+        {}
+        {0 x41980000}}}}
+     {t x42950000 x441a6000
+      {{1 0}}     x41200000 xc1700000
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}     0 x402ccccd x402ccccd
+      {{1 1}}     0 0
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}
+      {{1 0}}}
+     {a str 1 spx x44800000 spy x44428000 sb 1 tt x41100000 a 0 b x3d6cbfff g x3dacbfff r x3e2f7fff}}}}}}
+  toolbox {selectAll {
+  { undefined str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 tt 9 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+  toolbar_brush_hardness 0.200000003
+  toolbar_source_transform_scale {1 1}
+  toolbar_source_transform_center {1024 778}
+  color {0.8964843154 0.8964843154 0.8876952529 0}
+  colorOverlay {0 0 0 0}
+  lifetime_type "all frames"
+  view {}
+  "extra matrix" 1
+  motionblur_on true
+  motionblur_shutter_offset_type centred
+  source_black_outside true
+  name Roto2
+  xpos -740
+  ypos 872
+ }
+push $Nb40bf50
+ Dot {
+  name Dot28
+  xpos -426
+  ypos 1034
+ }
+set Nce62af0 [stack 0]
+ CornerPin2D {
+  to1 {0 0}
+  to2 {1023 0}
+  to3 {1023 688}
+  to4 {0 688}
+  "extra matrix" 1
+  invert false
+  from1 {{parent.tgt_BL.x} {parent.tgt_BL.y}}
+  from2 {{parent.tgt_BR.x} {parent.tgt_BR.y}}
+  from3 {{parent.tgt_TR.x} {parent.tgt_TR.y}}
+  from4 {{parent.tgt_TL.x} {parent.tgt_TL.y}}
+  name CornerPin2D1
+  xpos -600
+  ypos 1031
+ }
+ Reformat {
+  format "1023 688 0 0 1023 688 1 "
+  resize none
+  center false
+  name Reformat2
+  xpos -600
+  ypos 1105
+ }
+ Switch {
+  inputs 2
+  which {{parent.ignore_target}}
+  name Switch_refValues
+  xpos -740
+  ypos 1111
+ }
+ Dissolve {
+  inputs 2+1
+  which 1
+  name Dissolve1
+  xpos -880
+  ypos 1185
+ }
+ Radial {
+  inputs 0
+  area {{positionsTGT.samplerSize} {positionsTGT.samplerSize} 0 0}
+  softness 0
+  color {1 1 1 1}
+  name Radial1
+  xpos -180
+  ypos 231
+  hide_input true
+ }
+ Crop {
+  box {0 0 {positionsTGT.samplerSize} {positionsTGT.samplerSize}}
+  reformat true
+  name Crop1
+  xpos -180
+  ypos 311
+ }
+ Dot {
+  name Dot62
+  xpos -146
+  ypos 394
+ }
+ Dot {
+  name Dot3
+  xpos -6
+  ypos 394
+ }
+set Nceb60d0 [stack 0]
+ Dot {
+  name Dot4
+  xpos 134
+  ypos 394
+ }
+set Ncebaaf0 [stack 0]
+ Dot {
+  name Dot5
+  xpos 274
+  ypos 394
+ }
+set Ncebf560 [stack 0]
+ Dot {
+  name Dot6
+  xpos 414
+  ypos 394
+ }
+set Ncec4090 [stack 0]
+ Dot {
+  name Dot7
+  xpos 554
+  ypos 394
+ }
+set Ncec8ab0 [stack 0]
+ Dot {
+  name Dot8
+  xpos 694
+  ypos 394
+ }
+set Ncecd350 [stack 0]
+ Dot {
+  name Dot9
+  xpos 834
+  ypos 394
+ }
+set Nced2070 [stack 0]
+ Dot {
+  name Dot10
+  xpos 974
+  ypos 394
+ }
+set Nced6ca0 [stack 0]
+ Dot {
+  name Dot11
+  xpos 1114
+  ypos 394
+ }
+set Ncedb620 [stack 0]
+ Dot {
+  name Dot12
+  xpos 1254
+  ypos 394
+ }
+set Ncee0080 [stack 0]
+ Dot {
+  name Dot13
+  xpos 1394
+  ypos 394
+ }
+set Ncee4b50 [stack 0]
+ Dot {
+  name Dot14
+  xpos 1534
+  ypos 394
+ }
+set Ncee9390 [stack 0]
+ Dot {
+  name Dot15
+  xpos 1674
+  ypos 394
+ }
+set Nceee110 [stack 0]
+ Dot {
+  name Dot16
+  xpos 1814
+  ypos 394
+ }
+set Ncef2b90 [stack 0]
+ Dot {
+  name Dot17
+  xpos 1954
+  ypos 394
+ }
+set Ncef75b0 [stack 0]
+ Dot {
+  name Dot18
+  xpos 2094
+  ypos 394
+ }
+set Ncefc0c0 [stack 0]
+ Dot {
+  name Dot19
+  xpos 2234
+  ypos 394
+ }
+set Ncf00a60 [stack 0]
+ Dot {
+  name Dot20
+  xpos 2374
+  ypos 394
+ }
+set Ncf05610 [stack 0]
+ Dot {
+  name Dot21
+  xpos 2514
+  ypos 394
+ }
+set Ncf0a090 [stack 0]
+ Dot {
+  name Dot22
+  xpos 2654
+  ypos 394
+ }
+set Ncf0eab0 [stack 0]
+ Dot {
+  name Dot23
+  xpos 2794
+  ypos 394
+ }
+set Ncf135e0 [stack 0]
+ Dot {
+  name Dot24
+  xpos 2934
+  ypos 394
+ }
+set Ncf18060 [stack 0]
+ Dot {
+  name Dot25
+  xpos 3074
+  ypos 394
+ }
+set Ncf1cae0 [stack 0]
+ Dot {
+  name Dot26
+  xpos 3214
+  ypos 394
+ }
+ Multiply {
+  channels rgb
+  value {0.03433227167 0.03433227167 0.03433227167 0}
+  name Multiply21
+  xpos 3180
+  ypos 687
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p46-positionsTGT.samplerSize/2} {parent.positionsTGT.p46-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p46
+  xpos 3180
+  ypos 791
+ }
+push $Ncf1cae0
+ Multiply {
+  channels rgb
+  value {0.002428054577 0.2344970554 0.3564452827 0}
+  name Multiply22
+  xpos 3040
+  ypos 602
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p36-positionsTGT.samplerSize/2} {parent.positionsTGT.p36-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p36
+  xpos 3040
+  ypos 711
+ }
+push $Ncf18060
+ Multiply {
+  channels rgb
+  value {0.7456054091 0.3662109375 0.02732848935 0}
+  name Multiply23
+  xpos 2900
+  ypos 522
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p26-positionsTGT.samplerSize/2} {parent.positionsTGT.p26-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p26
+  xpos 2900
+  ypos 631
+ }
+push $Ncf135e0
+ Multiply {
+  channels rgb
+  value {0.1356201172 0.5087890625 0.4020996094 0}
+  name Multiply24
+  xpos 2760
+  ypos 447
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p16-positionsTGT.samplerSize/2} {parent.positionsTGT.p16-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p16
+  xpos 2760
+  ypos 551
+ }
+push $Ncf0eab0
+ Multiply {
+  channels rgb
+  value {0.0908203125 0.0908203125 0.0908203125 0}
+  name Multiply17
+  xpos 2620
+  ypos 687
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p45-positionsTGT.samplerSize/2} {parent.positionsTGT.p45-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p45
+  xpos 2620
+  ypos 791
+ }
+push $Ncf0a090
+ Multiply {
+  channels rgb
+  value {0.4968261421 0.09307860583 0.3005371094 0}
+  name Multiply18
+  xpos 2480
+  ypos 602
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p35-positionsTGT.samplerSize/2} {parent.positionsTGT.p35-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p35
+  xpos 2480
+  ypos 711
+ }
+push $Ncf05610
+ Multiply {
+  channels rgb
+  value {0.3371581733 0.5029296279 0.05126952752 0}
+  name Multiply19
+  xpos 2340
+  ypos 522
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p25-positionsTGT.samplerSize/2} {parent.positionsTGT.p25-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p25
+  xpos 2340
+  ypos 631
+ }
+push $Ncf00a60
+ Multiply {
+  channels rgb
+  value {0.2344970703 0.2158203125 0.4396972656 0}
+  name Multiply20
+  xpos 2200
+  ypos 447
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p15-positionsTGT.samplerSize/2} {parent.positionsTGT.p15-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p15
+  xpos 2200
+  ypos 551
+ }
+push $Ncefc0c0
+ Multiply {
+  channels rgb
+  value {0.1945800781 0.1945800781 0.1911621094 0}
+  name Multiply13
+  xpos 2060
+  ypos 687
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p44-positionsTGT.samplerSize/2} {parent.positionsTGT.p44-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p44
+  xpos 2060
+  ypos 791
+ }
+push $Ncef75b0
+ Multiply {
+  channels rgb
+  value {0.7993163466 0.5712890625 0.01370239165 0}
+  name Multiply14
+  xpos 1920
+  ypos 602
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p34-positionsTGT.samplerSize/2} {parent.positionsTGT.p34-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p34
+  xpos 1920
+  ypos 711
+ }
+push $Ncef2b90
+ Multiply {
+  channels rgb
+  value {0.1119384691 0.04519652948 0.1499023288 0}
+  name Multiply15
+  xpos 1780
+  ypos 522
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p24-positionsTGT.samplerSize/2} {parent.positionsTGT.p24-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p24
+  xpos 1780
+  ypos 631
+ }
+push $Nceee110
+ Multiply {
+  channels rgb
+  value {0.09533691406 0.1499023438 0.05612182617 0}
+  name Multiply16
+  xpos 1640
+  ypos 447
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p14-positionsTGT.samplerSize/2} {parent.positionsTGT.p14-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p14
+  xpos 1640
+  ypos 551
+ }
+push $Ncee9390
+ Multiply {
+  channels rgb
+  value {0.3515625 0.3515625 0.3515625 0}
+  name Multiply9
+  xpos 1500
+  ypos 687
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p43-positionsTGT.samplerSize/2} {parent.positionsTGT.p43-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p43
+  xpos 1500
+  ypos 791
+ }
+push $Ncee4b50
+ Multiply {
+  channels rgb
+  value {0.4287109077 0.03689574823 0.04519652948 0}
+  name Multiply10
+  xpos 1360
+  ypos 602
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p33-positionsTGT.samplerSize/2} {parent.positionsTGT.p33-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p33
+  xpos 1360
+  ypos 711
+ }
+push $Ncee0080
+ Multiply {
+  channels rgb
+  value {0.5332030654 0.1022338793 0.1247558519 0}
+  name Multiply11
+  xpos 1220
+  ypos 522
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p23-positionsTGT.samplerSize/2} {parent.positionsTGT.p23-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p23
+  xpos 1220
+  ypos 631
+ }
+push $Ncedb620
+ Multiply {
+  channels rgb
+  value {0.1221313402 0.1945800781 0.3371582031 0}
+  name Multiply12
+  xpos 1080
+  ypos 447
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p13-positionsTGT.samplerSize/2} {parent.positionsTGT.p13-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p13
+  xpos 1080
+  ypos 551
+ }
+push $Nced6ca0
+ Multiply {
+  channels rgb
+  value {0.5776366591 0.5776366591 0.5776366591 0}
+  name Multiply5
+  xpos 940
+  ypos 683
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p42-positionsTGT.samplerSize/2} {parent.positionsTGT.p42-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p42
+  xpos 940
+  ypos 791
+ }
+push $Nced2070
+ Multiply {
+  channels rgb
+  value {0.06124877557 0.2961425483 0.06665038317 0}
+  name Multiply6
+  xpos 800
+  ypos 602
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p32-positionsTGT.samplerSize/2} {parent.positionsTGT.p32-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p32
+  xpos 800
+  ypos 711
+ }
+push $Ncecd350
+ Multiply {
+  channels rgb
+  value {0.08020018786 0.1046142504 0.3813476264 0}
+  name Multiply7
+  xpos 660
+  ypos 522
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p22-positionsTGT.samplerSize/2} {parent.positionsTGT.p22-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p22
+  xpos 660
+  ypos 631
+ }
+push $Ncec8ab0
+ Multiply {
+  channels rgb
+  value {0.5395507216 0.3049316108 0.2232665867 0}
+  name Multiply8
+  xpos 520
+  ypos 447
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p12-positionsTGT.samplerSize/2} {parent.positionsTGT.p12-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p12
+  xpos 520
+  ypos 551
+ }
+push $Ncec4090
+ Multiply {
+  channels rgb
+  value {0.8964843154 0.8964843154 0.8876952529 0}
+  name Multiply4
+  xpos 380
+  ypos 682
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p41-positionsTGT.samplerSize/2} {parent.positionsTGT.p41-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p41
+  xpos 380
+  ypos 791
+ }
+push $Ncebf560
+ Multiply {
+  channels rgb
+  value {0.03955078125 0.04666137695 0.3049316406 0}
+  name Multiply3
+  xpos 240
+  ypos 602
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p31-positionsTGT.samplerSize/2} {parent.positionsTGT.p31-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p31
+  xpos 240
+  ypos 711
+ }
+push $Ncebaaf0
+ Multiply {
+  channels rgb
+  value {0.6723632813 0.2086181641 0.02519226074 0}
+  name Multiply2
+  xpos 100
+  ypos 522
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p21-positionsTGT.samplerSize/2} {parent.positionsTGT.p21-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p21
+  xpos 100
+  ypos 631
+ }
+push $Nceb60d0
+ Multiply {
+  channels rgb
+  value {0.1713867188 0.08435058594 0.05780029297 0}
+  name Multiply1
+  xpos -40
+  ypos 447
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsTGT.p11-positionsTGT.samplerSize/2} {parent.positionsTGT.p11-positionsTGT.samplerSize/2}}
+  center {{positionsTGT.samplerSize/2} {positionsTGT.samplerSize/2}}
+  name Transform_p11
+  xpos -40
+  ypos 551
+ }
+ Dot {
+  name Dot29
+  xpos -6
+  ypos 874
+ }
+ NoOp {
+  inputs 0
+  name NoOp1
+  xpos -180
+  ypos 951
+  hide_input true
+ }
+ Switch {
+  inputs 2
+  which {{parent.darkSkin}}
+  name Switch1
+  xpos -40
+  ypos 951
+ }
+set Nd19eb60 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge2
+  xpos 100
+  ypos 871
+ }
+push $Nd19eb60
+ Switch {
+  inputs 2
+  which {{parent.orange}}
+  name Switch7
+  xpos 100
+  ypos 951
+ }
+set Nd1b68b0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge3
+  xpos 240
+  ypos 871
+ }
+push $Nd1b68b0
+ Switch {
+  inputs 2
+  which {{parent.blue}}
+  name Switch13
+  xpos 240
+  ypos 951
+ }
+set Nd1cdfa0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge4
+  xpos 380
+  ypos 871
+ }
+push $Nd1cdfa0
+ Switch {
+  inputs 2
+  which {{parent.white}}
+  name Switch19
+  xpos 380
+  ypos 951
+ }
+set Nd1a6a30 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge5
+  xpos 520
+  ypos 871
+ }
+push $Nd1a6a30
+ Switch {
+  inputs 2
+  which {{parent.lightSkin}}
+  name Switch2
+  xpos 520
+  ypos 951
+ }
+set Nd1fcdd0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge6
+  xpos 660
+  ypos 871
+ }
+push $Nd1fcdd0
+ Switch {
+  inputs 2
+  which {{parent.purplishBlue}}
+  name Switch8
+  xpos 660
+  ypos 951
+ }
+set Nd2144c0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge7
+  xpos 800
+  ypos 871
+ }
+push $Nd2144c0
+ Switch {
+  inputs 2
+  which {{parent.green}}
+  name Switch14
+  xpos 800
+  ypos 951
+ }
+set Nd1ecef0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge8
+  xpos 940
+  ypos 871
+ }
+push $Nd1ecef0
+ Switch {
+  inputs 2
+  which {{parent.neutral8}}
+  name Switch20
+  xpos 940
+  ypos 951
+ }
+set Nd233400 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge9
+  xpos 1080
+  ypos 871
+ }
+push $Nd233400
+ Switch {
+  inputs 2
+  which {{parent.blueSky}}
+  name Switch3
+  xpos 1080
+  ypos 951
+ }
+set Nd25aa20 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge10
+  xpos 1220
+  ypos 871
+ }
+push $Nd25aa20
+ Switch {
+  inputs 2
+  which {{parent.moderateRed}}
+  name Switch9
+  xpos 1220
+  ypos 951
+ }
+set Nd272140 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge11
+  xpos 1360
+  ypos 871
+ }
+push $Nd272140
+ Switch {
+  inputs 2
+  which {{parent.red}}
+  name Switch15
+  xpos 1360
+  ypos 951
+ }
+set Nd2719c0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge12
+  xpos 1500
+  ypos 871
+ }
+push $Nd2719c0
+ Switch {
+  inputs 2
+  which {{parent.neutral65}}
+  name Switch21
+  xpos 1500
+  ypos 951
+ }
+set Nd2a0f90 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge13
+  xpos 1640
+  ypos 871
+ }
+push $Nd2a0f90
+ Switch {
+  inputs 2
+  which {{parent.foliage}}
+  name Switch4
+  xpos 1640
+  ypos 951
+ }
+set Nd2b8670 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge14
+  xpos 1780
+  ypos 871
+ }
+push $Nd2b8670
+ Switch {
+  inputs 2
+  which {{parent.purple}}
+  name Switch10
+  xpos 1780
+  ypos 951
+ }
+set Nd2a07b0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge15
+  xpos 1920
+  ypos 871
+ }
+push $Nd2a07b0
+ Switch {
+  inputs 2
+  which {{parent.yellow}}
+  name Switch16
+  xpos 1920
+  ypos 951
+ }
+set Nd2e74b0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge16
+  xpos 2060
+  ypos 871
+ }
+push $Nd2e74b0
+ Switch {
+  inputs 2
+  which {{parent.neutral5}}
+  name Switch22
+  xpos 2060
+  ypos 951
+ }
+set Nd2feff0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge17
+  xpos 2200
+  ypos 871
+ }
+push $Nd2feff0
+ Switch {
+  inputs 2
+  which {{parent.blueFlower}}
+  name Switch5
+  xpos 2200
+  ypos 951
+ }
+set Nd2fe7b0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge18
+  xpos 2340
+  ypos 871
+ }
+push $Nd2fe7b0
+ Switch {
+  inputs 2
+  which {{parent.yellowGreen}}
+  name Switch11
+  xpos 2340
+  ypos 951
+ }
+set Nd32de10 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge19
+  xpos 2480
+  ypos 871
+ }
+push $Nd32de10
+ Switch {
+  inputs 2
+  which {{parent.magenta}}
+  name Switch17
+  xpos 2480
+  ypos 951
+ }
+set Nd344c90 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge20
+  xpos 2620
+  ypos 871
+ }
+push $Nd344c90
+ Switch {
+  inputs 2
+  which {{parent.neutral35}}
+  name Switch23
+  xpos 2620
+  ypos 951
+ }
+set Nd35cc30 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge21
+  xpos 2760
+  ypos 871
+ }
+push $Nd35cc30
+ Switch {
+  inputs 2
+  which {{parent.bluishGreen}}
+  name Switch6
+  xpos 2760
+  ypos 951
+ }
+set Nd374340 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge22
+  xpos 2900
+  ypos 871
+ }
+push $Nd374340
+ Switch {
+  inputs 2
+  which {{parent.orangeYellow}}
+  name Switch12
+  xpos 2900
+  ypos 951
+ }
+set Nd38b160 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge23
+  xpos 3040
+  ypos 871
+ }
+push $Nd38b160
+ Switch {
+  inputs 2
+  which {{parent.cyan}}
+  name Switch18
+  xpos 3040
+  ypos 951
+ }
+set Nd3a3180 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge24
+  xpos 3180
+  ypos 871
+ }
+push $Nd3a3180
+ Switch {
+  inputs 2
+  which {{parent.black}}
+  name Switch24
+  xpos 3180
+  ypos 951
+ }
+ Dot {
+  name Dot27
+  xpos 3214
+  ypos 1194
+ }
+push $Nce62af0
+ Merge2 {
+  inputs 2
+  name Merge26
+  xpos -320
+  ypos 1191
+ }
+push $Nce62af0
+ Switch {
+  inputs 2
+  which {{parent.target_overlay}}
+  name Switch_ColorOverlay_TGT
+  xpos -460
+  ypos 1191
+ }
+ Radial {
+  inputs 0
+  area {{positionsSRC.samplerSize} {positionsSRC.samplerSize} 0 0}
+  softness 0
+  color {1 1 1 1}
+  name Radial2
+  xpos -5080
+  ypos 151
+  hide_input true
+ }
+ Crop {
+  box {0 0 {positionsSRC.samplerSize} {positionsSRC.samplerSize}}
+  reformat true
+  name Crop2
+  xpos -5080
+  ypos 231
+ }
+ Dot {
+  name Dot31
+  xpos -5046
+  ypos 394
+ }
+set Nd3f7b80 [stack 0]
+ Dot {
+  name Dot32
+  xpos -4906
+  ypos 394
+ }
+set Nd3fc650 [stack 0]
+ Dot {
+  name Dot33
+  xpos -4766
+  ypos 394
+ }
+set Nd3c6a90 [stack 0]
+ Dot {
+  name Dot34
+  xpos -4626
+  ypos 394
+ }
+set Nd405b10 [stack 0]
+ Dot {
+  name Dot35
+  xpos -4486
+  ypos 394
+ }
+set Nd4051b0 [stack 0]
+ Dot {
+  name Dot36
+  xpos -4346
+  ypos 394
+ }
+set Nd40e660 [stack 0]
+ Dot {
+  name Dot37
+  xpos -4206
+  ypos 394
+ }
+set Nd413af0 [stack 0]
+ Dot {
+  name Dot38
+  xpos -4066
+  ypos 394
+ }
+set Nd413160 [stack 0]
+ Dot {
+  name Dot39
+  xpos -3926
+  ypos 394
+ }
+set Nd41d080 [stack 0]
+ Dot {
+  name Dot40
+  xpos -3786
+  ypos 394
+ }
+set Nd421b80 [stack 0]
+ Dot {
+  name Dot41
+  xpos -3646
+  ypos 394
+ }
+set Nd426600 [stack 0]
+ Dot {
+  name Dot42
+  xpos -3506
+  ypos 394
+ }
+set Nd42b090 [stack 0]
+ Dot {
+  name Dot43
+  xpos -3366
+  ypos 394
+ }
+set Nd42fb10 [stack 0]
+ Dot {
+  name Dot44
+  xpos -3226
+  ypos 394
+ }
+set Nd434590 [stack 0]
+ Dot {
+  name Dot45
+  xpos -3086
+  ypos 394
+ }
+set Nd41c680 [stack 0]
+ Dot {
+  name Dot46
+  xpos -2946
+  ypos 394
+ }
+set Nd43da60 [stack 0]
+ Dot {
+  name Dot47
+  xpos -2806
+  ypos 394
+ }
+set Nd442560 [stack 0]
+ Dot {
+  name Dot48
+  xpos -2666
+  ypos 394
+ }
+set Nd43d030 [stack 0]
+ Dot {
+  name Dot49
+  xpos -2526
+  ypos 394
+ }
+set Nd44ba00 [stack 0]
+ Dot {
+  name Dot50
+  xpos -2386
+  ypos 394
+ }
+set Nd450550 [stack 0]
+ Dot {
+  name Dot51
+  xpos -2246
+  ypos 394
+ }
+set Nd454fd0 [stack 0]
+ Dot {
+  name Dot52
+  xpos -2106
+  ypos 394
+ }
+set Nd459a50 [stack 0]
+ Dot {
+  name Dot53
+  xpos -1966
+  ypos 394
+ }
+set Nd44af80 [stack 0]
+ Dot {
+  name Dot54
+  xpos -1826
+  ypos 394
+ }
+ Multiply {
+  channels rgb
+  value {0.03433227167 0.03433227167 0.03433227167 0}
+  name Multiply25
+  xpos -1860
+  ypos 687
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p46-positionsSRC.samplerSize/2} {parent.positionsSRC.p46-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p1
+  xpos -1860
+  ypos 791
+ }
+push $Nd44af80
+ Multiply {
+  channels rgb
+  value {0.002428054577 0.2344970554 0.3564452827 0}
+  name Multiply26
+  xpos -2000
+  ypos 602
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p36-positionsSRC.samplerSize/2} {parent.positionsSRC.p36-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p2
+  xpos -2000
+  ypos 711
+ }
+push $Nd459a50
+ Multiply {
+  channels rgb
+  value {0.7456054091 0.3662109375 0.02732848935 0}
+  name Multiply27
+  xpos -2140
+  ypos 522
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p26-positionsSRC.samplerSize/2} {parent.positionsSRC.p26-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p3
+  xpos -2140
+  ypos 631
+ }
+push $Nd454fd0
+ Multiply {
+  channels rgb
+  value {0.1356201172 0.5087890625 0.4020996094 0}
+  name Multiply28
+  xpos -2280
+  ypos 447
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p16-positionsSRC.samplerSize/2} {parent.positionsSRC.p16-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p4
+  xpos -2280
+  ypos 551
+ }
+push $Nd450550
+ Multiply {
+  channels rgb
+  value {0.0908203125 0.0908203125 0.0908203125 0}
+  name Multiply29
+  xpos -2420
+  ypos 687
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p45-positionsSRC.samplerSize/2} {parent.positionsSRC.p45-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p5
+  xpos -2420
+  ypos 791
+ }
+push $Nd44ba00
+ Multiply {
+  channels rgb
+  value {0.4968261421 0.09307860583 0.3005371094 0}
+  name Multiply30
+  xpos -2560
+  ypos 602
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p35-positionsSRC.samplerSize/2} {parent.positionsSRC.p35-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p6
+  xpos -2560
+  ypos 711
+ }
+push $Nd43d030
+ Multiply {
+  channels rgb
+  value {0.3371581733 0.5029296279 0.05126952752 0}
+  name Multiply31
+  xpos -2700
+  ypos 522
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p25-positionsSRC.samplerSize/2} {parent.positionsSRC.p25-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p7
+  xpos -2700
+  ypos 631
+ }
+push $Nd442560
+ Multiply {
+  channels rgb
+  value {0.2344970703 0.2158203125 0.4396972656 0}
+  name Multiply32
+  xpos -2840
+  ypos 447
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p15-positionsSRC.samplerSize/2} {parent.positionsSRC.p15-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p8
+  xpos -2840
+  ypos 551
+ }
+push $Nd43da60
+ Multiply {
+  channels rgb
+  value {0.1945800781 0.1945800781 0.1911621094 0}
+  name Multiply33
+  xpos -2980
+  ypos 687
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p44-positionsSRC.samplerSize/2} {parent.positionsSRC.p44-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p9
+  xpos -2980
+  ypos 791
+ }
+push $Nd41c680
+ Multiply {
+  channels rgb
+  value {0.7993163466 0.5712890625 0.01370239165 0}
+  name Multiply34
+  xpos -3120
+  ypos 602
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p34-positionsSRC.samplerSize/2} {parent.positionsSRC.p34-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p10
+  xpos -3120
+  ypos 711
+ }
+push $Nd434590
+ Multiply {
+  channels rgb
+  value {0.1119384691 0.04519652948 0.1499023288 0}
+  name Multiply35
+  xpos -3260
+  ypos 522
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p24-positionsSRC.samplerSize/2} {parent.positionsSRC.p24-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p17
+  xpos -3260
+  ypos 631
+ }
+push $Nd42fb10
+ Multiply {
+  channels rgb
+  value {0.09533691406 0.1499023438 0.05612182617 0}
+  name Multiply36
+  xpos -3400
+  ypos 447
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p14-positionsSRC.samplerSize/2} {parent.positionsSRC.p14-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p18
+  xpos -3400
+  ypos 551
+ }
+push $Nd42b090
+ Multiply {
+  channels rgb
+  value {0.3515625 0.3515625 0.3515625 0}
+  name Multiply37
+  xpos -3540
+  ypos 687
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p43-positionsSRC.samplerSize/2} {parent.positionsSRC.p43-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p19
+  xpos -3540
+  ypos 791
+ }
+push $Nd426600
+ Multiply {
+  channels rgb
+  value {0.4287109077 0.03689574823 0.04519652948 0}
+  name Multiply38
+  xpos -3680
+  ypos 602
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p33-positionsSRC.samplerSize/2} {parent.positionsSRC.p33-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p20
+  xpos -3680
+  ypos 711
+ }
+push $Nd421b80
+ Multiply {
+  channels rgb
+  value {0.5332030654 0.1022338793 0.1247558519 0}
+  name Multiply39
+  xpos -3820
+  ypos 522
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p23-positionsSRC.samplerSize/2} {parent.positionsSRC.p23-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p27
+  xpos -3820
+  ypos 631
+ }
+push $Nd41d080
+ Multiply {
+  channels rgb
+  value {0.1221313402 0.1945800781 0.3371582031 0}
+  name Multiply40
+  xpos -3960
+  ypos 447
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p13-positionsSRC.samplerSize/2} {parent.positionsSRC.p13-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p28
+  xpos -3960
+  ypos 551
+ }
+push $Nd413160
+ Multiply {
+  channels rgb
+  value {0.5776366591 0.5776366591 0.5776366591 0}
+  name Multiply41
+  xpos -4100
+  ypos 683
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p42-positionsSRC.samplerSize/2} {parent.positionsSRC.p42-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p29
+  xpos -4100
+  ypos 791
+ }
+push $Nd413af0
+ Multiply {
+  channels rgb
+  value {0.06124877557 0.2961425483 0.06665038317 0}
+  name Multiply42
+  xpos -4240
+  ypos 602
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p32-positionsSRC.samplerSize/2} {parent.positionsSRC.p32-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p30
+  xpos -4240
+  ypos 711
+ }
+push $Nd40e660
+ Multiply {
+  channels rgb
+  value {0.08020018786 0.1046142504 0.3813476264 0}
+  name Multiply43
+  xpos -4380
+  ypos 522
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p22-positionsSRC.samplerSize/2} {parent.positionsSRC.p22-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p37
+  xpos -4380
+  ypos 631
+ }
+push $Nd4051b0
+ Multiply {
+  channels rgb
+  value {0.5395507216 0.3049316108 0.2232665867 0}
+  name Multiply44
+  xpos -4520
+  ypos 447
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p12-positionsSRC.samplerSize/2} {parent.positionsSRC.p12-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p38
+  xpos -4520
+  ypos 551
+ }
+push $Nd405b10
+ Multiply {
+  channels rgb
+  value {0.8964843154 0.8964843154 0.8876952529 0}
+  name Multiply45
+  xpos -4660
+  ypos 682
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p41-positionsSRC.samplerSize/2} {parent.positionsSRC.p41-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p39
+  xpos -4660
+  ypos 791
+ }
+push $Nd3c6a90
+ Multiply {
+  channels rgb
+  value {0.03955078125 0.04666137695 0.3049316406 0}
+  name Multiply46
+  xpos -4800
+  ypos 602
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p31-positionsSRC.samplerSize/2} {parent.positionsSRC.p31-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p40
+  xpos -4800
+  ypos 711
+ }
+push $Nd3fc650
+ Multiply {
+  channels rgb
+  value {0.6723632813 0.2086181641 0.02519226074 0}
+  name Multiply47
+  xpos -4940
+  ypos 522
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p21-positionsSRC.samplerSize/2} {parent.positionsSRC.p21-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p47
+  xpos -4940
+  ypos 631
+ }
+push $Nd3f7b80
+ Multiply {
+  channels rgb
+  value {0.1713867188 0.08435058594 0.05780029297 0}
+  name Multiply48
+  xpos -5080
+  ypos 447
+  postage_stamp true
+ }
+ Transform {
+  translate {{parent.positionsSRC.p11-positionsSRC.samplerSize/2} {parent.positionsSRC.p11-positionsSRC.samplerSize/2}}
+  center {{positionsSRC.samplerSize/2} {positionsSRC.samplerSize/2}}
+  name Transform_p48
+  xpos -5080
+  ypos 551
+ }
+ Dot {
+  name Dot55
+  xpos -5046
+  ypos 874
+ }
+ Merge2 {
+  inputs 2
+  name Merge1
+  xpos -4940
+  ypos 871
+ }
+ NoOp {
+  inputs 0
+  name NoOp2
+  xpos -5220
+  ypos 951
+  hide_input true
+ }
+ Switch {
+  inputs 2
+  which {{parent.orange}}
+  name Switch25
+  xpos -4940
+  ypos 951
+ }
+set Nd6f1000 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge25
+  xpos -4800
+  ypos 871
+ }
+push $Nd6f1000
+ Switch {
+  inputs 2
+  which {{parent.blue}}
+  name Switch26
+  xpos -4800
+  ypos 951
+ }
+set Nd6eb750 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge27
+  xpos -4660
+  ypos 871
+ }
+push $Nd6eb750
+ Switch {
+  inputs 2
+  which {{parent.white}}
+  name Switch27
+  xpos -4660
+  ypos 951
+ }
+set Nd70f780 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge28
+  xpos -4520
+  ypos 871
+ }
+push $Nd70f780
+ Switch {
+  inputs 2
+  which {{parent.lightSkin}}
+  name Switch28
+  xpos -4520
+  ypos 951
+ }
+set Nd7374e0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge29
+  xpos -4380
+  ypos 871
+ }
+push $Nd7374e0
+ Switch {
+  inputs 2
+  which {{parent.purplishBlue}}
+  name Switch29
+  xpos -4380
+  ypos 951
+ }
+set Nd74ec20 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge30
+  xpos -4240
+  ypos 871
+ }
+push $Nd74ec20
+ Switch {
+  inputs 2
+  which {{parent.green}}
+  name Switch30
+  xpos -4240
+  ypos 951
+ }
+set Nd766300 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge31
+  xpos -4100
+  ypos 871
+ }
+push $Nd766300
+ Switch {
+  inputs 2
+  which {{parent.neutral8}}
+  name Switch31
+  xpos -4100
+  ypos 951
+ }
+set Nd77d9f0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge32
+  xpos -3960
+  ypos 871
+ }
+push $Nd77d9f0
+ Switch {
+  inputs 2
+  which {{parent.blueSky}}
+  name Switch32
+  xpos -3960
+  ypos 951
+ }
+set Nd795130 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge33
+  xpos -3820
+  ypos 871
+ }
+push $Nd795130
+ Switch {
+  inputs 2
+  which {{parent.moderateRed}}
+  name Switch33
+  xpos -3820
+  ypos 951
+ }
+set Nd7ac810 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge34
+  xpos -3680
+  ypos 871
+ }
+push $Nd7ac810
+ Switch {
+  inputs 2
+  which {{parent.red}}
+  name Switch34
+  xpos -3680
+  ypos 951
+ }
+set Nd7c3f30 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge35
+  xpos -3540
+  ypos 871
+ }
+push $Nd7c3f30
+ Switch {
+  inputs 2
+  which {{parent.neutral65}}
+  name Switch35
+  xpos -3540
+  ypos 951
+ }
+set Nd7db650 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge36
+  xpos -3400
+  ypos 871
+ }
+push $Nd7db650
+ Switch {
+  inputs 2
+  which {{parent.foliage}}
+  name Switch36
+  xpos -3400
+  ypos 951
+ }
+set Nd7f2d30 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge37
+  xpos -3260
+  ypos 871
+ }
+push $Nd7f2d30
+ Switch {
+  inputs 2
+  which {{parent.purple}}
+  name Switch37
+  xpos -3260
+  ypos 951
+ }
+set Nd80a440 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge38
+  xpos -3120
+  ypos 871
+ }
+push $Nd80a440
+ Switch {
+  inputs 2
+  which {{parent.yellow}}
+  name Switch38
+  xpos -3120
+  ypos 951
+ }
+set Nd821b50 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge39
+  xpos -2980
+  ypos 871
+ }
+push $Nd821b50
+ Switch {
+  inputs 2
+  which {{parent.neutral5}}
+  name Switch39
+  xpos -2980
+  ypos 951
+ }
+set Nd820b60 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge40
+  xpos -2840
+  ypos 871
+ }
+push $Nd820b60
+ Switch {
+  inputs 2
+  which {{parent.blueFlower}}
+  name Switch40
+  xpos -2840
+  ypos 951
+ }
+set Nd2ef3d0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge41
+  xpos -2700
+  ypos 871
+ }
+push $Nd2ef3d0
+ Switch {
+  inputs 2
+  which {{parent.yellowGreen}}
+  name Switch41
+  xpos -2700
+  ypos 951
+ }
+set Nd868880 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge42
+  xpos -2560
+  ypos 871
+ }
+push $Nd868880
+ Switch {
+  inputs 2
+  which {{parent.magenta}}
+  name Switch42
+  xpos -2560
+  ypos 951
+ }
+set Nd840160 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge43
+  xpos -2420
+  ypos 871
+ }
+push $Nd840160
+ Switch {
+  inputs 2
+  which {{parent.neutral35}}
+  name Switch43
+  xpos -2420
+  ypos 951
+ }
+set Nd897710 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge44
+  xpos -2280
+  ypos 871
+ }
+push $Nd897710
+ Switch {
+  inputs 2
+  which {{parent.bluishGreen}}
+  name Switch44
+  xpos -2280
+  ypos 951
+ }
+set Nd8aedf0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge45
+  xpos -2140
+  ypos 871
+ }
+push $Nd8aedf0
+ Switch {
+  inputs 2
+  which {{parent.orangeYellow}}
+  name Switch45
+  xpos -2140
+  ypos 951
+ }
+set Nd8c64e0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge46
+  xpos -2000
+  ypos 871
+ }
+push $Nd8c64e0
+ Switch {
+  inputs 2
+  which {{parent.cyan}}
+  name Switch46
+  xpos -2000
+  ypos 951
+ }
+set Nd8ddbf0 [stack 0]
+ Merge2 {
+  inputs 2
+  name Merge47
+  xpos -1860
+  ypos 871
+ }
+push $Nd8ddbf0
+ Switch {
+  inputs 2
+  which {{parent.black}}
+  name Switch47
+  xpos -1860
+  ypos 951
+ }
+ Dot {
+  name Dot59
+  xpos -1826
+  ypos 1194
+ }
+push $Ncbc60a0
+ Merge2 {
+  inputs 2
+  name Merge49
+  xpos -1440
+  ypos 1191
+ }
+push $Ncbc60a0
+ Switch {
+  inputs 2
+  which {{parent.source_overlay}}
+  name Switch_ColorOverlay_SRC
+  xpos -1300
+  ypos 1191
+ }
+ Switch {
+  inputs 3
+  which {{parent.current_view}}
+  name ViewerSwitch
+  xpos -880
+  ypos 1352
+ }
+ Output {
+  name Output1
+  xpos -880
+  ypos 1511
+ }
+ Viewer {
+  frame_range 1001-1058
+  rgb_only true
+  full_frame_processing true
+  viewerProcess "MillView (default)"
+  gl_lighting true
+  name Viewer1
+  selected true
+  xpos -40
+  ypos 570
+ }
+end_group

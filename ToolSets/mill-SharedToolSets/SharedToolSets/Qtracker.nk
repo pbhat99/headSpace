@@ -1,0 +1,273 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+Group {
+ name Qtracker
+ label v1.1
+ selected true
+ xpos 498
+ ypos 3359
+ addUserKnob {20 ftrack l Ftrack t "Notes automation"}
+ addUserKnob {22 sButton l "<font color = yellow> W I P " T "n = nuke.thisNode()\nk = n.knob('sButton')\n\nprint k.label()\n\n\nif k.label() == '<font color = yellow> W I P ':\n    k.setLabel('<font color = dodgerblue> FINAL ')\n    n.knobs()\[\"eodPending\"].setVisible(False)\nelse:\n    k.setLabel('<font color = yellow> W I P ')\n    n.knobs()\[\"eodPending\"].setVisible(True)\n" +STARTLINE}
+ addUserKnob {26 text l "" -STARTLINE T "                           "}
+ addUserKnob {26 rslt l "" t "result of last button executed" -STARTLINE T "<b style=\"color:lime\">Cleared</b>"}
+ addUserKnob {41 labeltext l Done: t "Write everythig you have done or addressed on this shot after the last posting. Including minor changes.\n\nPlease write point by point to comfertable reading" T Note.label}
+ addUserKnob {41 eodPending l Pending: t "Write what else you wnat to do or address on this shot if anything. No need to fill if you have compleated all the tasks.\n\nPlease write point by point to comfertable reading" T pending.label}
+ addUserKnob {2 rpath l Render: t "Final render path for the posting. Connect input for auto Fill this area"}
+ addUserKnob {2 spath l Script: t "If you add this node in your proper script, it will fetch automatically. Otherwise you have to copy paste the path."}
+ addUserKnob {26 ""}
+ addUserKnob {83 sync l Sync t "Sync status mannual entry. please check whether its on or not in mill commander." M {N/A On Off}}
+ addUserKnob {26 "" -STARTLINE T "         "}
+ addUserKnob {22 rget l "Fetch Paths" t "Hit this for update or fetch the render path from input connection" -STARTLINE T "n = nuke.thisNode()\n\nif n.input(0) and nuke.root().knob(\"name\").value() != '':\n    renderPath = nuke.thisNode().input(0).knob(\"file\").value()\n    renderfile = str(renderPath.split('/')\[-1])\n    renderPath = renderPath.replace(renderfile, '')\n    print (renderPath)\n    n.knob('rpath').setValue(renderPath)\n    nr = nuke.root().knob(\"name\").value()\n    print (nr)\n    n.knob('spath').setValue(nr)\n    n.knob('rslt').setValue('<b style=\"color:lime\">Got Paths</b>')\nelse:\n    n.knob('rslt').setValue('<b style=\"color:red\">ERROR Fetching Path</b>')\n\n\n\n\n"}
+ addUserKnob {26 "" -STARTLINE T "         "}
+ addUserKnob {26 ftrackLink l "" -STARTLINE T "<b><a href=http://ftrack-srv.themill.com/#itemId=home><span style=\"color:#C8C8C8;\">|ftrack  |</a>"}
+ addUserKnob {26 EODLink l "" -STARTLINE T "<b><a href='https://technicolor-my.sharepoint.com/:x:/r/personal/venura_themill_com/_layouts/15/guestaccess.aspx?e=4%3Aid2SHl&at=9&CID=d326dd9f-6a0f-7e95-7d90-5fece73abbbf&share=Eb9miQTmKSNDlI-3vN0Ul00BvFpvKEwV6tqTm3D6cdqs6A'><span style=\"color:#C8C8C8;\">  EOD Sheet|</a>"}
+ addUserKnob {26 ""}
+ addUserKnob {22 ftrackGen l Ftrack t "Generate notes for the FTRACK. formating & alignments done to look better" T "n = nuke.thisNode()\n\nif n.knob('sButton').label() == '<font color = yellow> W I P ':\n    sts = '**WIP posting**'\nelse:\n    sts = '**Task has been completed**'\n\nNotes = n.knob(\"labeltext\").value().rstrip('\\n')\nNotes = '- ' + Notes.replace('\\r', '').replace('\\n', '\\n- ')\n\npndng = n.knob(\"eodPending\").value().rstrip('\\n')\npndng = '- ' + pndng.replace('\\r', '').replace('\\n', '\\n- ')\n\n\nif n.knob('sButton').label() == '<font color = yellow> W I P ':\n    Notes = '\\n\\n**What has been done :**\\n\\n' + Notes + '\\n\\n**What is pending :**\\n\\n' + pndng \nelse:\n        Notes = '\\n\\n**What has been done :**\\n\\n' + Notes\n\nreads = sts + Notes + '\\n\\n**Fileset path:**\\n\\n- ' + n.knob(\"rpath\").value() + '\\n\\n**Nuke script:**\\n\\n- ' + n.knob(\"spath\").value() + '\\n\\nThanks.'\n\n\nn.knob('fText').setValue(reads)\n\nn.knob('rslt').setValue('<b style=\"color:lime\">Generated for Ftrack</b>')" +STARTLINE}
+ addUserKnob {22 genforeod l " EOD " t "Generate notes for the EOD Sheet. formating & alignments done to look better" -STARTLINE T "n = nuke.thisNode()\n\n\ntry:\n    jname = n.knob(\"spath\").value().split('/')\[3]\n    sname = n.knob(\"spath\").value().split('/')\[4] + ' - ' + n.knob(\"spath\").value().split('/')\[5]\nexcept:\n    jname = ''\n    sname = ''\n\nNotes = n.knob(\"labeltext\").value().rstrip('\\n')\nNotes = Notes.replace('\\r', '')\n\npndng = n.knob(\"eodPending\").value().rstrip('\\n')\npndng = pndng.replace('\\r', '')\n\nif n.knob('sButton').label() == '<font color = yellow> W I P ':\n    Notes = '\\n\\nWhat has been done :\\n' + Notes + '\\n\\nWhat is pending :\\n' + pndng\nelse:\n        Notes = '\\n\\nWhat has been done :\\n' + Notes\n\nreads = 'Job : ' + jname + '\\n\\nShot : ' + sname +  Notes + '\\n\\nFileset path:\\n' + n.knob(\"rpath\").value() + '\\n\\nNuke script:\\n' + n.knob(\"spath\").value() + '\\n\\nSync : ' + n.knob(\"sync\").value()\n\n\nn.knob('fText').setValue(reads)\n\nn.knob('rslt').setValue('<b style=\"color:lime\">Generated For EOD Sheet</b>')"}
+ addUserKnob {22 copyNotes l "   Copy   " t "Popups preview text to copy the text" -STARTLINE +INVISIBLE T "Notes = n.knob(\"fText\").value()\nn.knob('rslt').setValue('copy from PopUp')\n\np = nuke.Panel('Ftrack Notes Template')\ndir(p)\np.setWidth(555)\n#p.addNotepad('Notes:', notes)\np.addMultilineTextInput('Ftrack Notes:', Notes)\np.addButton('OK')\n\nret = p.show()\n\nn.knob('rslt').setValue('       <b style=\"color:lime\">copy from PopUp</b>')"}
+ addUserKnob {22 CopytoCp l CTRL+C t "Copies preview text to the clipboard for pasting" -STARTLINE T "try:\n    from PySide2 import QtWidgets\nexcept:\n    from PySide import QtGui as QtWidgets\n    \nNotes = n.knob(\"fText\").value()\n\ntry:\n    clipboard = QtWidgets.QApplication.clipboard()\n    clipboard.setText(Notes)\n    n.knob('rslt').setValue('<b style=\"color:lime\"> Copied to Clipboard</b>')\nexcept Exception:\n    n.knob('rslt').setValue('<b style=\"color:red\"> Error</b>')\n\n"}
+ addUserKnob {26 "" -STARTLINE T "         "}
+ addUserKnob {22 reset l "    Reset    " t "resets the whole node & clears all input area" -STARTLINE T "n = nuke.thisNode()\nk = n.knob('sButton')\n\nif k.label() == '<font color = yellow> W I P ':\n    print 'reset'\nelse:\n    k.setLabel('<font color = yellow> W I P ')\n    n.knobs()\[\"eodPending\"].setVisible(True)\n    \nn.knob('labeltext').setValue('')\nn.knob('eodPending').setValue('')\nn.knob('spath').setValue('')\nn.knob('rpath').setValue('')\nn.knob('sync').setValue('N/A')\n\n\nn.knob('fText').setValue('- Cleared all entries \\n- start again..')\n\n\n\nn.knob('rslt').setValue('<b style=\"color:lime\">Cleared</b>')"}
+ addUserKnob {22 Help l ? t "Help on this node" -STARTLINE T "messages = \[]\n\nthis = nuke.thisNode()\n\n#########################\n\nif this.input(0) is None:\n    messages.append(\"<font color='red'><strong>ERROR</strong></font> Final render needs to be connected\")\n\n#########################\nelif this.input(0).Class() == 'Read' or this.input(0).Class() == 'Write':\n    messages.append(\"<font color='orange'><strong>WARNING</strong></font> Make sure you hit the get button\")\n\nelse:\n    messages.append(\"<font color='orange'><strong>WARNING</strong></font> Make sure connected node is Read or Write\")\n\n#########################\n\nmessages.append(\"Can you see paths of render & script in respective fields?\")\n\n#########################\n\nmessages.append(\"Pending will be hidden & not used, if you chose Final in the status dropdown\")\n\n#########################\n\n#blank = 'bWFzdGVyIHt9CnJlZCB7fQpncmVlbiB7fQpibHVlIHt9CmFscGhhIHt9'.decode(\"base64\")\n#\n#with this:\n#    ColorLookup = nuke.toNode('ColorLookup')     \n#    if ColorLookup\['lut'].toScript() == blank:\n#        messages.append(\"<font color='red'><strong>ERROR</strong></font> You haven't pressed the Analyse button yet!\")\n#\n##########################\n#\n#class BadThings(Exception): pass\n#\n#def thingy():\n#    with this:\n#        ColorLookup = nuke.toNode('ColorLookup')\n#        list = this\['lut'].toScript().replace('\}','').split('\\n')\n#        for item in list\[1:-1]:\n#            sample_value = 0\n#            for value in item.split(' '):\n#                try:\n#                    value == float(value)\n#                    if value < sample_value:\n#                        raise BadThings(\"<font color='orange'><strong>WARNING</strong></font> Check and fix the response curves. Their slopes should always be positive (the curves should always go up &#8599;).\")\n#                        \n#                    else:\n#                        sample_value = value\n#                except ValueError:\n#                    # Ignore non-numeric things like x-values of \"x5.46\" and channel names like \"red\{\" etc\n#                    pass\n#try:\n#    thingy()\n#except BadThings as e:\n#    messages.append(str(e))\n#    \n##########################\n#\n#if this\['scatter'].value() == True:\n#    if this\['box'].getValue() == \[100.0, 100.0, 500.0, 300.0]:\n#        messages.append(\"<font color='orange'><strong>WARNING</strong></font> Scatter has been activated, but the sample box is still in its default position. Are you sure that's a good area to sample?\")\n#\n##########################\n#\n#messages.append(\"Did you copy/paste DasGrain from another script? Make sure to reanalyse and to reset the sample area if you are using scatter.\")\n#\n##########################\n#\nif len(messages) > 0:\n    nuke.message(\"<font size=\\\"5\\\">Check This:</font><br><br>\"\n                               \"%s<br><br><br>Still not working then Contact Prasanna on call, Teams or Mail\" % (\n                                  \"<hr>\".join(\"%s: %s\" % (i+1, m) for i, m in enumerate(messages))))\n"}
+ addUserKnob {20 group l Preview t "preview tesx generated appear here for refference" n 1}
+ addUserKnob {26 fText l "" +STARTLINE T "- Cleared all entries \n- start again.."}
+ addUserKnob {20 endGroup n -1}
+ addUserKnob {20 Checker}
+ addUserKnob {26 ""}
+ addUserKnob {83 options l "" +STARTLINE M {clip Grain Blacks Whites clamp Saturation}}
+ addUserKnob {26 text_1 l "" +STARTLINE}
+ addUserKnob {41 flop l "horizontal (flop)" T Mirror.flop}
+ addUserKnob {41 flip l "vertical (flip)" -STARTLINE T Mirror.flip}
+ addUserKnob {26 text_2 l "" +STARTLINE}
+ addUserKnob {26 perfo l "" +STARTLINE T "Performance Timer:\n"}
+ addUserKnob {22 StartPerf l Start T nuke.startPerformanceTimers() +STARTLINE}
+ addUserKnob {22 resetPerf l Reset -STARTLINE T nuke.resetPerformanceTimers()}
+ addUserKnob {22 stopPerf l Stop -STARTLINE T nuke.stopPerformanceTimers()}
+ addUserKnob {26 text_3 l "" +STARTLINE}
+}
+ BackdropNode {
+  inputs 0
+  name BackdropNode1
+  tile_color 0x1e1e1eff
+  label Grain
+  note_font_size 55
+  xpos 461
+  ypos -665
+  bdwidth 308
+  bdheight 415
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode2
+  tile_color 0x1e1e1eff
+  label Log
+  note_font_size 55
+  xpos 838
+  ypos -666
+  bdwidth 308
+  bdheight 415
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode3
+  tile_color 0x1e1e1eff
+  label Clipping
+  note_font_size 55
+  xpos 1651
+  ypos -660
+  bdwidth 308
+  bdheight 415
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode4
+  tile_color 0x1e1e1eff
+  label Whites
+  note_font_size 55
+  xpos 1232
+  ypos -664
+  bdwidth 308
+  bdheight 415
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode5
+  tile_color 0x1e1e1eff
+  label Saturation
+  note_font_size 55
+  xpos 2054
+  ypos -664
+  bdwidth 308
+  bdheight 415
+ }
+ StickyNote {
+  inputs 0
+  name Note
+  xpos 2765
+  ypos -564
+ }
+ StickyNote {
+  inputs 0
+  name pending
+  xpos 3119
+  ypos -563
+ }
+ Input {
+  inputs 0
+  name Final_Output
+  xpos 959
+  ypos -1060
+ }
+ Dot {
+  name Dot7
+  xpos 993
+  ypos -950
+ }
+ Dot {
+  name Dot1
+  xpos 993
+  ypos -711
+ }
+set N22fa36d0 [stack 0]
+ Dot {
+  name Dot8
+  xpos 1389
+  ypos -711
+ }
+set N1f322db0 [stack 0]
+ Dot {
+  name Dot5
+  xpos 1714
+  ypos -711
+ }
+set N22920500 [stack 0]
+ Dot {
+  name Dot11
+  xpos 2211
+  ypos -711
+ }
+ Saturation {
+  saturation 5
+  name Saturation1
+  xpos 2177
+  ypos -325
+ }
+push $N22920500
+ Dot {
+  name Dot6
+  xpos 1714
+  ypos -564
+ }
+set N162918e0 [stack 0]
+ Clamp {
+  minimum_enable false
+  name Clamp1
+  selected true
+  xpos 1801
+  ypos -573
+ }
+push $N162918e0
+ Difference {
+  inputs 2
+  name Difference1
+  xpos 1801
+  ypos -460
+ }
+ CheckerBoard2 {
+  inputs 0
+  boxsize 5
+  name CheckerBoard1
+  xpos 1848
+  ypos -332
+ }
+push $N162918e0
+ Merge2 {
+  inputs 2+1
+  name Merge3
+  xpos 1680
+  ypos -308
+ }
+push $N1f322db0
+ Grade {
+  white 0.1
+  name Grade2
+  xpos 1355
+  ypos -327
+ }
+push $N22fa36d0
+ Log2Lin {
+  operation lin2log
+  name Log2Lin1
+  xpos 959
+  ypos -328
+ }
+push $N22fa36d0
+ Dot {
+  name Dot4
+  xpos 668
+  ypos -711
+ }
+set N1318d520 [stack 0]
+ Dot {
+  name Dot3
+  xpos 668
+  ypos -511
+ }
+set N267b04b0 [stack 0]
+ Dot {
+  name Dot2
+  xpos 550
+  ypos -511
+ }
+ Blur {
+  channels rgba
+  size 1
+  name Blur1
+  label "\[value size]"
+  xpos 516
+  ypos -386
+ }
+push $N267b04b0
+ Merge2 {
+  inputs 2
+  operation difference
+  name Merge1
+  xpos 634
+  ypos -380
+ }
+ Grade {
+  white 555
+  name Grade1
+  xpos 634
+  ypos -323
+ }
+push $N1318d520
+ Dot {
+  name Dot9
+  xpos 230
+  ypos -711
+ }
+ Dot {
+  name Dot10
+  xpos 230
+  ypos 21
+ }
+ Switch {
+  inputs 6
+  which {{parent.options}}
+  name Switch1
+  xpos 1201
+  ypos 18
+ }
+ Mirror2 {
+  name Mirror
+  xpos 1201
+  ypos 136
+ }
+ Output {
+  name Output1
+  xpos 1201
+  ypos 209
+ }
+end_group

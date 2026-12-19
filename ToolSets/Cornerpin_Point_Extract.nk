@@ -1,0 +1,264 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push 0
+push $cut_paste_input
+Group {
+inputs 2
+name CornerPinPointExtractor
+selected true
+xpos -584
+ypos 80
+addUserKnob {20 Extractor}
+addUserKnob {41 translate T Transform1.translate}
+addUserKnob {22 extractPoint l "Extract point" -STARTLINE T "# @ Author: Kire Timov | vfxvision@gmail.com | Sunday, November 26th 2017, 5:08:47 pm\n# @ Project: CornerPin Point Extractor v.1.0\n# @ Last modified: Sunday, November 26th 2017, 5:08:47 pm\n# @ Filename: cornerPinPointExtractor.py\n# @ Copyright (c) 2017, Kire Timov\n# @ All rights reserved.\n# @\n# @ Redistribution and use in source and binary forms, with or without\n# @ modification, are permitted provided that the following conditions are met:\n# @     * Redistributions of source code must retain the above copyright\n# @       notice, this list of conditions and the following disclaimer.\n# @     * Redistributions in binary form must reproduce the above copyright\n# @       notice, this list of conditions and the following disclaimer in the\n# @       documentation and/or other materials provided with the distribution.\n# @     * Redistribution of this software in source or binary forms shall be free\n# @       of all charges or fees to the recipient of this software.\n# @\n# @ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER \"AS IS\" AND\n# @ ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\n# @ WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\n# @ DISCLAIMED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY\n# @ DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES\n# @ (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;\n# @ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND\n# @ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n# @ (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\n# @ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\n\n\ndef cornerPinPointExtractor(intCornerPin, extCornerPin, curveTool):\n\n    autoCropD = curveTool\['autocropdata']\n\n    def setCurveToolDefaults():\n        autoCropD.clearAnimated()\n        setDefaults = \[autoCropD.setValue(0, i) for i in xrange(4)]\n\n    def executeCurveTool():\n        curveTool\['operation'].setValue('AutoCrop')\n        setCurveToolDefaults() # safety\n        curveTool\['go'].execute()\n\n    def createTracker():\n        tracker = nuke.nodes.Tracker4()\n        tracker.showControlPanel()\n        tracker\['add_track'].execute()\n        tracks = tracker\['tracks']\n        numColumns = 31\n        colTrackX = 2\n        colTrackY = 3\n        trackId = 0 #\n        frange = autoCropD.getKeyList()\n        # set keys on the tracker\n        for frame in frange:\n            autoCropX = autoCropD.getValueAt(frame, 0)\n            autoCropY = autoCropD.getValueAt(frame, 1)\n            autoCropR = autoCropD.getValueAt(frame, 2)\n            autoCropT = autoCropD.getValueAt(frame, 3)\n            xPos = (autoCropR - autoCropX) / 2 + autoCropX\n            yPos = (autoCropT - autoCropY) / 2 + autoCropY\n            tracks.setValueAt(xPos, frame, (numColumns*trackId + colTrackX))\n            tracks.setValueAt(yPos, frame, (numColumns*trackId + colTrackY))\n        # position the tracker\n        grX = group\['xpos'].value()\n        grY = group\['ypos'].value()\n        tracker\['xpos'].setValue(grX + 150)\n        tracker \['ypos'].setValue(grY)\n\n    executeCurveTool()\n    createTracker()\n    setCurveToolDefaults() # leave it empty for the next use - safety\n\ndef checkViewer():\n    viewer = nuke.activeViewer()\n    node = viewer.node()\n    activeView = viewer.activeInput()\n    attachedNodes = node.dependencies()\n    # find if the group is connected and viewed through the viewer\n    for i in attachedNodes:\n        if attachedNodes\[activeView] == group:\n            return True\n\n# assigning variables\nextCornerPin = nuke.thisGroup().input(1)\ngroup = nuke.thisGroup()\ngroup.begin()\nintCornerPin = nuke.toNode('CornerPin2D1')\ncurveTool = nuke.toNode('CurveTool1')\ngroup.end()\n\ntry:\n    if not checkViewer():\n        nuke.message(\"You need to connect your viewer and look through this gizmo before proceeding! Otherwise, the 'Point' you are extracting might not be in the correct position you expect it to be'\")\n    elif extCornerPin.Class() == 'CornerPin2D':\n        cornerPinPointExtractor(intCornerPin, extCornerPin, curveTool)\n    else:\n        nuke.message(\"Attach a corner pin first!\")\n        # return\nexcept AttributeError:\n    nuke.message(\"Attach a corner pin first!\")\n"}
+addUserKnob {6 overlay +STARTLINE}
+overlay true
+addUserKnob {26 ""}
+addUserKnob {26 author l "" +STARTLINE T "CornerPin Point Extractor v.1.0\nAuthor: Kire Timov | vfxvision@gmail.com"}
+}
+Constant {
+inputs 0
+color {0.224999994 0.224999994 0.224999994 1}
+format "2048 1152 0 0 2048 1152 1 SEAM_2k"
+name Constant5
+xpos -333
+ypos -352
+}
+Text2 {
+font_size_toolbar 60
+font_width_toolbar 100
+font_height_toolbar 100
+message P1
+old_message {{80 49}
+  }
+box {-0.7000007629 -14.5 68.29999924 46.5}
+transforms {{0 2}
+  }
+font_size_values {{0 60 1 60}
+  }
+cursor_position 2
+font_size 60
+scale {1 1}
+cursor_initialised true
+initial_cursor_position {{-0.7000007629 46.5}
+  }
+group_animations {{0} imported: 0 selected: items: "root transform/"}
+animation_layers {{1 11 1024 576 0 0 1 1 0 0 0 0}
+  }
+name Text1
+xpos -333
+ypos -267
+}
+Text2 {
+font_size_toolbar 60
+font_width_toolbar 100
+font_height_toolbar 100
+message P2
+old_message {{80 50}
+  }
+box {1982.5 -14.5 2051.5 46.5}
+transforms {{0 2}
+  }
+font_size_values {{0 60 1 60}
+  }
+cursor_position 2
+font_size 60
+scale {1 1}
+cursor_initialised true
+initial_cursor_position {{1982.5 46.5}
+  }
+group_animations {{0} imported: 0 selected: items: "root transform/"}
+animation_layers {{1 11 1024 576 0 0 1 1 0 0 0 0}
+  }
+name Text2
+xpos -333
+ypos -241
+}
+Text2 {
+font_size_toolbar 60
+font_width_toolbar 100
+font_height_toolbar 100
+message P3
+old_message {{80 51}
+  }
+box {1982.900024 1092.699951 2051.900024 1153.699951}
+transforms {{0 2}
+  }
+font_size_values {{0 60 1 60}
+  }
+cursor_position 1
+font_size 60
+scale {1 1}
+cursor_initialised true
+initial_cursor_position {{1982.900024 1153.699951}
+  }
+group_animations {{0} imported: 0 selected: items: "root transform/"}
+animation_layers {{1 11 1024 576 0 0 1 1 0 0 0 0}
+  }
+name Text3
+xpos -333
+ypos -215
+}
+Text2 {
+font_size_toolbar 60
+font_width_toolbar 100
+font_height_toolbar 100
+message P4
+old_message {{80 52}
+  }
+box {-1.299999237 1093.300049 67.70000076 1154.300049}
+transforms {{0 2}
+  }
+font_size_values {{0 60 1 60}
+  }
+cursor_position 2
+font_size 60
+scale {1 1}
+cursor_initialised true
+initial_cursor_position {{-1.299999237 1154.300049}
+  }
+group_animations {{0} imported: 0 selected: items: "root transform/"}
+animation_layers {{1 11 1024 576 0 0 1 1 0 0 0 0}
+  }
+name Text4
+xpos -333
+ypos -189
+}
+Grid {
+name Grid1
+xpos -333
+ypos -163
+}
+Reformat {
+type "to box"
+box_width {{CornerPinPointExtractor.Source.inputFormat.w}}
+box_height {{CornerPinPointExtractor.Source.inputFormat.h}}
+box_fixed true
+box_pixel_aspect {{CornerPinPointExtractor.Source.inputPixelAspect}}
+resize distort
+pbb true
+name Reformat2
+selected true
+xpos -333
+ypos -98
+}
+CornerPin2D {
+to1 {{input1.to1} {input1.to1}}
+to2 {{input1.to2} {input1.to2}}
+to3 {{input1.to3} {input1.to3}}
+to4 {{input1.to4} {input1.to4}}
+invert false
+from1 {{input1.from1} {input1.from1}}
+from2 {{input1.from2} {input1.from2}}
+from3 {{input1.from3} {input1.from3}}
+from4 {{input1.from4} {input1.from4}}
+name CornerPin2D2
+xpos -333
+ypos 254
+disable {{"!\[exists parent.input1]" x6 1}}
+}
+Input {
+inputs 0
+name Source
+label Source
+xpos 0
+ypos -105
+addUserKnob {20 User}
+addUserKnob {14 inputFormat R 0 100}
+inputFormat {{width} {height}}
+addUserKnob {7 inputPixelAspect}
+inputPixelAspect {{pixel_aspect}}
+}
+set Nd06a8000 [stack 0]
+Dot {
+name Dot1
+xpos 149
+ypos 233
+}
+Constant {
+inputs 0
+channels rgb
+color 1
+format "5 5 0 0 5 5 1 sqare"
+name Constant1
+xpos -183
+ypos -45
+}
+Transform {
+translate {724 761}
+center {2.5 2.5}
+name Transform1
+xpos -183
+ypos 60
+}
+push $Nd06a8000
+Shuffle {
+red black
+green black
+blue black
+alpha black
+name Shuffle1
+xpos 0
+ypos 24
+}
+Merge2 {
+inputs 2
+name Merge1
+xpos 0
+ypos 60
+}
+CornerPin2D {
+to1 {{input1.to1} {input1.to1}}
+to2 {{input1.to2} {input1.to2}}
+to3 {{input1.to3} {input1.to3}}
+to4 {{input1.to4} {input1.to4}}
+invert false
+from1 {{input1.from1} {input1.from1}}
+from2 {{input1.from2} {input1.from2}}
+from3 {{input1.from3} {input1.from3}}
+from4 {{input1.from4} {input1.from4}}
+name CornerPin2D1
+xpos 0
+ypos 163
+disable {{"!\[exists parent.input1]"}}
+}
+CurveTool {
+operation "Auto Crop"
+ROI {0 0 2048 1152}
+autocropdata {{curve} {curve} {curve} {curve}}
+intensitydata {{curve}}
+name CurveTool1
+xpos 0
+ypos 203
+}
+ShuffleCopy {
+inputs 2
+red red
+green green
+blue blue
+name ShuffleCopy1
+xpos 0
+ypos 229
+}
+Merge2 {
+inputs 2
+mix 0.53
+name Merge2
+xpos 0
+ypos 254
+disable {{!parent.overlay}}
+}
+Output {
+name Output1
+xpos 0
+ypos 368
+}
+Input {
+inputs 0
+name CornerPin
+label CornerPin
+xpos -178
+ypos 158
+number 1
+}
+end_group

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+cd "`dirname "$0"`"
+cd ..
+
+python -c "from smartRescue import main; main.start()"
+
+$SHELL

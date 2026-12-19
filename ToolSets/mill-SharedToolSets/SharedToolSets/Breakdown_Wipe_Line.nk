@@ -1,0 +1,193 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+Group {
+ name Wipe_Line
+ selected true
+ xpos -1586
+ ypos -413
+ addUserKnob {20 User l "Wipe Line"}
+ addUserKnob {7 NoOp1_WipeMix l Mix}
+ addUserKnob {26 "" +STARTLINE}
+ addUserKnob {7 NoOp1_wipeWidth l "Line Width" R 0 10}
+ addUserKnob {18 NoOp1_color l "Line Colour"}
+ NoOp1_color 1
+ addUserKnob {6 NoOp1_color_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+}
+ NoOp {
+  inputs 0
+  name NoOp1
+  xpos 894
+  ypos 821
+  addUserKnob {20 User}
+  addUserKnob {6 color_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {7 WipeMix l Mix}
+  WipeMix {{parent.NoOp1_WipeMix}}
+  addUserKnob {26 ""}
+  addUserKnob {7 wipeWidth l "Line Width" R 0 10}
+  wipeWidth {{parent.NoOp1_wipeWidth}}
+  addUserKnob {18 color l "Line Colour"}
+  color {{parent.NoOp1_color.r} {parent.NoOp1_color.g} {parent.NoOp1_color.b}}
+  addUserKnob {6 color_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+ }
+ Constant {
+  inputs 0
+  channels rgb
+  name ALPHA
+  xpos -918
+  ypos 427
+ }
+ Transform {
+  translate {0 -0.1}
+  scale 0.999
+  center {1024 658.5}
+  name Transform1
+  xpos -918
+  ypos 523
+ }
+ Reformat {
+  name Reformat3
+  xpos -918
+  ypos 565
+ }
+ Dot {
+  name Dot4
+  xpos -884
+  ypos 645
+ }
+set Nec191210 [stack 0]
+ Dot {
+  name Dot3
+  xpos -884
+  ypos 957
+ }
+ Transform {
+  translate {{(width-(width*parent.NoOp1.WipeMix))*-1} 0}
+  scale {1 1}
+  center {1024 658.5}
+  name Transform2
+  xpos -701
+  ypos 954
+ }
+set Nec19ad70 [stack 0]
+push $Nec191210
+ Dot {
+  name Dot1
+  xpos -448
+  ypos 645
+ }
+set N939d8e60 [stack 0]
+ Input {
+  inputs 0
+  name To
+  xpos -372
+  ypos -19
+ }
+ Reformat {
+  name Reformat2
+  xpos -372
+  ypos 21
+ }
+ ShuffleCopy {
+  inputs 2
+  name ShuffleCopy1
+  xpos -372
+  ypos 714
+ }
+ Merge2 {
+  inputs 2
+  operation mask
+  name Merge1
+  xpos -372
+  ypos 954
+ }
+push $N939d8e60
+ Dot {
+  name Dot2
+  xpos 212
+  ypos 645
+ }
+push $Nec19ad70
+ Dot {
+  name Dot5
+  xpos -180
+  ypos 433
+ }
+ Constant {
+  inputs 0
+  channels rgb
+  color {{parent.NoOp1.color} {parent.NoOp1.color} {parent.NoOp1.color} {parent.NoOp1.color}}
+  name Constant3
+  xpos -36
+  ypos 216
+ }
+ Transform {
+  center {1024 658.5}
+  name Transform3
+  xpos -36
+  ypos 288
+ }
+ Reformat {
+  name Reformat5
+  xpos -36
+  ypos 322
+ }
+ Merge2 {
+  inputs 2
+  operation mask
+  name Merge4
+  xpos -36
+  ypos 430
+ }
+ Transform {
+  translate {{parent.NoOp1.wipeWidth} 0}
+  scale {1 1}
+  center {1024 658.5}
+  name Transform4
+  xpos 85
+  ypos 430
+ }
+ Input {
+  inputs 0
+  name From
+  xpos 288
+  ypos -7
+  number 1
+ }
+ Reformat {
+  name Reformat1
+  xpos 288
+  ypos 33
+ }
+ Merge2 {
+  inputs 2
+  bbox B
+  name Merge3
+  xpos 288
+  ypos 430
+ }
+ ShuffleCopy {
+  inputs 2
+  name ShuffleCopy2
+  xpos 288
+  ypos 714
+ }
+ Merge2 {
+  inputs 2
+  bbox B
+  name Merge2
+  xpos 288
+  ypos 954
+ }
+ Reformat {
+  black_outside true
+  name Reformat4
+  xpos 288
+  ypos 1241
+ }
+ Output {
+  name Output1
+  xpos 288
+  ypos 1341
+ }
+end_group

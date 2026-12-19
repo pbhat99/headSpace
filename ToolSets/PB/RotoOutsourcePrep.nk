@@ -1,0 +1,811 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push 0
+push $cut_paste_input
+Group {
+ inputs 2
+ name RotoOutsourcePrep2
+ onCreate "def disableGroups():\n\tn = nuke.thisNode()\n\tcolors = \[\"red\",\"green\",\"blue\",\"custom\"]\n\tfor c in colors:\n\t\tknob_group = \"\{0\}_group\".format(c)\n\t\tn\[knob_group].setEnabled(False)\ndisableGroups()"
+ knobChanged "def controlEnable():\n\tknobs_list = \[\"group\", \"texture\", \"select\", \"invert\", \"mix\"]\n\tn = nuke.thisNode()\n\tk = nuke.thisKnob()\n\tif k.name().startswith(\"matte\"):\n\t\tcolor = k.name().split(\"_\")\[1]\n\t\tif k.value():\n\t\t\tchange = True\n\t\telse:\n\t\t\tchange = False\n\t\tfor knob in knobs_list:\n\t\t\tknob_name = \"\{0\}_\{1\}\".format(color, knob)\n\t\t\tknob_group = \"\{0\}_group\".format(color)\n\t\t\tn\[knob_group].setValue(change)\n\t\t\tn\[knob_name].setEnabled(change)\n\t\tif color == \"custom\":\n\t\t\tn\[\"custom_color_panelDropped\"].setEnabled(change)\n\t\t\tn\[\"custom_color\"].setEnabled(change)\ncontrolEnable()"
+ tile_color 0x7f00ffff
+ selected true
+ xpos 644
+ ypos 488
+ addUserKnob {20 User}
+ addUserKnob {6 matte_red_enable l Red +STARTLINE}
+ matte_red_enable true
+ addUserKnob {20 red_group l controls +DISABLED n 1}
+ addUserKnob {6 red_texture l "Use texture" +STARTLINE}
+ red_texture true
+ addUserKnob {4 red_select l "" -STARTLINE M {Checker Lines}}
+ red_select Lines
+ addUserKnob {6 red_invert l "invert mask" +STARTLINE}
+ addUserKnob {7 red_mix l mix}
+ red_mix 0.515
+ addUserKnob {20 endRedGroup n -1}
+ addUserKnob {26 ""}
+ addUserKnob {6 matte_green_enable l Green +STARTLINE}
+ matte_green_enable true
+ addUserKnob {20 green_group l controls +DISABLED n 1}
+ addUserKnob {6 green_texture l "Use texture" +STARTLINE}
+ green_texture true
+ addUserKnob {4 green_select l "" -STARTLINE M {Checker Lines ""}}
+ addUserKnob {6 green_invert l "invert mask" +STARTLINE}
+ addUserKnob {7 green_mix l mix}
+ addUserKnob {20 endGreenGroup n -1}
+ addUserKnob {26 ""}
+ addUserKnob {6 matte_blue_enable l Blue +STARTLINE}
+ matte_blue_enable true
+ addUserKnob {20 blue_group l controls +DISABLED n 1}
+ addUserKnob {6 blue_texture l "Use texture" +STARTLINE}
+ blue_texture true
+ addUserKnob {4 blue_select l "" -STARTLINE M {Checker Lines ""}}
+ addUserKnob {6 blue_invert l "invert mask" +STARTLINE}
+ addUserKnob {7 blue_mix l mix}
+ addUserKnob {20 endBlueGroup n -1}
+ addUserKnob {26 ""}
+ addUserKnob {6 matte_custom_enable l Custom +STARTLINE}
+ addUserKnob {20 custom_group l controls +DISABLED n 1}
+ custom_group 0
+ addUserKnob {6 custom_color_panelDropped l "panel dropped state" -STARTLINE +DISABLED +HIDDEN}
+ addUserKnob {6 custom_texture l "Use texture" +DISABLED +STARTLINE}
+ custom_texture true
+ addUserKnob {4 custom_select l "" -STARTLINE +DISABLED M {Checker Lines ""}}
+ addUserKnob {6 custom_invert l "invert mask" +DISABLED +STARTLINE}
+ addUserKnob {7 custom_mix l mix +DISABLED}
+ addUserKnob {18 custom_color l color +DISABLED}
+ custom_color {0.5 0 0.5}
+ addUserKnob {6 custom_color_panelDropped l "panel dropped state" -STARTLINE +DISABLED +HIDDEN}
+ addUserKnob {20 endCustomGroup n -1}
+}
+ Input {
+  inputs 0
+  name custom
+  xpos 3956
+  ypos 226
+  number 4
+ }
+ Dot {
+  name Dot35
+  xpos 3990
+  ypos 474
+ }
+set N832c6f0 [stack 0]
+ Dot {
+  name Dot36
+  xpos 4057
+  ypos 474
+ }
+ Dot {
+  name Dot37
+  xpos 4057
+  ypos 666
+ }
+ CheckerBoard2 {
+  inputs 0
+  boxsize 10
+  linecolor 0
+  centerlinewidth 0
+  name CheckerBoard1
+  xpos 319
+  ypos -128
+ }
+ Dot {
+  name Dot13
+  xpos 353
+  ypos 90
+ }
+set N8346730 [stack 0]
+ Dot {
+  name Dot12
+  xpos 467
+  ypos 90
+ }
+set N834ba00 [stack 0]
+ Dot {
+  name Dot46
+  xpos 1304
+  ypos 89
+ }
+set N8350480 [stack 0]
+ Dot {
+  name Dot47
+  xpos 2404
+  ypos 89
+ }
+set N8354f00 [stack 0]
+ Dot {
+  name Dot48
+  xpos 3448
+  ypos 89
+ }
+ Dot {
+  name Dot38
+  xpos 3448
+  ypos 143
+ }
+set N835e450 [stack 0]
+push $N835e450
+ Dot {
+  name Dot39
+  xpos 3562
+  ypos 143
+ }
+ Grid {
+  cliptype bbox
+  replace true
+  number {700 0}
+  name Grid4
+  xpos 3528
+  ypos 188
+ }
+ Transform {
+  rotate 45
+  scale 2
+  center {{format.width/2} {format.height/2}}
+  name Transform4
+  xpos 3528
+  ypos 214
+ }
+ CopyBBox {
+  inputs 2
+  name CopyBBox4
+  xpos 3528
+  ypos 240
+ }
+ Dot {
+  name Dot40
+  xpos 3562
+  ypos 311
+ }
+push $N835e450
+ Switch {
+  inputs 2
+  which {{parent.custom_select}}
+  name switch_tex_custom
+  xpos 3414
+  ypos 307
+ }
+ Multiply {
+  channels rgba
+  value 2
+  name Multiply_red3
+  xpos 3414
+  ypos 333
+ }
+ Constant {
+  inputs 0
+  color {{parent.custom_color} {parent.custom_color} {parent.custom_color} 1}
+  name custom_constant
+  selected true
+  xpos 3789
+  ypos 329
+ }
+ Dot {
+  name Dot41
+  xpos 3823
+  ypos 402
+ }
+set N83ad4d0 [stack 0]
+ Dot {
+  name Dot42
+  xpos 3564
+  ypos 402
+ }
+set N83b1fa0 [stack 0]
+ Merge2 {
+  inputs 2
+  operation multiply
+  bbox B
+  name Merge4
+  xpos 3414
+  ypos 398
+ }
+ Dot {
+  name Dot43
+  xpos 3448
+  ypos 581
+ }
+push $N83b1fa0
+ Switch {
+  inputs 2
+  which {{parent.custom_texture}}
+  name switch_custom_pattern
+  label "0-solid\n1-pattern"
+  xpos 3530
+  ypos 565
+ }
+ Dot {
+  name Dot44
+  xpos 3564
+  ypos 666
+ }
+push $N832c6f0
+ EdgeDetectWrapper {
+  channels alpha
+  name EdgeDetect4
+  xpos 3956
+  ypos 492
+ }
+ Dilate {
+  channels alpha
+  size -1
+  name Dilate4
+  xpos 3956
+  ypos 530
+ }
+ Dot {
+  name Dot45
+  xpos 3990
+  ypos 582
+ }
+push $N83ad4d0
+ Copy {
+  inputs 2
+  from0 -rgba.alpha
+  to0 -rgba.alpha
+  channels alpha
+  name Copy4
+  xpos 3789
+  ypos 566
+ }
+ Premult {
+  name Premult4
+  xpos 3789
+  ypos 616
+ }
+ Merge2 {
+  inputs 2+1
+  invert_mask {{parent.custom_invert}}
+  mix {{parent.custom_mix}}
+  name merge_custom_mix_invert
+  xpos 3789
+  ypos 662
+ }
+ Dot {
+  name Dot51
+  xpos 3823
+  ypos 1162
+ }
+ Input {
+  inputs 0
+  name blue
+  xpos 2912
+  ypos 219
+  number 3
+ }
+ Dot {
+  name Dot24
+  xpos 2946
+  ypos 470
+ }
+set N8423ff0 [stack 0]
+ Dot {
+  name Dot25
+  xpos 3013
+  ypos 470
+ }
+ Dot {
+  name Dot26
+  xpos 3013
+  ypos 662
+ }
+push $N8354f00
+ Dot {
+  name Dot27
+  xpos 2404
+  ypos 139
+ }
+set N8431e30 [stack 0]
+push $N8431e30
+ Dot {
+  name Dot28
+  xpos 2518
+  ypos 139
+ }
+ Grid {
+  cliptype bbox
+  replace true
+  number {700 0}
+  name Grid3
+  xpos 2484
+  ypos 184
+ }
+ Transform {
+  rotate 45
+  scale 2
+  center {{format.width/2} {format.height/2}}
+  name Transform3
+  xpos 2484
+  ypos 210
+ }
+ CopyBBox {
+  inputs 2
+  name CopyBBox3
+  xpos 2484
+  ypos 236
+ }
+ Dot {
+  name Dot29
+  xpos 2518
+  ypos 307
+ }
+push $N8431e30
+ Switch {
+  inputs 2
+  which {{parent.blue_select}}
+  name switch_tex_blue
+  xpos 2370
+  ypos 303
+ }
+ Multiply {
+  channels rgba
+  value 2
+  name Multiply_red2
+  xpos 2370
+  ypos 329
+ }
+ Constant {
+  inputs 0
+  color {0 0 1 1}
+  name blue_constant
+  xpos 2745
+  ypos 326
+ }
+ Dot {
+  name Dot30
+  xpos 2779
+  ypos 398
+ }
+set N84808d0 [stack 0]
+ Dot {
+  name Dot31
+  xpos 2520
+  ypos 398
+ }
+set N84853b0 [stack 0]
+ Merge2 {
+  inputs 2
+  operation multiply
+  bbox B
+  name Merge2
+  xpos 2370
+  ypos 394
+ }
+ Dot {
+  name Dot32
+  xpos 2404
+  ypos 577
+ }
+push $N84853b0
+ Switch {
+  inputs 2
+  which {{parent.blue_texture}}
+  name switch_blue_pattern
+  label "0-solid\n1-pattern"
+  xpos 2486
+  ypos 561
+ }
+ Dot {
+  name Dot33
+  xpos 2520
+  ypos 662
+ }
+push $N8423ff0
+ EdgeDetectWrapper {
+  channels alpha
+  name EdgeDetect3
+  xpos 2912
+  ypos 488
+ }
+ Dilate {
+  channels alpha
+  size -1
+  name Dilate3
+  xpos 2912
+  ypos 526
+ }
+ Dot {
+  name Dot34
+  xpos 2946
+  ypos 578
+ }
+push $N84808d0
+ Copy {
+  inputs 2
+  from0 -rgba.alpha
+  to0 -rgba.alpha
+  channels alpha
+  name Copy3
+  xpos 2745
+  ypos 562
+ }
+ Premult {
+  name Premult3
+  xpos 2745
+  ypos 612
+ }
+ Merge2 {
+  inputs 2+1
+  invert_mask {{parent.blue_invert}}
+  mix {{parent.blue_mix}}
+  name merge_blue_mix_invert
+  xpos 2745
+  ypos 658
+ }
+ Dot {
+  name Dot50
+  xpos 2779
+  ypos 1007
+ }
+ Input {
+  inputs 0
+  name green
+  xpos 1812
+  ypos 237
+  number 2
+ }
+ Dot {
+  name Dot11
+  xpos 1846
+  ypos 483
+ }
+set N84f72e0 [stack 0]
+ Dot {
+  name Dot14
+  xpos 1913
+  ypos 483
+ }
+ Dot {
+  name Dot15
+  xpos 1913
+  ypos 675
+ }
+push $N8350480
+ Dot {
+  name Dot16
+  xpos 1304
+  ypos 154
+ }
+set N8505230 [stack 0]
+push $N8505230
+ Dot {
+  name Dot17
+  xpos 1418
+  ypos 154
+ }
+ Grid {
+  cliptype bbox
+  replace true
+  number {700 0}
+  name Grid2
+  xpos 1384
+  ypos 197
+ }
+ Transform {
+  rotate 45
+  scale 2
+  center {{format.width/2} {format.height/2}}
+  name Transform1
+  xpos 1384
+  ypos 223
+ }
+ CopyBBox {
+  inputs 2
+  name CopyBBox2
+  xpos 1384
+  ypos 249
+ }
+ Dot {
+  name Dot18
+  xpos 1418
+  ypos 320
+ }
+push $N8505230
+ Switch {
+  inputs 2
+  which {{parent.green_select}}
+  name switch_tex_green
+  xpos 1270
+  ypos 316
+ }
+ Multiply {
+  channels rgba
+  value 2
+  name Multiply_green
+  xpos 1270
+  ypos 351
+ }
+ Constant {
+  inputs 0
+  color {0 1 0 1}
+  name green_constant
+  xpos 1645
+  ypos 310
+ }
+ Dot {
+  name Dot19
+  xpos 1679
+  ypos 411
+ }
+set N8553e30 [stack 0]
+ Dot {
+  name Dot20
+  xpos 1420
+  ypos 411
+ }
+set N85588c0 [stack 0]
+ Merge2 {
+  inputs 2
+  operation multiply
+  bbox B
+  name Merge1
+  xpos 1270
+  ypos 407
+ }
+ Dot {
+  name Dot21
+  xpos 1304
+  ypos 590
+ }
+push $N85588c0
+ Switch {
+  inputs 2
+  which {{parent.green_texture}}
+  name switch_green_pattern
+  label "0-solid\n1-pattern"
+  xpos 1386
+  ypos 574
+ }
+ Dot {
+  name Dot22
+  xpos 1420
+  ypos 675
+ }
+push $N84f72e0
+ EdgeDetectWrapper {
+  channels alpha
+  name EdgeDetect2
+  xpos 1812
+  ypos 501
+ }
+ Dilate {
+  channels alpha
+  size -1
+  name Dilate2
+  xpos 1812
+  ypos 539
+ }
+ Dot {
+  name Dot23
+  xpos 1846
+  ypos 591
+ }
+push $N8553e30
+ Copy {
+  inputs 2
+  from0 -rgba.alpha
+  to0 -rgba.alpha
+  channels alpha
+  name Copy2
+  xpos 1645
+  ypos 575
+ }
+ Premult {
+  name Premult2
+  xpos 1645
+  ypos 625
+ }
+ Merge2 {
+  inputs 2+1
+  invert_mask {{parent.green_invert}}
+  mix {{parent.green_mix}}
+  name merge_green_mix_invert
+  xpos 1645
+  ypos 671
+ }
+ Dot {
+  name Dot49
+  xpos 1679
+  ypos 860
+ }
+ Input {
+  inputs 0
+  name red
+  xpos 861
+  ypos 264
+  number 1
+ }
+ Dot {
+  name Dot2
+  xpos 895
+  ypos 421
+ }
+set N85ca700 [stack 0]
+ Dot {
+  name Dot5
+  xpos 962
+  ypos 421
+ }
+ Dot {
+  name Dot7
+  xpos 962
+  ypos 613
+ }
+push $N8346730
+push $N834ba00
+ Grid {
+  cliptype bbox
+  replace true
+  number {700 0}
+  name Grid1
+  xpos 433
+  ypos 135
+ }
+ Transform {
+  rotate 45
+  scale 2
+  center {{format.width/2} {format.height/2}}
+  name Transform2
+  xpos 433
+  ypos 161
+ }
+ CopyBBox {
+  inputs 2
+  name CopyBBox1
+  xpos 433
+  ypos 187
+ }
+ Dot {
+  name Dot1
+  xpos 467
+  ypos 258
+ }
+push $N8346730
+ Switch {
+  inputs 2
+  which {{parent.red_select}}
+  name switch_tex_red
+  xpos 319
+  ypos 254
+ }
+ Multiply {
+  channels rgba
+  value 2
+  name Multiply_red
+  xpos 319
+  ypos 280
+ }
+ Constant {
+  inputs 0
+  color {1 0 0 1}
+  name red_constant
+  xpos 694
+  ypos 277
+ }
+ Dot {
+  name Dot8
+  xpos 728
+  ypos 349
+ }
+set N861dc10 [stack 0]
+ Dot {
+  name Dot3
+  xpos 469
+  ypos 349
+ }
+set N8600ce0 [stack 0]
+ Merge2 {
+  inputs 2
+  operation multiply
+  bbox B
+  name Merge3
+  xpos 319
+  ypos 345
+ }
+ Dot {
+  name Dot4
+  xpos 353
+  ypos 528
+ }
+push $N8600ce0
+ Switch {
+  inputs 2
+  which {{parent.red_texture}}
+  name switch_red_pattern
+  label "0-solid\n1-pattern"
+  xpos 435
+  ypos 512
+ }
+ Dot {
+  name Dot6
+  xpos 469
+  ypos 613
+ }
+push $N85ca700
+ EdgeDetectWrapper {
+  channels alpha
+  name EdgeDetect1
+  xpos 861
+  ypos 439
+ }
+ Dilate {
+  channels alpha
+  size -1
+  name Dilate1
+  xpos 861
+  ypos 477
+ }
+ Dot {
+  name Dot10
+  xpos 895
+  ypos 529
+ }
+push $N861dc10
+ Copy {
+  inputs 2
+  from0 -rgba.alpha
+  to0 -rgba.alpha
+  channels alpha
+  name Copy1
+  xpos 694
+  ypos 513
+ }
+ Premult {
+  name Premult1
+  xpos 694
+  ypos 563
+ }
+ Merge2 {
+  inputs 2+1
+  invert_mask {{parent.red_invert}}
+  mix {{parent.red_mix}}
+  name merge_red_mix_invert
+  xpos 694
+  ypos 609
+ }
+ Dot {
+  name Dot9
+  xpos 728
+  ypos 749
+ }
+ Input {
+  inputs 0
+  name plate
+  xpos 0
+  ypos 1
+ }
+ Merge2 {
+  inputs 2
+  name Merge_Red
+  xpos 0
+  ypos 745
+  disable {{!parent.matte_red_enable}}
+ }
+ Merge2 {
+  inputs 2
+  name Merge_Green
+  xpos 0
+  ypos 856
+  disable {{!parent.matte_green_enable}}
+ }
+ Merge2 {
+  inputs 2
+  name Merge_Blue
+  xpos 0
+  ypos 1003
+  disable {{!parent.matte_blue_enable}}
+ }
+ Merge2 {
+  inputs 2
+  name Merge_Custom
+  xpos 0
+  ypos 1158
+  disable {{!parent.matte_custom_enable}}
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 1437
+ }
+end_group

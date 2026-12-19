@@ -1,0 +1,708 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+Group {
+ name lensKernelCheap2
+ tile_color 0xff7e28ff
+ label "\[value kernel]"
+ selected true
+ xpos 25577
+ ypos -994
+ addUserKnob {20 Controls}
+ addUserKnob {4 kernel M {"35mm f/1.4" "35mm f/2.8" "35mm f/5.6" "" ""}}
+ addUserKnob {7 mix t "dissolve between input and kernel"}
+ mix 1
+ addUserKnob {26 ""}
+ addUserKnob {26 tag l "" +STARTLINE T "lensKernelCheap v1.0 - 9 June 2018 - Mitchell Kehn"}
+}
+ BackdropNode {
+  inputs 0
+  name BackdropNode1
+  tile_color 0x1a1e28ff
+  label "35mm f/5.6"
+  note_font Verdana
+  note_font_size 30
+  note_font_color 0xffffffff
+  xpos 3509
+  ypos -73
+  bdwidth 1318
+  bdheight 861
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode2
+  tile_color 0x281a1aff
+  label "35mm f/1.4"
+  note_font Verdana
+  note_font_size 30
+  note_font_color 0xffffffff
+  xpos 706
+  ypos -76
+  bdwidth 1327
+  bdheight 860
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode4
+  tile_color 0x1b281bff
+  label "35mm f/2.8"
+  note_font Verdana
+  note_font_size 30
+  note_font_color 0xffffffff
+  xpos 2120
+  ypos -82
+  bdwidth 1302
+  bdheight 867
+ }
+ Input {
+  inputs 0
+  name Input
+  xpos 2772
+  ypos -624
+ }
+ Dot {
+  name Dot30
+  xpos 2806
+  ypos -203
+ }
+set Nf8ef8c20 [stack 0]
+ Dot {
+  name Dot26
+  selected true
+  xpos 4195
+  ypos -203
+ }
+set N494efa00 [stack 0]
+ Dot {
+  name Dot7
+  xpos 4195
+  ypos -24
+ }
+set N1bfde0b0 [stack 0]
+ Dot {
+  name Dot8
+  xpos 4696
+  ypos -24
+ }
+ Remove {
+  operation keep
+  channels {-rgba.red -rgba.green rgba.blue rgba.alpha}
+  channels2 alpha
+  name Remove9
+  tile_color 0x162fffff
+  xpos 4662
+  ypos -6
+ }
+ Transform {
+  translate {0.85 -0.3}
+  center {960 540}
+  name Transform7
+  xpos 4662
+  ypos 124
+ }
+ Dot {
+  name Dot13
+  xpos 4696
+  ypos 224
+ }
+set Ne3ffed80 [stack 0]
+ Blur {
+  size 9
+  name Blur9
+  xpos 4712
+  ypos 278
+ }
+push $Ne3ffed80
+ Blur {
+  size {1.9 1.1}
+  name Blur10
+  xpos 4606
+  ypos 278
+ }
+ Dissolve {
+  inputs 2
+  which 0.05
+  name Dissolve8
+  xpos 4662
+  ypos 358
+ }
+ Dot {
+  name Dot20
+  xpos 4696
+  ypos 508
+ }
+set N222b7e00 [stack 0]
+push 0
+push $N1bfde0b0
+ Dot {
+  name Dot22
+  xpos 3646
+  ypos -24
+ }
+ Remove {
+  operation keep
+  channels {rgba.red -rgba.green -rgba.blue rgba.alpha}
+  channels2 alpha
+  name Remove7
+  tile_color 0xff0000ff
+  xpos 3612
+  ypos -6
+ }
+ Transform {
+  translate {0.85 -0.3}
+  center {960 540}
+  name Transform8
+  xpos 3612
+  ypos 124
+ }
+ Dot {
+  name Dot23
+  xpos 3646
+  ypos 224
+ }
+set N593c1b70 [stack 0]
+ Blur {
+  size 10
+  name Blur11
+  xpos 3687
+  ypos 278
+ }
+push $N593c1b70
+ Blur {
+  size {2 1.3}
+  name Blur12
+  xpos 3537
+  ypos 278
+ }
+ Dissolve {
+  inputs 2
+  which 0.13
+  name Dissolve9
+  xpos 3612
+  ypos 358
+ }
+ Dot {
+  name Dot24
+  xpos 3646
+  ypos 508
+ }
+set N916397f0 [stack 0]
+push $N1bfde0b0
+ Remove {
+  operation keep
+  channels {-rgba.red rgba.green -rgba.blue rgba.alpha}
+  channels2 alpha
+  name Remove8
+  tile_color 0xff00ff
+  xpos 4161
+  ypos -6
+ }
+ Transform {
+  translate {0.85 -0.3}
+  center {960 540}
+  name Transform9
+  xpos 4161
+  ypos 124
+ }
+ Dot {
+  name Dot25
+  xpos 4195
+  ypos 224
+ }
+set N23aff700 [stack 0]
+ Blur {
+  size 8
+  name Blur13
+  xpos 4236
+  ypos 278
+ }
+push $N23aff700
+ Blur {
+  size {2 1}
+  name Blur14
+  xpos 4087
+  ypos 278
+ }
+ Dissolve {
+  inputs 2
+  which 0.08
+  name Dissolve10
+  xpos 4161
+  ypos 358
+ }
+ Dot {
+  name Dot36
+  xpos 4195
+  ypos 508
+ }
+set N93fec340 [stack 0]
+ Merge2 {
+  inputs 3+1
+  operation average
+  name Merge5
+  xpos 4380
+  ypos 624
+ }
+ Dot {
+  name Dot37
+  xpos 4414
+  ypos 715
+ }
+push $N222b7e00
+push 0
+push $N916397f0
+push $N93fec340
+ Merge2 {
+  inputs 3+1
+  operation plus
+  output rgb
+  name Merge2
+  xpos 3916
+  ypos 624
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy3
+  xpos 3916
+  ypos 705
+ }
+ Dot {
+  name Dot27
+  xpos 3950
+  ypos 947
+ }
+push $Nf8ef8c20
+ Dot {
+  name Dot14
+  xpos 2806
+  ypos -24
+ }
+set N4a32b460 [stack 0]
+ Dot {
+  name Dot17
+  xpos 2257
+  ypos -24
+ }
+ Remove {
+  operation keep
+  channels {rgba.red -rgba.green -rgba.blue rgba.alpha}
+  channels2 alpha
+  name Remove1
+  tile_color 0xff0000ff
+  xpos 2223
+  ypos -6
+ }
+ Transform {
+  translate {0.7 0.25}
+  center {960 540}
+  name Transform5
+  xpos 2223
+  ypos 124
+ }
+ Dot {
+  name Dot18
+  xpos 2257
+  ypos 224
+ }
+set Nf8bf1930 [stack 0]
+ Blur {
+  size 10
+  name Blur4
+  xpos 2298
+  ypos 278
+ }
+push $Nf8bf1930
+ Blur {
+  size 1.8
+  name Blur5
+  xpos 2147
+  ypos 278
+ }
+ Dissolve {
+  inputs 2
+  which 0.08
+  name Dissolve6
+  xpos 2223
+  ypos 358
+ }
+ Dot {
+  name Dot19
+  xpos 2257
+  ypos 499
+ }
+set N24efa800 [stack 0]
+push 0
+push $N4a32b460
+ Remove {
+  operation keep
+  channels {-rgba.red rgba.green -rgba.blue rgba.alpha}
+  channels2 alpha
+  name Remove2
+  tile_color 0xff00ff
+  xpos 2772
+  ypos -6
+ }
+ Transform {
+  translate {0.7 0.25}
+  center {960 540}
+  name Transform6
+  xpos 2772
+  ypos 124
+ }
+ Dot {
+  name Dot21
+  xpos 2806
+  ypos 224
+ }
+set N24a6ab20 [stack 0]
+ Blur {
+  size 8
+  name Blur6
+  xpos 2847
+  ypos 278
+ }
+push $N24a6ab20
+ Blur {
+  size 1.8
+  name Blur8
+  xpos 2699
+  ypos 278
+ }
+ Dissolve {
+  inputs 2
+  which 0.03
+  name Dissolve7
+  xpos 2772
+  ypos 358
+ }
+ Dot {
+  name Dot29
+  xpos 2806
+  ypos 511
+ }
+set N4b986c90 [stack 0]
+push $N4a32b460
+ Dot {
+  name Dot15
+  xpos 3307
+  ypos -24
+ }
+ Remove {
+  operation keep
+  channels {-rgba.red -rgba.green rgba.blue rgba.alpha}
+  channels2 alpha
+  name Remove3
+  tile_color 0x162fffff
+  xpos 3273
+  ypos -6
+ }
+ Transform {
+  translate {0.7 0.25}
+  center {960 540}
+  name Transform4
+  xpos 3273
+  ypos 124
+ }
+ Dot {
+  name Dot4
+  xpos 3307
+  ypos 224
+ }
+set N123ba950 [stack 0]
+ Blur {
+  size 9
+  name Blur2
+  xpos 3323
+  ypos 278
+ }
+push $N123ba950
+ Blur {
+  size 1.8
+  name Blur3
+  xpos 3218
+  ypos 278
+ }
+ Dissolve {
+  inputs 2
+  which 0.02
+  name Dissolve5
+  xpos 3273
+  ypos 358
+ }
+ Dot {
+  name Dot16
+  xpos 3307
+  ypos 499
+ }
+set N101a790 [stack 0]
+ Merge2 {
+  inputs 3+1
+  operation average
+  name Merge3
+  xpos 3011
+  ypos 624
+ }
+ Dot {
+  name Dot32
+  xpos 3045
+  ypos 715
+ }
+push $N101a790
+push 0
+push $N24efa800
+push $N4b986c90
+ Merge2 {
+  inputs 3+1
+  operation plus
+  output rgb
+  name Merge1
+  xpos 2547
+  ypos 624
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy1
+  xpos 2547
+  ypos 705
+ }
+push $Nf8ef8c20
+ Dot {
+  name Dot65
+  xpos 1392
+  ypos -203
+ }
+ Dot {
+  name Dot10
+  xpos 1392
+  ypos -24
+ }
+set Ne06fd730 [stack 0]
+ Dot {
+  name Dot34
+  xpos 1893
+  ypos -24
+ }
+ Remove {
+  operation keep
+  channels {-rgba.red -rgba.green rgba.blue rgba.alpha}
+  channels2 alpha
+  name Remove6
+  tile_color 0x162fffff
+  xpos 1859
+  ypos -6
+ }
+ Transform {
+  translate {0.9 -0.15}
+  center {960 540}
+  name Transform3
+  xpos 1859
+  ypos 124
+ }
+ Dot {
+  name Dot38
+  xpos 1893
+  ypos 224
+ }
+set N57147ed0 [stack 0]
+ Blur {
+  size 9
+  name Blur17
+  xpos 1909
+  ypos 278
+ }
+push $N57147ed0
+ Blur {
+  size 2
+  name Blur16
+  xpos 1804
+  ypos 278
+ }
+ Dissolve {
+  inputs 2
+  which 0.23
+  name Dissolve2
+  xpos 1859
+  ypos 358
+ }
+ Dot {
+  name Dot42
+  xpos 1893
+  ypos 505
+ }
+set N571802d0 [stack 0]
+push 0
+push $Ne06fd730
+ Dot {
+  name Dot11
+  xpos 843
+  ypos -24
+ }
+ Remove {
+  operation keep
+  channels {rgba.red -rgba.green -rgba.blue rgba.alpha}
+  channels2 alpha
+  name Remove4
+  tile_color 0xff0000ff
+  xpos 809
+  ypos -6
+ }
+ Transform {
+  translate {0.9 -0.15}
+  center {960 540}
+  name Transform1
+  xpos 809
+  ypos 124
+ }
+ Dot {
+  name Dot31
+  xpos 843
+  ypos 224
+ }
+set N6fb3b0 [stack 0]
+ Blur {
+  size 8
+  name Blur27
+  xpos 883
+  ypos 278
+ }
+push $N6fb3b0
+ Blur {
+  size 2
+  name Blur1
+  xpos 736
+  ypos 278
+ }
+ Dissolve {
+  inputs 2
+  which 0.1
+  name Dissolve4
+  xpos 809
+  ypos 358
+ }
+ Dot {
+  name Dot69
+  xpos 843
+  ypos 505
+ }
+set N209c60e0 [stack 0]
+push $Ne06fd730
+ Remove {
+  operation keep
+  channels {-rgba.red rgba.green -rgba.blue rgba.alpha}
+  channels2 alpha
+  name Remove5
+  tile_color 0xff00ff
+  xpos 1358
+  ypos -6
+ }
+ Transform {
+  translate {0.9 -0.4}
+  center {960 540}
+  name Transform2
+  xpos 1358
+  ypos 124
+ }
+ Dot {
+  name Dot12
+  xpos 1392
+  ypos 224
+ }
+set Nf8af6880 [stack 0]
+ Blur {
+  size 8
+  name Blur26
+  xpos 1432
+  ypos 278
+ }
+push $Nf8af6880
+ Blur {
+  size 2.5
+  name Blur7
+  xpos 1285
+  ypos 278
+ }
+ Dissolve {
+  inputs 2
+  which 0.1
+  name Dissolve3
+  xpos 1361
+  ypos 358
+ }
+ Dot {
+  name Dot33
+  xpos 1395
+  ypos 505
+ }
+set Nf8fd5c10 [stack 0]
+ Merge2 {
+  inputs 3+1
+  operation average
+  name Merge4
+  xpos 1670
+  ypos 624
+ }
+ Dot {
+  name Dot35
+  xpos 1704
+  ypos 715
+ }
+push $N571802d0
+push 0
+push $N209c60e0
+push $Nf8fd5c10
+ Merge2 {
+  inputs 3+1
+  operation plus
+  output rgb
+  name Merge14
+  xpos 1026
+  ypos 624
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy2
+  xpos 1026
+  ypos 705
+ }
+ Dot {
+  name Dot28
+  xpos 1060
+  ypos 947
+ }
+ Switch {
+  inputs 3
+  which {{parent.kernel}}
+  name Switch1
+  xpos 2547
+  ypos 943
+ }
+push $N494efa00
+ Dot {
+  name Dot1
+  xpos 5698
+  ypos -2035
+ }
+ Dot {
+  name Dot3
+  xpos 5698
+  ypos 1704
+ }
+ Dissolve {
+  inputs 2
+  which {{parent.mix}}
+  name Dissolve1
+  xpos 2547
+  ypos 1694
+ }
+ Output {
+  name Output1
+  xpos 2547
+  ypos 1858
+ }
+end_group

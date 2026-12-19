@@ -1,0 +1,12 @@
+#----------------------------------------------------------------------------------------------------------
+#
+# AUTOMATICALLY GENERATED FILE TO BE USED BY W_HOTBOX
+#
+# NAME: copy to hiero
+#
+#----------------------------------------------------------------------------------------------------------
+
+
+
+nuke.nodeCopy(nukescripts.cut_paste_file())
+nukescripts.dropData('text/plain', '''Read { \n inputs 0\n file \"/jobs/ads/offf_2019_J406679/OF5/sh220/n_220/live_action/OF5_sh220_v001/OF5_sh220_v001.%04d.exr\"\n format \"2880 1080 0 0 2880 1080 1.000000\"\n first 1.0\n last 85.0\n auto_alpha \"true\"\n colorspace \"MillView\"\n localizationPolicy \"off\"\n on_error \"error\"\n after \"hold\"\n before \"hold\"\n}\n''')

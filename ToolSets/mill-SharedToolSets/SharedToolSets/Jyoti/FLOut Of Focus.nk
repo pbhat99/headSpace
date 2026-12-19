@@ -1,0 +1,33 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+OFXcom.frischluft.openfx.outoffocus_v1 {
+ show "normal blur"
+ radius {{curve x1001 0 x1003 1 x1010 5 x1020 15 s0.1199999973 t0}}
+ preservative_highlight 4
+ additive_highlight 0
+ gamma_correction true
+ background_distortion 0
+ distortion_antialias 0
+ "-> Iris..." 1
+ iris_soften 0
+ iris_rounded 1
+ iris_facets 3
+ iris_angle 0
+ iris_border_thickness 0.3
+ iris_border_brightness 0
+ iris_aspect 0
+ colored_iris false
+ "-> Highlight Selection..." 1
+ lightness_start 0.7
+ lightness_end 1
+ lightness_soften 0
+ "-> Outside Image..." 1
+ outside_horizontal "border color"
+ outside_vertical "border color"
+ outside_color 0
+ name "FL Out Of Focus2"
+ selected true
+ xpos -517
+ ypos -241
+}

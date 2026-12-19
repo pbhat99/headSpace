@@ -1,0 +1,34 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+Group {
+ name CamTrackExport1
+ selected true
+ xpos -626
+ ypos -22
+ addUserKnob {20 User l Export}
+ addUserKnob {41 file t "Filename of Maya ASCII file to write out point cloud and camera" T export_MA.file}
+ addUserKnob {41 export t "Exports out a camera tracker point cloud and camera to Maya ASCII.\n\nAttach this node to the Scene node connected to the Camera tracker point cloud." T export_MA.export}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos -764
+  ypos 98
+ }
+ PythonGeo {
+  allowSelection false
+  name export_MA
+  selected true
+  xpos -766
+  ypos 206
+  addUserKnob {20 User}
+  addUserKnob {2 file}
+  addUserKnob {22 export T "### PythonGeo example to export the CameraTracker point cloud and camera to Maya ASCII\n##\n## Copyright (c) 2010 The Foundry Visionmongers Ltd.  All Rights Reserved.\n\nimport nuke\n\ndef doExport():\n  filename = nuke.thisNode()\['file'].value()\n  if not filename:\n    nuke.message ( \"Please supply a filename ( .ma )\")\n    return\n    \n  if not filename.endswith( \".ma\" ):\n    filename = filename + '.ma'\n\n  ## find the camera tracker\n  tracker = None\n  try:\n    ## if we are attached to the scene we should have \n    ##\n    ## PyGeo->Scene--(input2)-->PointCloud->CameraTracker\n    tracker = nuke.thisGroup().input(0).input(1).input(0)\n  except:\n    nuke.message ( \"Could not find the camera tracker node.  Make sure CamTrackExport is connected to the scene node connected to the camera tracker point cloud.\" )\n    return\n\n  f = open( filename, 'w' )\n\n  hap = float(tracker\['aperture'].value()\[0])\n  vap = float(tracker\['aperture'].value()\[1])\n  \n  focalLengthAnimated = tracker\['focalLength'].isAnimated()\n  units = tracker\['filmBackUnits'].value()\n  \n  if ( units == 'mm' ):\n    ## convert to inches\n    vap = mmToInches( vap )\n    hap = mmToInches( hap )\n  \n  header = \"\"\"//Maya ASCII 2008 scene\n//Name: %s\n//Codeset: 1252\nrequires maya \"2008\";\ncurrentUnit -l centimeter -a degree -t film;\nfileInfo \"application\" \"maya\";\ncreateNode transform -n \"camera1\";\n\tsetAttr \".ro\" 2;\ncreateNode camera -n \"cameraShape1\" -p \"camera1\";\n\tsetAttr -k off \".v\";\n\tsetAttr \".rnd\" no;\n\tsetAttr \".cap\" -type \"double2\" %f %f;\n\tsetAttr \".ff\" 0;\n\"\"\" % ( filename, hap, vap  )\n  if focalLengthAnimated == False:\n    focalLength = tracker\['focalLength'].value()\n    if ( units == 'inches' ):\n      focalLength = inchesToMm ( focalLength )\n    header = header + '  setAttr \".fl\" %f;\\n' % focalLength\n  header = header + \"\"\"  setAttr \".ncp\" 0.01;\n\tsetAttr \".ow\" 30;\n\tsetAttr \".imn\" -type \"string\" \"camera1\";\n\tsetAttr \".den\" -type \"string\" \"camera1_depth\";\n\tsetAttr \".man\" -type \"string\" \"camera1_mask\";\n\"\"\" \n\n  print >> f, header\n  print >> f, 'createNode transform -n \"PointCloud\";\\n'\n  \n  ### a list of geometry objects\n  curGeo = nuke.thisNode()\['geo']\n  if not curGeo:\n    nuke.message ( \"Could not get the geo knob\" )\n    return\n  geo = curGeo.getGeometry()\n\n  if not geo:\n    nuke.message ( \"Could not access geometry\" )\n    return\n\n  for obj in geo:\n    points = obj.points()\n    locatorNum = 1\n    for p in range(0,len(points), 3):\n      locator = \"\"\"createNode transform -n \"locator%d\" -p \"PointCloud\";\n\tsetAttr \".t\" -type \"double3\" %f %f %f;\n\tsetAttr \".s\" -type \"double3\" 0.1 0.1 0.1 ;\ncreateNode locator -n \"locatorShape%d\" -p \"locator%d\";\n\tsetAttr -k off \".v\";\n\"\"\" % ( locatorNum, points\[p],  points\[p+1],  points\[p+2], locatorNum, locatorNum )\n      print >> f, locator\n\n      locatorNum = locatorNum + 1\n  \n  print >> f, createCurve( \"camera1_translateX\", tracker\['camTranslate'].animations(0)\[0], \"TL\" )\n  print >> f, createCurve( \"camera1_translateY\", tracker\['camTranslate'].animations(0)\[1], \"TL\" )\n  print >> f, createCurve( \"camera1_translateZ\", tracker\['camTranslate'].animations(0)\[2], \"TL\" )\n  \n  print >> f, createCurve( \"camera1_rotateX\", tracker\['camRotate'].animations(0)\[0], \"TA\" )\n  print >> f, createCurve( \"camera1_rotateY\", tracker\['camRotate'].animations(0)\[1], \"TA\" )\n  print >> f, createCurve( \"camera1_rotateZ\", tracker\['camRotate'].animations(0)\[2], \"TA\" )\n  \n  if focalLengthAnimated:\n    convertor = doNothing\n    if ( units == 'inches' ):\n      convertor = inchesToMM\n    print >> f, createCurve( \"cameraShape1_focalLength\", tracker\['focalLength'].animations(0)\[0], \"TU\", convertor )\n  \n  ## assume the keyframes are set on everything the same\n  try:\n    xKeys = tracker\['camTranslate'].animations(0)\[0].keys()\n    startFrame = xKeys\[0].x\n    endFrame = xKeys\[ len(xKeys) -1 ].x\n    print >> f, \"\"\"\ncreateNode script -n \"sceneConfigurationScriptNode\";\n\tsetAttr \".b\" -type \"string\" \"playbackOptions -min %d -max %d -ast %d -aet %d \";\n\tsetAttr \".st\" 6;\nselect -ne :time1;\n\tsetAttr \".o\" %d;\"\"\" %( startFrame, endFrame, startFrame, endFrame, startFrame )\n\n  except:\n    pass\n\n  if focalLengthAnimated:\t  \n    print >> f, 'connectAttr \"cameraShape1_focalLength.o\" \"cameraShape1.fl\";\\n'\n  \n  print >> f, \"\"\"\nconnectAttr \"camera1_translateX.o\" \"camera1.tx\";\nconnectAttr \"camera1_translateY.o\" \"camera1.ty\";\nconnectAttr \"camera1_translateZ.o\" \"camera1.tz\";\nconnectAttr \"camera1_rotateX.o\" \"camera1.rx\";\nconnectAttr \"camera1_rotateY.o\" \"camera1.ry\";\nconnectAttr \"camera1_rotateZ.o\" \"camera1.rz\";\"\"\"\n\n  f.close()\n\n  nuke.message ( \"Exported scene to %s\" % filename )\n\ndef inchesToMm(value):\n  return value * 25.4\n\ndef mmToInches(value):\n  return value * ( 1 / 25.4 )\n\ndef doNothing(value):\n  return value\n\ndef createCurve( name, keys, type, func = doNothing ):\n  c = 'createNode animCurve' + type + ' -n \"' + name + '\";\\n'\n  c = c + '\\tsetAttr \".tan\" 10;\\nsetAttr \".wgt\" no;\\n'\n  c = c + \"\\tsetAttr -s \" + str(keys.size()) + ' \".ktv\[0:' + str(keys.size()-1) + ']\" '\n  for key in keys.keys():\n    c = c + \"%d %f \" % ( func(key.x), func(key.y) )\n  c = c + \";\\n\"  \n  return c\n\ndoExport()" +STARTLINE}
+ }
+ Output {
+  name Output1
+  xpos -764
+  ypos 301
+ }
+end_group

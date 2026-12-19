@@ -1,0 +1,7144 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push 0
+push $cut_paste_input
+Group {
+inputs 2
+name opticalDefocus2
+knobChanged "\n \nk = nuke.thisKnob()\n\nif k.name() == 'inputChange':\n       n = nuke.thisNode()\n       if n.input(1) is None:\n           n\['focalLength'].setEnabled(True)\n           n\['haperture'].setEnabled(True)\n           n\['fstop'].setEnabled(True)\n           n\['focusDistance'].setEnabled(True)\n       if n.input(1) is not None:\n           n\['focalLength'].setEnabled(False)\n           n\['haperture'].setEnabled(False)\n           n\['fstop'].setEnabled(False)\n       if n.input(2) is None:\n           n\['focusDistance'].setEnabled(True)\n       if n.input(1) and n.input(2) is not None:\n           n\['focusDistance'].setEnabled(False)\n"
+tile_color 0x49b7c9ff
+selected true
+xpos -717
+ypos 6547
+addUserKnob {20 defocus}
+addUserKnob {41 in l "depth channel" T depthProcess.in}
+addUserKnob {41 unpremultDepth l "unpremult depth" -STARTLINE T depthProcess.unpremultDepth}
+addUserKnob {26 ""}
+addUserKnob {41 depthUnits l "depth units" T depthProcess.depthUnits}
+addUserKnob {41 invertDepth l "invert depth" -STARTLINE T depthProcess.invertDepth}
+addUserKnob {26 ""}
+addUserKnob {41 focalLength l "focal length" T depthProcess.focalLength}
+addUserKnob {41 haperture T depthProcess.haperture}
+addUserKnob {41 fstop l f-stop T depthProcess.fstop}
+addUserKnob {41 focusDistance l "focus distance" T depthProcess.focusDistance}
+addUserKnob {26 ""}
+addUserKnob {41 maxBlur l "max blur " T depthProcess.maxBlur}
+addUserKnob {7 nearMult R 0 10}
+nearMult 0.2
+addUserKnob {7 farMult R 0 10}
+farMult 1.45
+addUserKnob {26 ""}
+addUserKnob {4 chooseOutput l output M {kernel testResult finalResult "depthOverlay " "" ""}}
+chooseOutput testResult
+addUserKnob {20 kernel}
+addUserKnob {12 columsRows l colums/rows}
+columsRows {5 5}
+addUserKnob {22 build -STARTLINE T "import math\n\n####### v02 try with keymixes for tiles maybe works better init\n####### v03 make it play nice with optical defocus maths\n####### V04 try cropping pre to each tiles defocus based on crop and maxBlur size to make more faster\n\n\n##### set some stuff\n\ngroup = nuke.thisNode()\ncolums = group\[\"columsRows\"].getValue(0)\nrows = group\[\"columsRows\"].getValue(1)\n\n\n\ntiles = colums*rows\n\n\n\n##### master nodes\n\ncontact = nuke.toNode(\"ContactSheet1\")\noutput = nuke.toNode(\"Output1\")\nbokehShapeGroup = nuke.toNode(\"bokehShape__MASTER\")\nmasterDefocus = nuke.toNode(\"ZDefocus__MASTER\")\ninput = nuke.toNode(\"Image\")\nfinalMerge = nuke.toNode(\"Merge1__MASTER\")\nformatShuffle = nuke.toNode(\"format__MASTER__\")\nchooseOutput = nuke.toNode(\"Switch1\")\ndepthProcess = nuke.toNode(\"depthProcess\")\ntestFilter = nuke.toNode(\"testFilter\")\naxis = nuke.toNode(\"axis\")\ncamera = nuke.toNode(\"camera\")\n\nmasterNodes = \[contact, bokehShapeGroup,output,masterDefocus,input,finalMerge,chooseOutput,formatShuffle,depthProcess,testFilter,axis,camera]\n\n#### delete eveything else\n    \nfor n in nuke.allNodes():\n    if n not in masterNodes:\n        nuke.delete(n)\n\n#### get width and height\n\nimageWidth  = input.width()\nimageHeight  = input.height()\n\n#### get a pos to arrange all the things\n\nxPos = bokehShapeGroup.xpos()\nyPos = bokehShapeGroup.ypos()\n\n#### create all the things\n\nfor i in range(1,int(tiles+1)):\n\n\n    ##### set row colum\n    row = math.ceil(float(i)/rows)\n    colum = i - ((row-1)*rows)\n\n    ##### clear all selctions\n    nukescripts.clear_selection_recursive()\n\n    ##### build tile\n    bokehShapeGroup\['selected'].setValue(True)\n    nukescripts.node_copypaste()\n    tile = nuke.selectedNode()\n    \n    ##### set pos\n    tile.setYpos(yPos+100)\n    tile.setXpos(xPos+(300*i))\n\n    ##### set value\n    tile\[\"rowColumValue\"].setValue(row,0)\n    tile\[\"rowColumValue\"].setValue(colum,1)\n\n    contact.setInput(i-1,tile)\n\n    #### create preCrop\n    preCrop = nuke.nodes.Crop()\n\n    #### set values for preCrop\n    preCrop\[\"box\"].setExpression(str(((imageWidth/colums)*(colum-1))) +  \" - parent.tileOverlap - parent.maxBlur\", 0)\n    preCrop\[\"box\"].setExpression(str(imageHeight-((imageHeight/rows)*(row-1))) + \" + parent.tileOverlap + parent.maxBlur\"  , 1)\n    preCrop\[\"box\"].setExpression(str((imageWidth/colums)*colum) + \"+ parent.tileOverlap + parent.maxBlur\" , 2)\n    preCrop\[\"box\"].setExpression(str(imageHeight-((imageHeight/rows)*row)) + \" - parent.tileOverlap - parent.maxBlur\" , 3)\n\n    preCrop.setInput(0,depthProcess)\n\n\n    #### create new Zdefocus node\n    defocus = nuke.nodes.ZDefocus2()\n\n    #### setDefocus values\n    defocus\[\"max_size\"].setExpression(\"ZDefocus__MASTER.max_size\")\n    defocus\[\"math\"].setValue(0)\n    defocus\[\"filter_type\"].setValue(2)\n    defocus\[\"channels\"].setValue(\"rgba\")\n    defocus\[\"size\"].setValue(1)\n    defocus\[\"legacy_resize_mode\"].setValue(0)\n    defocus\[\"filter_type\"].setValue(2)\n\n\n    #### set inputs\n    defocus.setInput(0,preCrop)\n    defocus.setInput(1,tile)\n\n    #### set pos\n    defocus.setYpos(yPos+50)\n    defocus.setXpos(xPos+(300*i))\n\n    #### create crop\n    crop = nuke.nodes.Crop()\n\n    #### set values for crop\n    crop\[\"softness\"].setExpression(\"parent.tileOverlap\")\n    crop\[\"box\"].setExpression(str(((imageWidth/colums)*(colum-1))) +  \" - parent.tileOverlap\", 0)\n    crop\[\"box\"].setExpression(str(imageHeight-((imageHeight/rows)*(row-1))) + \" + parent.tileOverlap\"  , 1)\n    crop\[\"box\"].setExpression(str((imageWidth/colums)*colum) + \"+ parent.tileOverlap\" , 2)\n    crop\[\"box\"].setExpression(str(imageHeight-((imageHeight/rows)*row)) + \" - parent.tileOverlap\" , 3)\n\n    #### if it's the first tile connect it normally\n    if i == 1: \n        crop.setInput(0,defocus)\n        mixInput = crop\n\n    #### if not keymix it like this    \n    else:\n        crop.setInput(0,formatShuffle)\n        keyMix = nuke.nodes.Keymix()\n        keyMix.setInput(0,mixInput)\n        keyMix.setInput(1,defocus)\n        keyMix.setInput(2,crop)\n        mixInput = keyMix\n    \n\n    #### set pos\n    crop.setYpos(yPos+100)\n    crop.setXpos(xPos+(280*i))\n\n\nchooseOutput.setInput(2,mixInput)\n\n\n\n\n    "}
+addUserKnob {3 tileOverlap}
+tileOverlap 30
+addUserKnob {26 ""}
+addUserKnob {3 aspect}
+aspect 1
+addUserKnob {26 ""}
+addUserKnob {7 distortion R 0 500}
+distortion 200
+addUserKnob {26 ""}
+addUserKnob {7 top}
+addUserKnob {7 bottom}
+addUserKnob {7 right}
+addUserKnob {7 left}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness}
+edgeThickness 0.656
+addUserKnob {7 edgeSoftness}
+edgeSoftness 0.425
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult 0.334
+addUserKnob {7 edgeMult}
+edgeMult 2
+addUserKnob {26 ""}
+addUserKnob {7 softness R 0 100}
+softness 30
+}
+Input {
+inputs 0
+name axis
+xpos -488
+ypos -1288
+number 2
+}
+Input {
+inputs 0
+name camera
+xpos -635
+ypos -1288
+number 1
+}
+Input {
+inputs 0
+name Image
+xpos -345
+ypos -1289
+}
+Group {
+inputs 3
+name depthProcess
+xpos -345
+ypos -1185
+addUserKnob {20 depthProcess}
+addUserKnob {41 in l "depth channel" T Shuffle1.in}
+addUserKnob {6 unpremultDepth l "unpremult depth" -STARTLINE}
+addUserKnob {4 depthUnits l "depth units" M {mm cm m dm inches feet ""}}
+depthUnits m
+addUserKnob {6 invertDepth l "invert depth" -STARTLINE}
+addUserKnob {7 focalLength l "focal length" +DISABLED R 0 800}
+focalLength 50
+addUserKnob {7 haperture +DISABLED R 10 80}
+haperture 24.576
+addUserKnob {7 fstop l f-stop +DISABLED R 0.1 40}
+fstop 16
+addUserKnob {7 focusDistance l "focus distance" R 1 1000}
+focusDistance 2
+addUserKnob {7 maxBlur l "max blur " R 10 200}
+maxBlur 73
+addUserKnob {20 camera}
+addUserKnob {7 camFocal}
+camFocal {{"\[value \[topnode parent.input1].focal]"}}
+addUserKnob {7 camhaperture}
+camhaperture {{"\[value \[topnode parent.input1].haperture]"}}
+addUserKnob {7 camFstop}
+camFstop {{"\[value \[topnode parent.input1].fstop]"}}
+}
+Input {
+inputs 0
+name axis
+xpos 588
+ypos -100
+number 2
+}
+Input {
+inputs 0
+name camera
+xpos 442
+ypos -101
+number 1
+}
+Input {
+inputs 0
+name Input1
+xpos 309
+ypos -104
+}
+set N20227780 [stack 0]
+Shuffle {
+in depth
+in2 rgba
+alpha alpha2
+name Shuffle1
+xpos 167
+ypos -62
+}
+Unpremult {
+name Unpremult1
+xpos 180
+ypos -7
+disable {{!parent.unpremultDepth}}
+}
+Expression {
+temp_name1 0
+expr0 "r > 0 ? 1/Z : 0"
+expr1 0
+expr2 0
+expr3 0
+name invertdepth
+xpos 180
+ypos 34
+disable {{!parent.invertDepth}}
+}
+Multiply {
+channels rgb
+value {{"parent.depthUnits == 1 ? 10 : parent.depthUnits == 2 ? 100 : parent.depthUnits == 3 ? 1000 : parent.depthUnits == 4 ? 25.4 : parent.depthUnits == 5 ? 304.8 : 1"}}
+name _UNIT_MULTIPLIER_
+xpos 180
+ypos 60
+addUserKnob {20 User}
+addUserKnob {7 depth_unit_divider R 0 500}
+depth_unit_divider {{"parent.depthUnits == 1 ? 10 : parent.depthUnits == 2 ? 100 : parent.depthUnits == 3 ? 1000 : parent.depthUnits == 4 ? 25.4 : parent.depthUnits == 5 ? 304.8 : 1"}}
+}
+set N202513b0 [stack 0]
+push $N202513b0
+Expression {
+temp_name0 zdepth
+temp_expr0 r
+temp_name1 focus_dist
+temp_expr1 "s * _UNIT_MULTIPLIER_.value"
+temp_name2 coc
+temp_expr2 "(fabs(focus_dist - zdepth) * pow(f,2) / (N * zdepth * (focus_dist - f)))"
+temp_name3 coc_px
+temp_expr3 "fabs(coc / haperture * input.width / 2)"
+channel0 {rgba.red -rgba.green -rgba.blue -rgba.alpha}
+expr0 coc_px
+channel1 none
+expr1 0
+expr2 0
+expr3 0
+name Generate_Direct_Z
+xpos 170
+ypos 125
+addUserKnob {20 Opticals}
+addUserKnob {7 f l "focal length" R 0 500}
+f {{"\[exists parent.parent.input1] ? parent.camFocal : parent.focalLength"}}
+addUserKnob {7 N l f-stop R 0 44}
+N {{"\[exists parent.parent.input1] ? parent.camFstop : parent.fstop"}}
+addUserKnob {7 haperture R 0 50}
+haperture {{"\[exists parent.parent.input1] ? parent.camhaperture : parent.haperture"}}
+addUserKnob {7 s l "focus distance" R 0 1000}
+s {{"\[exists parent.parent.input2] ? \[exists parent.parent.input1] ? focusDistanceCalc : parent.focusDistance : parent.focusDistance"}}
+addUserKnob {20 distanceCalc}
+addUserKnob {7 focusDistanceCalc}
+focusDistanceCalc {{"sqrt(((\[value \[topnode parent.parent.input1].translate.x] - \[value \[topnode parent.parent.input2].translate.x]) * (\[value \[topnode parent.parent.input1].translate.x] - \[value \[topnode parent.parent.input2].translate.x])) + ((\[value \[topnode parent.parent.input1].translate.y] - \[value \[topnode parent.parent.input2].translate.y]) * (\[value \[topnode parent.parent.input1].translate.y] - \[value \[topnode parent.parent.input2].translate.y])) + ((\[value \[topnode parent.parent.input1].translate.z] - \[value \[topnode parent.parent.input2].translate.z]) * (\[value \[topnode parent.parent.input1].translate.z] - \[value \[topnode parent.parent.input2].translate.z])))"}}
+}
+ShuffleCopy {
+inputs 2
+green red
+blue black
+alpha black
+name ShuffleCopy1
+xpos 534
+ypos 41
+}
+set N2026e400 [stack 0]
+Expression {
+expr0 "g > Generate_Direct_Z.s * _UNIT_MULTIPLIER_.value  ? r : 0"
+expr1 "r < 1 ? 1 : 0"
+expr2 "g < Generate_Direct_Z.s * _UNIT_MULTIPLIER_.value  ? r : 0"
+expr3 0
+name colourOverlay
+xpos 534
+ypos 130
+}
+push $N20227780
+Merge2 {
+inputs 2
+operation multiply
+name Multiply
+xpos 496
+ypos 222
+}
+push $N2026e400
+Expression {
+expr0 "g > Generate_Direct_Z.s * _UNIT_MULTIPLIER_.value  ? r * parent.parent.farMult : r"
+name farMult
+xpos 402
+ypos 123
+}
+Expression {
+expr0 "g < Generate_Direct_Z.s * _UNIT_MULTIPLIER_.value  ? r * parent.parent.nearMult : r"
+name nearMult
+xpos 402
+ypos 149
+}
+push $N20227780
+Copy {
+inputs 2
+from0 rgba.red
+to0 depth.Z
+name Copy1
+xpos 309
+ypos 232
+}
+Switch {
+inputs 2
+which {{"parent.parent.chooseOutput < 3 ? 0 : 1"}}
+name Switch1
+xpos 318
+ypos 313
+}
+Output {
+name Output1
+xpos 318
+ypos 369
+}
+end_group
+set N20211ee0 [stack 0]
+push $N20211ee0
+push $N20211ee0
+Shuffle {
+red white
+green white
+blue white
+alpha white
+name format__MASTER__
+xpos -463
+ypos -757
+}
+set N202d0ff0 [stack 0]
+Crop {
+box {{"1536.0 - parent.tileOverlap"} {"216.0 + parent.tileOverlap"} {"1920.0+ parent.tileOverlap"} {"0.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop50
+xpos 6091
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER25
+xpos 6591
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {5 5}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N219a15d0 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N219a15d0
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N219e5f40 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N219e5f40
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N202eb180 [stack 0]
+push $N20211ee0
+Crop {
+box {{"1536.0 - parent.tileOverlap - parent.maxBlur"} {"216.0 + parent.tileOverlap + parent.maxBlur"} {"1920.0+ parent.tileOverlap + parent.maxBlur"} {"0.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop49
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus25
+xpos 6591
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"1152.0 - parent.tileOverlap"} {"216.0 + parent.tileOverlap"} {"1536.0+ parent.tileOverlap"} {"0.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop48
+xpos 5811
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER24
+xpos 6291
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {5 4}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N2226fa40 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N2226fa40
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N222b4220 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N222b4220
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N221c5dc0 [stack 0]
+push $N20211ee0
+Crop {
+box {{"1152.0 - parent.tileOverlap - parent.maxBlur"} {"216.0 + parent.tileOverlap + parent.maxBlur"} {"1536.0+ parent.tileOverlap + parent.maxBlur"} {"0.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop47
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus24
+xpos 6291
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"768.0 - parent.tileOverlap"} {"216.0 + parent.tileOverlap"} {"1152.0+ parent.tileOverlap"} {"0.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop46
+xpos 5531
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER23
+xpos 5991
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {5 3}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N22404c20 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N22404c20
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N22448bf0 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N22448bf0
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N2235afa0 [stack 0]
+push $N20211ee0
+Crop {
+box {{"768.0 - parent.tileOverlap - parent.maxBlur"} {"216.0 + parent.tileOverlap + parent.maxBlur"} {"1152.0+ parent.tileOverlap + parent.maxBlur"} {"0.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop45
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus23
+xpos 5991
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"384.0 - parent.tileOverlap"} {"216.0 + parent.tileOverlap"} {"768.0+ parent.tileOverlap"} {"0.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop44
+xpos 5251
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER22
+xpos 5691
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {5 2}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N22599670 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N22599670
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N225dd640 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N225dd640
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N224ef9f0 [stack 0]
+push $N20211ee0
+Crop {
+box {{"384.0 - parent.tileOverlap - parent.maxBlur"} {"216.0 + parent.tileOverlap + parent.maxBlur"} {"768.0+ parent.tileOverlap + parent.maxBlur"} {"0.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop43
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus22
+xpos 5691
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"0.0 - parent.tileOverlap"} {"216.0 + parent.tileOverlap"} {"384.0+ parent.tileOverlap"} {"0.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop42
+xpos 4971
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER21
+xpos 5391
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {5 1}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N2272e090 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N2272e090
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N22772060 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N22772060
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N22684230 [stack 0]
+push $N20211ee0
+Crop {
+box {{"0.0 - parent.tileOverlap - parent.maxBlur"} {"216.0 + parent.tileOverlap + parent.maxBlur"} {"384.0+ parent.tileOverlap + parent.maxBlur"} {"0.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop41
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus21
+xpos 5391
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"1536.0 - parent.tileOverlap"} {"432.0 + parent.tileOverlap"} {"1920.0+ parent.tileOverlap"} {"216.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop40
+xpos 4691
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER20
+xpos 5091
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {4 5}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N228c2900 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N228c2900
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N229068d0 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N229068d0
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N22818e20 [stack 0]
+push $N20211ee0
+Crop {
+box {{"1536.0 - parent.tileOverlap - parent.maxBlur"} {"432.0 + parent.tileOverlap + parent.maxBlur"} {"1920.0+ parent.tileOverlap + parent.maxBlur"} {"216.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop39
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus20
+xpos 5091
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"1152.0 - parent.tileOverlap"} {"432.0 + parent.tileOverlap"} {"1536.0+ parent.tileOverlap"} {"216.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop38
+xpos 4411
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER19
+xpos 4791
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {4 4}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N22a572f0 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N22a572f0
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N22a9b2c0 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N22a9b2c0
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N229ad830 [stack 0]
+push $N20211ee0
+Crop {
+box {{"1152.0 - parent.tileOverlap - parent.maxBlur"} {"432.0 + parent.tileOverlap + parent.maxBlur"} {"1536.0+ parent.tileOverlap + parent.maxBlur"} {"216.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop37
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus19
+xpos 4791
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"768.0 - parent.tileOverlap"} {"432.0 + parent.tileOverlap"} {"1152.0+ parent.tileOverlap"} {"216.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop36
+xpos 4131
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER18
+xpos 4491
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {4 3}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N22bec000 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N22bec000
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N22c2ffd0 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N22c2ffd0
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N22b42360 [stack 0]
+push $N20211ee0
+Crop {
+box {{"768.0 - parent.tileOverlap - parent.maxBlur"} {"432.0 + parent.tileOverlap + parent.maxBlur"} {"1152.0+ parent.tileOverlap + parent.maxBlur"} {"216.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop35
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus18
+xpos 4491
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"384.0 - parent.tileOverlap"} {"432.0 + parent.tileOverlap"} {"768.0+ parent.tileOverlap"} {"216.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop34
+xpos 3851
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER17
+xpos 4191
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {4 2}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N22d80a10 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N22d80a10
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N22dc49e0 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N22dc49e0
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N22cd6d90 [stack 0]
+push $N20211ee0
+Crop {
+box {{"384.0 - parent.tileOverlap - parent.maxBlur"} {"432.0 + parent.tileOverlap + parent.maxBlur"} {"768.0+ parent.tileOverlap + parent.maxBlur"} {"216.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop33
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus17
+xpos 4191
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"0.0 - parent.tileOverlap"} {"432.0 + parent.tileOverlap"} {"384.0+ parent.tileOverlap"} {"216.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop32
+xpos 3571
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER16
+xpos 3891
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {4 1}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1ae7c490 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1ae7c490
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1aec0460 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1aec0460
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1add27e0 [stack 0]
+push $N20211ee0
+Crop {
+box {{"0.0 - parent.tileOverlap - parent.maxBlur"} {"432.0 + parent.tileOverlap + parent.maxBlur"} {"384.0+ parent.tileOverlap + parent.maxBlur"} {"216.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop31
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus16
+xpos 3891
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"1536.0 - parent.tileOverlap"} {"648.0 + parent.tileOverlap"} {"1920.0+ parent.tileOverlap"} {"432.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop30
+xpos 3291
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER15
+xpos 3591
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {3 5}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1b010eb0 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1b010eb0
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1b054e80 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1b054e80
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1af67230 [stack 0]
+push $N20211ee0
+Crop {
+box {{"1536.0 - parent.tileOverlap - parent.maxBlur"} {"648.0 + parent.tileOverlap + parent.maxBlur"} {"1920.0+ parent.tileOverlap + parent.maxBlur"} {"432.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop29
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus15
+xpos 3591
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"1152.0 - parent.tileOverlap"} {"648.0 + parent.tileOverlap"} {"1536.0+ parent.tileOverlap"} {"432.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop28
+xpos 3011
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER14
+xpos 3291
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {3 4}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1b1a5590 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1b1a5590
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1b1e9560 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1b1e9560
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1b0fbc30 [stack 0]
+push $N20211ee0
+Crop {
+box {{"1152.0 - parent.tileOverlap - parent.maxBlur"} {"648.0 + parent.tileOverlap + parent.maxBlur"} {"1536.0+ parent.tileOverlap + parent.maxBlur"} {"432.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop27
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus14
+xpos 3291
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"768.0 - parent.tileOverlap"} {"648.0 + parent.tileOverlap"} {"1152.0+ parent.tileOverlap"} {"432.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop26
+xpos 2731
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER13
+xpos 2991
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {3 3}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1b33afc0 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1b33afc0
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1b37ef90 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1b37ef90
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1b291670 [stack 0]
+push $N20211ee0
+Crop {
+box {{"768.0 - parent.tileOverlap - parent.maxBlur"} {"648.0 + parent.tileOverlap + parent.maxBlur"} {"1152.0+ parent.tileOverlap + parent.maxBlur"} {"432.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop25
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus13
+xpos 2991
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"384.0 - parent.tileOverlap"} {"648.0 + parent.tileOverlap"} {"768.0+ parent.tileOverlap"} {"432.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop24
+xpos 2451
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER12
+xpos 2691
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {3 2}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1b4cfd90 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1b4cfd90
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1b513d60 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1b513d60
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1b4260d0 [stack 0]
+push $N20211ee0
+Crop {
+box {{"384.0 - parent.tileOverlap - parent.maxBlur"} {"648.0 + parent.tileOverlap + parent.maxBlur"} {"768.0+ parent.tileOverlap + parent.maxBlur"} {"432.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop23
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus12
+xpos 2691
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"0.0 - parent.tileOverlap"} {"648.0 + parent.tileOverlap"} {"384.0+ parent.tileOverlap"} {"432.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop22
+xpos 2171
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER11
+xpos 2391
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {3 1}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1b664760 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1b664760
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1b6a8730 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1b6a8730
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1b5baae0 [stack 0]
+push $N20211ee0
+Crop {
+box {{"0.0 - parent.tileOverlap - parent.maxBlur"} {"648.0 + parent.tileOverlap + parent.maxBlur"} {"384.0+ parent.tileOverlap + parent.maxBlur"} {"432.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop21
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus11
+xpos 2391
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"1536.0 - parent.tileOverlap"} {"864.0 + parent.tileOverlap"} {"1920.0+ parent.tileOverlap"} {"648.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop20
+xpos 1891
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER10
+xpos 2091
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {2 5}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1b7f93a0 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1b7f93a0
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1b83d370 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1b83d370
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1b74f6d0 [stack 0]
+push $N20211ee0
+Crop {
+box {{"1536.0 - parent.tileOverlap - parent.maxBlur"} {"864.0 + parent.tileOverlap + parent.maxBlur"} {"1920.0+ parent.tileOverlap + parent.maxBlur"} {"648.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop19
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus10
+xpos 2091
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"1152.0 - parent.tileOverlap"} {"864.0 + parent.tileOverlap"} {"1536.0+ parent.tileOverlap"} {"648.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop18
+xpos 1611
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER9
+xpos 1791
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {2 4}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1b98de00 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1b98de00
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1b9d1dd0 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1b9d1dd0
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1b8e3c60 [stack 0]
+push $N20211ee0
+Crop {
+box {{"1152.0 - parent.tileOverlap - parent.maxBlur"} {"864.0 + parent.tileOverlap + parent.maxBlur"} {"1536.0+ parent.tileOverlap + parent.maxBlur"} {"648.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop17
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus9
+xpos 1791
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"768.0 - parent.tileOverlap"} {"864.0 + parent.tileOverlap"} {"1152.0+ parent.tileOverlap"} {"648.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop16
+xpos 1331
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER8
+xpos 1491
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {2 3}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1bb22340 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1bb22340
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1bb66310 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1bb66310
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1ba78b50 [stack 0]
+push $N20211ee0
+Crop {
+box {{"768.0 - parent.tileOverlap - parent.maxBlur"} {"864.0 + parent.tileOverlap + parent.maxBlur"} {"1152.0+ parent.tileOverlap + parent.maxBlur"} {"648.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop15
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus8
+xpos 1491
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"384.0 - parent.tileOverlap"} {"864.0 + parent.tileOverlap"} {"768.0+ parent.tileOverlap"} {"648.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop14
+xpos 1051
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER7
+xpos 1191
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {2 2}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1bcb6d30 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1bcb6d30
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1bcfad00 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1bcfad00
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1bc0d580 [stack 0]
+push $N20211ee0
+Crop {
+box {{"384.0 - parent.tileOverlap - parent.maxBlur"} {"864.0 + parent.tileOverlap + parent.maxBlur"} {"768.0+ parent.tileOverlap + parent.maxBlur"} {"648.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop13
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus7
+xpos 1191
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"0.0 - parent.tileOverlap"} {"864.0 + parent.tileOverlap"} {"384.0+ parent.tileOverlap"} {"648.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop12
+xpos 771
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER6
+xpos 891
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {2 1}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1be4bc60 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1be4bc60
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1be8fc30 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1be8fc30
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1bd7d650 [stack 0]
+push $N20211ee0
+Crop {
+box {{"0.0 - parent.tileOverlap - parent.maxBlur"} {"864.0 + parent.tileOverlap + parent.maxBlur"} {"384.0+ parent.tileOverlap + parent.maxBlur"} {"648.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop11
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus6
+xpos 891
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"1536.0 - parent.tileOverlap"} {"1080.0 + parent.tileOverlap"} {"1920.0+ parent.tileOverlap"} {"864.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop10
+xpos 491
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER5
+xpos 591
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {1 5}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1bfe0120 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1bfe0120
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1c0240f0 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1c0240f0
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1bf369e0 [stack 0]
+push $N20211ee0
+Crop {
+box {{"1536.0 - parent.tileOverlap - parent.maxBlur"} {"1080.0 + parent.tileOverlap + parent.maxBlur"} {"1920.0+ parent.tileOverlap + parent.maxBlur"} {"864.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop9
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus5
+xpos 591
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"1152.0 - parent.tileOverlap"} {"1080.0 + parent.tileOverlap"} {"1536.0+ parent.tileOverlap"} {"864.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop8
+xpos 211
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER4
+xpos 291
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {1 4}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1c174b10 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1c174b10
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1c1b8ae0 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1c1b8ae0
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1c0a6a40 [stack 0]
+push $N20211ee0
+Crop {
+box {{"1152.0 - parent.tileOverlap - parent.maxBlur"} {"1080.0 + parent.tileOverlap + parent.maxBlur"} {"1536.0+ parent.tileOverlap + parent.maxBlur"} {"864.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop7
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus4
+xpos 291
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"768.0 - parent.tileOverlap"} {"1080.0 + parent.tileOverlap"} {"1152.0+ parent.tileOverlap"} {"864.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop6
+xpos -69
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER3
+xpos -9
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {1 3}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1c403980 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1c403980
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1c447950 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1c447950
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1c25fe60 [stack 0]
+push $N20211ee0
+Crop {
+box {{"768.0 - parent.tileOverlap - parent.maxBlur"} {"1080.0 + parent.tileOverlap + parent.maxBlur"} {"1152.0+ parent.tileOverlap + parent.maxBlur"} {"864.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop5
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus3
+xpos -9
+ypos -713
+}
+push $N202d0ff0
+Crop {
+box {{"384.0 - parent.tileOverlap"} {"1080.0 + parent.tileOverlap"} {"768.0+ parent.tileOverlap"} {"864.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop4
+xpos -349
+ypos -663
+}
+Group {
+inputs 0
+name bokehShape__MASTER2
+xpos -309
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {1 2}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1c597d90 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1c597d90
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1c5dbd60 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1c5dbd60
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1c4ee6c0 [stack 0]
+push $N20211ee0
+Crop {
+box {{"384.0 - parent.tileOverlap - parent.maxBlur"} {"1080.0 + parent.tileOverlap + parent.maxBlur"} {"768.0+ parent.tileOverlap + parent.maxBlur"} {"864.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop3
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus2
+xpos -309
+ypos -713
+}
+Group {
+inputs 0
+name bokehShape__MASTER1
+xpos -609
+ypos -663
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {1 1}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1c721ff0 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1c721ff0
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1c765fc0 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1c765fc0
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+set N1c6783d0 [stack 0]
+push $N20211ee0
+Crop {
+box {{"0.0 - parent.tileOverlap - parent.maxBlur"} {"1080.0 + parent.tileOverlap + parent.maxBlur"} {"384.0+ parent.tileOverlap + parent.maxBlur"} {"864.0 - parent.tileOverlap - parent.maxBlur"}}
+name Crop1
+}
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+size 1
+max_size {{ZDefocus__MASTER.max_size}}
+filter_type image
+legacy_resize_mode false
+name ZDefocus1
+xpos -609
+ypos -713
+}
+Crop {
+box {{"0.0 - parent.tileOverlap"} {"1080.0 + parent.tileOverlap"} {"384.0+ parent.tileOverlap"} {"864.0 - parent.tileOverlap"}}
+softness {{parent.tileOverlap}}
+name Crop2
+xpos -629
+ypos -663
+}
+Keymix {
+inputs 3
+name Keymix1
+}
+Keymix {
+inputs 3
+name Keymix2
+}
+Keymix {
+inputs 3
+name Keymix3
+}
+Keymix {
+inputs 3
+name Keymix4
+}
+Keymix {
+inputs 3
+name Keymix5
+}
+Keymix {
+inputs 3
+name Keymix6
+}
+Keymix {
+inputs 3
+name Keymix7
+}
+Keymix {
+inputs 3
+name Keymix8
+}
+Keymix {
+inputs 3
+name Keymix9
+}
+Keymix {
+inputs 3
+name Keymix10
+}
+Keymix {
+inputs 3
+name Keymix11
+}
+Keymix {
+inputs 3
+name Keymix12
+}
+Keymix {
+inputs 3
+name Keymix13
+}
+Keymix {
+inputs 3
+name Keymix14
+}
+Keymix {
+inputs 3
+name Keymix15
+}
+Keymix {
+inputs 3
+name Keymix16
+}
+Keymix {
+inputs 3
+name Keymix17
+}
+Keymix {
+inputs 3
+name Keymix18
+}
+Keymix {
+inputs 3
+name Keymix19
+}
+Keymix {
+inputs 3
+name Keymix20
+}
+Keymix {
+inputs 3
+name Keymix21
+}
+Keymix {
+inputs 3
+name Keymix22
+}
+Keymix {
+inputs 3
+name Keymix23
+}
+Keymix {
+inputs 3
+name Keymix24
+}
+Group {
+inputs 0
+name testFilter
+xpos -1054
+ypos -592
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+rowColumValue {2 2}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio 1
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+addUserKnob {7 bottom}
+addUserKnob {7 right}
+addUserKnob {7 left}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness 0.535
+addUserKnob {7 edgeSoftness}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult 0.215
+addUserKnob {7 edgeMult}
+edgeMult 1
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften 20
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1c98f0e0 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -211
+ypos 758
+}
+push $N1c98f0e0
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 811
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1c9c50a0 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1c9c50a0
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+push $N20211ee0
+ZDefocus2 {
+inputs 2
+channels rgba
+math direct
+blur_dof false
+size 1
+max_size {{depthProcess.maxBlur}}
+filter_type image
+legacy_resize_mode false
+show_legacy_resize_mode false
+name ZDefocus__MASTER
+xpos -851
+ypos -598
+}
+push $N202eb180
+push $N221c5dc0
+push $N2235afa0
+push $N224ef9f0
+push $N22684230
+push $N22818e20
+push $N229ad830
+push $N22b42360
+push $N22cd6d90
+push $N1add27e0
+push $N1af67230
+push $N1b0fbc30
+push $N1b291670
+push $N1b4260d0
+push $N1b5baae0
+push $N1b74f6d0
+push $N1b8e3c60
+push $N1ba78b50
+push $N1bc0d580
+push $N1bd7d650
+push $N1bf369e0
+push $N1c0a6a40
+push $N1c25fe60
+push $N1c4ee6c0
+push $N1c6783d0
+ContactSheet {
+inputs 25
+width 1024
+height 1024
+rows {{parent.columsRows.x}}
+columns {{parent.columsRows.y}}
+roworder TopBottom
+name ContactSheet1
+xpos 9
+ypos 770
+}
+Switch {
+inputs 5
+which {{parent.chooseOutput}}
+name Switch1
+xpos 9
+ypos 863
+}
+Output {
+name Output1
+xpos 9
+ypos 929
+}
+Group {
+inputs 0
+name bokehShape__MASTER
+xpos -909
+ypos -763
+addUserKnob {20 bokehShape}
+addUserKnob {12 rowColumValue}
+addUserKnob {26 ""}
+addUserKnob {7 aspectRatio}
+aspectRatio {{parent.aspect}}
+addUserKnob {26 ""}
+addUserKnob {12 distortion}
+distortion {{"((((rowColumValue.y - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"} {"-((((rowColumValue.x - 1) * (1 -(-1))) / (parent.columsRows - 1)) + (-1))*parent.distortion"}}
+addUserKnob {26 ""}
+addUserKnob {7 top}
+top {{"((((rowColumValue.x - parent.columsRows.x)) / (1 - parent.columsRows.x))) * parent.top"}}
+addUserKnob {7 bottom}
+bottom {{"((((rowColumValue - 1) * (1 - 0)) / (parent.columsRows - 1)))*parent.bottom"}}
+addUserKnob {7 right}
+right {{"( (((rowColumValue.y - 1) * (1 - 0)) / (parent.columsRows.y - 1)))*parent.right"}}
+addUserKnob {7 left}
+left {{"((((rowColumValue.y - parent.columsRows.y)) / (1 - parent.columsRows.y))) * parent.left"}}
+addUserKnob {26 ""}
+addUserKnob {7 edgeThickness R -10 10}
+edgeThickness {{parent.edgeThickness}}
+addUserKnob {7 edgeSoftness}
+edgeSoftness {{edgeSoftness}}
+addUserKnob {26 ""}
+addUserKnob {7 coreMult}
+coreMult {{parent.coreMult}}
+addUserKnob {7 edgeMult}
+edgeMult {{parent.edgeMult}}
+addUserKnob {26 ""}
+addUserKnob {7 soften}
+soften {{parent.softness}}
+}
+Reformat {
+inputs 0
+format "1024 1024 0 0 1024 1024 1 square_1k"
+name Reformat1
+xpos -381
+ypos 510
+}
+Roto {
+cliptype none
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44850000 x445a0000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Ellipse1 512 bezier
+     {{cc
+       {f 8192}
+       {px x4482c000
+        {xc34a22de 0}
+        {x4403ccd1 x4312cccc}
+        {x434a22e0 0}
+        {0 xc34a22de}
+        {x445f4cd2 x44003334}
+        {0 x434a22e0}
+        {x434a22e0 0}
+        {x4403ccd1 x445bb334}
+        {xc34a22de 0}
+        {0 x434a22e0}
+        {x43213344 x44003334}
+        {0 xc34a22de}}}     idem}
+     {tx x4482c000 x4409c000 x440a0000}
+     {a osw x41200000 osf 0 str 1 spx x44850000 spy x445a0000 sb 1 ltn x4482c000 ltm x4482c000 tt x40e00000}}}}}}
+toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 tt 5 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 tt 6 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 tt 7 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+toolbar_brush_hardness 0.200000003
+toolbar_source_transform_scale {1 1}
+toolbar_source_transform_center {1064 872}
+colorOverlay {0 0 0 0}
+lifetime_type "all frames"
+lifetime_start 1046
+lifetime_end 1046
+motionblur_shutter_offset_type centred
+source_black_outside true
+name Roto1
+xpos -381
+ypos 635
+}
+Transform {
+scale {{1/parent.aspectRatio} 1}
+center {512 512}
+shutteroffset centred
+name Transform2
+xpos -381
+ypos 689
+}
+Dot {
+name Dot1
+xpos -347
+ypos 762
+}
+set N1cb18f30 [stack 0]
+Transform {
+translate {{parent.distortion.x} {parent.distortion.y}}
+center {512 512}
+shutteroffset centred
+name Transform1
+xpos -210
+ypos 758
+}
+push $N1cb18f30
+Merge {
+inputs 2
+operation mask
+name Merge1
+xpos -381
+ypos 805
+}
+Transform {
+translate {{parent.Transform1.translate/2} {parent.Transform1.translate/2}}
+center {512 512}
+invert_matrix true
+name Transform3
+xpos -381
+ypos 846
+}
+Crop {
+box {{"(parent.left ) * (input.width/2)"} {"(parent.bottom ) * (input.height/2)"} {"(((parent.right) * (input.width/2 - input.width)) / (1)) + input.width"} {"(((parent.top) * (input.height/2 - input.height)) / (1)) + input.height"}}
+name Crop1
+xpos -381
+ypos 879
+}
+Crop {
+box {0 0 1024 1024}
+reformat true
+crop false
+name Crop2
+xpos -381
+ypos 948
+}
+Dot {
+name Dot4
+xpos -347
+ypos 1050
+}
+set N1cb5cf00 [stack 0]
+EdgeDetectWrapper {
+name EdgeDetect1
+xpos -216
+ypos 1040
+}
+Shuffle {
+red alpha
+green alpha
+blue alpha
+name Shuffle1
+label "\[value in]-->\[value out]"
+xpos -216
+ypos 1078
+}
+Dilate {
+size {{parent.edgeThickness}}
+name Dilate1
+xpos -216
+ypos 1116
+}
+Blur {
+channels rgba
+size {{parent.edgeSoftness}}
+name Blur1
+xpos -216
+ypos 1154
+}
+Multiply {
+value {{parent.edgeMult}}
+name Multiply2
+xpos -216
+ypos 1192
+}
+Dot {
+name Dot3
+xpos -182
+ypos 1271
+}
+push $N1cb5cf00
+Multiply {
+value {{parent.coreMult}}
+name Multiply1
+xpos -381
+ypos 1107
+}
+Merge2 {
+inputs 2
+operation plus
+name Plus
+xpos -381
+ypos 1267
+}
+Blur {
+channels rgba
+size {{parent.soften}}
+name Blur2
+xpos -381
+ypos 1341
+}
+Output {
+name Output1
+xpos -381
+ypos 1394
+}
+end_group
+end_group

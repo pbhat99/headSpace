@@ -1,0 +1,163 @@
+QWidget[style=window] {
+    background-color: #2f2f2f;
+}
+
+QFileDialog, QDialog {
+    background-color: #2f2f2f;
+}
+
+QMessageBox {
+    background-color: #2f2f2f;
+}
+
+QToolButton {
+    Border: none;
+    outline: none
+}
+
+QCheckBox {
+    color: #dddddd;
+}
+
+QLabel {
+    color: #cccccc;
+}
+
+QLabel[style=description] {
+    color: #999999;
+}
+
+QTextEdit, QLineEdit {
+    color: #dddddd;
+    background-color: #2f2f2f;
+    border: 1px solid #666666;
+}
+
+QLineEdit {
+    height: 20px;
+    padding: 5px;
+}
+
+QLineEdit:focus {
+    border: 1px solid rgba(51, 204, 255, 150);
+    outline: none;
+    selection-background-color: darkgray;
+}
+
+QTextEdit[style=text_setup] {
+    background-color: #383838;
+    border: 1px dotted #404040;
+    font-family: Courier;
+    height: 300px;
+}
+
+QTextEdit:focus[style=text_setup] {
+    border: 1px solid rgba(51, 204, 255, 150);
+}
+
+QTextEdit:focus[style=text_setup_red] {
+    border: 1px solid #993333;
+}
+
+QTextEdit:focus[style=text_setup_green] {
+    border: 1px solid #339933;
+}
+
+QPushButton[style=action_button] {
+    background-color: rgba(51, 204, 255, 150);
+    height: 25px;
+    outline: none;
+    color: #dddddd;
+}
+
+QGroupBox {
+    Border: none;
+    background-color: #2f2f2f;
+    padding: 0;
+}
+
+QGroupBox[style=settings] {
+    border: 1px solid #666666;
+    padding: 0;
+}
+
+QLabel[style=min_150] {
+    min-width: 150px;
+    color: #dddddd;
+}
+
+QScrollArea{
+    border: 1px solid #666666;
+}
+
+QScrollBar:vertical {
+    border: 1px solid #666666;
+    background-color: #444444;
+    width: 20px;
+}
+
+QScrollBar::handle:vertical {
+    background-color: #2d2d2d;
+    min-height: 20px;
+}
+
+QScrollBar::sub-line:vertical {
+    border: None;
+    height: 0;
+    subcontrol-position: top;
+    subcontrol-origin: margin;
+}
+
+QCheckBox::indicator {
+    background-color: #464646;
+    margin-right: 3px;
+}
+
+QCheckBox::indicator:checked {
+    background-color: rgba(51, 204, 255, 150);
+}
+
+QCheckBox::indicator:unchecked {
+    background-color: #424242;
+}
+
+QComboBox {
+    border: 1px solid #666666;
+    color: #dddddd;
+    height: 30px;
+    width: 200px;
+}
+
+QComboBox:editable {
+    background: #333333
+}
+
+QComboBox:!editable, QComboBox::drop-down:editable {
+    background: #333333;
+}
+
+QComboBox:!editable:on, QComboBox::drop-down:editable:on {
+    background: #333333;
+}
+
+QComboBox QAbstractItemView {
+    background: #333333
+}
+
+QPushButton {
+    background-color: #444444;
+    color: #bbbbbb;
+    height: 25px;
+}
+
+QLabel[style=startup] {
+    background-color: #2f2f2f;
+    border: 5px dotted #404040;
+    color: #666666
+}
+
+QLabel[style=startup_hover] {
+    background-color: #262626;
+    border: 5px dotted #505050;
+    color: #666666
+}

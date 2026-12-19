@@ -1,0 +1,165 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+Group {
+name Fast_Blur
+updateUI "if nuke.thisNode()\['lenPoints'].getValue() == 1:\n    nuke.thisNode()\['value'].setEnabled(False)\nelse:\n    nuke.thisNode()\['value'].setEnabled(True)\n\nif nuke.thisNode()\['anglePoints'].getValue() == 1:\n    nuke.thisNode()\['rotate'].setEnabled(False)\nelse:\n    nuke.thisNode()\['rotate'].setEnabled(True)"
+note_font "DejaVu Sans Bold Bold Bold"
+selected true
+xpos -6742
+ypos 16232
+addUserKnob {20 pb l Fast_Blur}
+addUserKnob {41 channels T Blur1.channels}
+addUserKnob {41 disable_1 l Overscan -STARTLINE T CopyBBox1.disable}
+addUserKnob {26 ""}
+addUserKnob {41 value l Amount T Controls.value}
+addUserKnob {41 lenPoints l "Use Point Distance  " t "Calulates from Distance between Points" -STARTLINE T Controls.lenPoints}
+addUserKnob {41 rotate l Direction T Controls.rotate}
+addUserKnob {41 anglePoints l "Use Points Direction" t "Calulates from Points" -STARTLINE T Controls.anglePoints}
+addUserKnob {41 offset t "offset by number of pixels along the direction" T Controls.offset}
+addUserKnob {26 ""}
+addUserKnob {41 filter T Tile1.filter}
+addUserKnob {41 filterType l "Blur Type" t "Choose between the blur filters" -STARTLINE T Blur1.filter}
+addUserKnob {41 quality l "Blur Quality" t "Doesn't effect much for performance\nrecomanded to be unchanged" -STARTLINE T Blur1.quality}
+addUserKnob {26 ""}
+addUserKnob {41 Center T Controls.Center}
+addUserKnob {41 Target T Controls.Target}
+addUserKnob {26 ""}
+addUserKnob {41 mix T Blur1.mix}
+addUserKnob {26 ""}
+addUserKnob {41 length l INVISIBLE +INVISIBLE T Controls.length}
+addUserKnob {41 angle l INVISIBLE +INVISIBLE T Controls.angle}
+addUserKnob {26 info l "" t "Fast_Blur v1.0 by Prasannakumar T Bhat\nE-Mail : pbhat99@gmail.com\n\ncreated at ©The Mill with Love\n\n" +STARTLINE T "Fast_Blur v1.0\n"}
+}
+Input {
+inputs 0
+name Input1
+xpos 261
+ypos -368
+}
+Dot {
+name Dot2
+xpos 295
+ypos -247
+}
+set Nd55739a0 [stack 0]
+Dot {
+name Dot3
+xpos 117
+ypos -247
+}
+Dot {
+name Dot1
+xpos 117
+ypos 42
+}
+push $Nd55739a0
+Transform {
+translate {{parent.Controls.offset} {motionblur}}
+rotate {{"Controls.anglePoints==1 ? Controls.dirofpoints : Controls.rotate"}}
+scale {{shutter}}
+skewX {{motionblur}}
+skewY {{motionblur}}
+filter {{Tile1.filter}}
+shutter 1
+name Transform1
+xpos 261
+ypos -182
+}
+Blur {
+channels rgba
+size {{"Controls.lenPoints == 1 ? Controls.distpoints : parent.Controls.value"} 0}
+filter box
+quality 99
+crop false
+name Blur1
+xpos 261
+ypos -107
+}
+Transform {
+translate {{parent.Transform1.translate*0} {parent.Transform1.translate*0}}
+rotate {{parent.Transform1.rotate}}
+scale {{parent.Transform1.scale}}
+skewX {{parent.Transform1.skewX}}
+skewY {{parent.Transform1.skewY}}
+center {{parent.Transform1.center} {parent.Transform1.center}}
+invert_matrix true
+filter {{Transform1.filter}}
+name Transform2
+xpos 261
+ypos -32
+}
+CopyBBox {
+inputs 2
+name CopyBBox1
+xpos 261
+ypos 38
+}
+Output {
+name Output1
+xpos 261
+ypos 138
+}
+StickyNote {
+inputs 0
+name StickyNote2
+label "distance between 2 points\n\nhttps://www.mathsisfun.com/algebra/distance-2-points.html"
+note_font "Bitstream Vera Sans Bold Bold Bold Bold"
+xpos 761
+ypos 28
+}
+StickyNote {
+inputs 0
+name StickyNote1
+label "angle between 2 points\n\nhttps://math.stackexchange.com/questions/1596513/find-the-bearing-angle-between-two-points-in-a-2d-space"
+note_font "Bitstream Vera Sans Bold Bold Bold Bold"
+xpos 616
+ypos -36
+}
+StickyNote {
+inputs 0
+name StickyNote3
+label "inspired by sandwitch tip\n\nhttps://www.youtube.com/watch?v=HNIxtGCi-Yw"
+note_font "Bitstream Vera Sans Bold Bold Bold Bold"
+xpos 784
+ypos -281
+}
+push $Nd55739a0
+NoOp {
+name Controls
+selected true
+xpos 388
+ypos -250
+addUserKnob {20 Fast_Blur}
+addUserKnob {7 value +DISABLED R 0 100}
+value 25
+addUserKnob {6 lenPoints l "Length from points" +STARTLINE}
+lenPoints true
+addUserKnob {7 rotate l Direction +DISABLED R -180 180}
+rotate 25
+addUserKnob {6 anglePoints l "Angle from Points" +STARTLINE}
+anglePoints true
+addUserKnob {7 offset R -100 100}
+addUserKnob {26 ""}
+addUserKnob {12 Center}
+Center {222 222}
+addUserKnob {12 Target}
+Target {925 248}
+addUserKnob {7 dirofpoints l "angle between points" R -90 270}
+dirofpoints {{degrees(-atan2(Target.x-Center.x,Center.y-Target.y))+90}}
+addUserKnob {7 distpoints l "distance between 2 points" R 0 100}
+distpoints {{"sqrt((Center.x-Target.x) ** 2 + (Center.y-Target.y) ** 2)"}}
+addUserKnob {3 length l "Blur Length"}
+length {{Blur1.size}}
+addUserKnob {3 angle l "Blur Angle "}
+angle {{Transform1.rotate}}
+addUserKnob {26 Name l Fast_blur T "Fast_Blur v1.0 by pb"}
+}
+Tile {
+filter Mitchell
+name Tile1
+xpos 388
+ypos -183
+disable true
+}
+end_group

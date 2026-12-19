@@ -1,0 +1,522 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+Group {
+name Spill_Suppress
+selected true
+xpos 5819
+ypos -1882
+addUserKnob {20 spillSuppress}
+addUserKnob {18 spillSuppress_color_source}
+spillSuppress_color_source {0.1149184927 0.2095088661 0.09606491029}
+addUserKnob {6 spillSuppress_color_source_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {26 ""}
+addUserKnob {14 Channel_Mix R 0 100}
+Channel_Mix 0.47
+addUserKnob {26 ""}
+addUserKnob {14 Threshold_Gain R 0 100}
+Threshold_Gain 0.95
+addUserKnob {14 Threshold_Gamma R 0 100}
+Threshold_Gamma 0.95
+addUserKnob {14 Soften_Spill R 0 100}
+Soften_Spill 3.2
+addUserKnob {26 ""}
+addUserKnob {18 spillSuppress_color_dest}
+spillSuppress_color_dest {0.15 0.15 0.15}
+addUserKnob {6 spillSuppress_color_dest_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+spillSuppress_color_dest_panelDropped true
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+}
+Input {
+ inputs 0
+ name Input1
+ xpos 236
+ ypos 70
+}
+set N3681d3a0 [stack 0]
+NoOp {
+ name NoOp1
+ xpos 236
+ ypos 119
+}
+set N367eb530 [stack 0]
+Shuffle {
+ red blue
+ green blue
+ alpha white
+ name Blue
+ xpos 289
+ ypos 327
+}
+set N367efe20 [stack 0]
+push $N367eb530
+Shuffle {
+ red green
+ blue green
+ alpha white
+ name Green
+ xpos 195
+ ypos 324
+}
+set N3ee74af0 [stack 0]
+Switch {
+ inputs 2
+ which {{(parent.NoOp2.spillSuppress_BorG)+abs(parent.NoOp2.spillSuppress_BorG)}}
+ name spillSuppress_BorG
+ xpos 208
+ ypos 485
+}
+push $N3ee74af0
+push $N367eb530
+Shuffle {
+ green red
+ blue red
+ alpha white
+ name Red
+ xpos 104
+ ypos 324
+}
+set N3ee8ca50 [stack 0]
+Merge2 {
+ inputs 2
+ operation max
+ name spillSuppress_RGmax
+ xpos 39
+ ypos 433
+ addUserKnob {20 Input_Reordering l "Input Order"}
+ addUserKnob {22 buildInputReorderKnobs l "Build Input List" -STARTLINE T merge.buildInputReorderKnobs(nuke.thisNode())}
+ addUserKnob {22 removeInputReorderKnobs l "Remove Input List" -STARTLINE T merge.removeInputReorderKnobs(nuke.thisNode())}
+ addUserKnob {26 ""}
+}
+push $N367efe20
+push $N3ee8ca50
+Merge2 {
+ inputs 2
+ operation max
+ name spillSuppress_RBmax
+ xpos 135
+ ypos 431
+ addUserKnob {20 Input_Reordering l "Input Order"}
+ addUserKnob {22 buildInputReorderKnobs l "Build Input List" -STARTLINE T merge.buildInputReorderKnobs(nuke.thisNode())}
+ addUserKnob {22 removeInputReorderKnobs l "Remove Input List" -STARTLINE T merge.removeInputReorderKnobs(nuke.thisNode())}
+ addUserKnob {26 ""}
+}
+Switch {
+ inputs 2
+ which {{(parent.NoOp2.spillSuppress_BorG)+abs(parent.NoOp2.spillSuppress_BorG)}}
+ name spillSuppress_BorG_14
+ xpos 69
+ ypos 514
+}
+push $N3ee74af0
+push $N3ee8ca50
+Merge2 {
+ inputs 2
+ mix {{parent.Channel_Mix}}
+ name spillSuppress_RG_mix
+ xpos 313
+ ypos 432
+ addUserKnob {20 Input_Reordering l "Input Order"}
+ addUserKnob {22 buildInputReorderKnobs l "Build Input List" -STARTLINE T merge.buildInputReorderKnobs(nuke.thisNode())}
+ addUserKnob {22 removeInputReorderKnobs l "Remove Input List" -STARTLINE T merge.removeInputReorderKnobs(nuke.thisNode())}
+ addUserKnob {26 ""}
+}
+push $N3ee8ca50
+push $N367efe20
+Merge2 {
+ inputs 2
+ mix {{parent.spillSuppress_RG_mix.mix}}
+ name spillSuppress_RB_mix
+ xpos 424
+ ypos 431
+ addUserKnob {20 Input_Reordering l "Input Order"}
+ addUserKnob {22 buildInputReorderKnobs l "Build Input List" -STARTLINE T merge.buildInputReorderKnobs(nuke.thisNode())}
+ addUserKnob {22 removeInputReorderKnobs l "Remove Input List" -STARTLINE T merge.removeInputReorderKnobs(nuke.thisNode())}
+ addUserKnob {26 ""}
+}
+Switch {
+ inputs 2
+ which {{(parent.NoOp2.spillSuppress_BorG)+abs(parent.NoOp2.spillSuppress_BorG)}}
+ name spillSuppress_BorG_11
+ xpos 403
+ ypos 510
+}
+Switch {
+ inputs 2
+ name spillSuppress_useMax
+ xpos 182
+ ypos 575
+}
+Grade {
+ white {{parent.Threshold_Gain}}
+ gamma {{parent.Threshold_Gamma}}
+ name spillSuppress_thresh_gamma_Gain
+ xpos 182
+ ypos 649
+}
+Merge2 {
+ inputs 2
+ operation minus
+ name spillSuppress_minus_spill
+ xpos 232
+ ypos 722
+ addUserKnob {20 Input_Reordering l "Input Order"}
+ addUserKnob {22 buildInputReorderKnobs l "Build Input List" -STARTLINE T merge.buildInputReorderKnobs(nuke.thisNode())}
+ addUserKnob {22 removeInputReorderKnobs l "Remove Input List" -STARTLINE T merge.removeInputReorderKnobs(nuke.thisNode())}
+ addUserKnob {26 ""}
+}
+Clamp {
+ name spillSuppress_noNeg
+ xpos 222
+ ypos 761
+}
+set N34c5a850 [stack 0]
+Grade {
+ multiply {{((parent.NoOp2.spillSuppress_color_dest.r)-(parent.NoOp2.spillSuppress_color_source.r))/(parent.NoOp2.spillSuppress_bspill)} {((parent.NoOp2.spillSuppress_color_dest.g)-(parent.NoOp2.spillSuppress_color_source.g))/(parent.NoOp2.spillSuppress_bspill)} {((parent.NoOp2.spillSuppress_color_dest.b)-(parent.NoOp2.spillSuppress_color_source.b))/(parent.NoOp2.spillSuppress_bspill)} 0}
+ black_clamp false
+ name spillSuppress_BautoBalance_2
+ xpos -6
+ ypos 858
+}
+push $N34c5a850
+Grade {
+ multiply {{((parent.NoOp2.spillSuppress_color_dest.r)-(parent.NoOp2.spillSuppress_color_source.r))/(parent.NoOp2.spillSuppress_gspill)} {((parent.NoOp2.spillSuppress_color_dest.g)-(parent.NoOp2.spillSuppress_color_source.g))/(parent.NoOp2.spillSuppress_gspill)} {((parent.NoOp2.spillSuppress_color_dest.b)-(parent.NoOp2.spillSuppress_color_source.b))/(parent.NoOp2.spillSuppress_gspill)} 1}
+ black_clamp false
+ name spillSuppress_GautoBalance_2
+ xpos 100
+ ypos 855
+}
+Switch {
+ inputs 2
+ which {{(parent.NoOp2.spillSuppress_BorG)+abs(parent.NoOp2.spillSuppress_BorG)}}
+ name spillSuppress_BorG_1
+ xpos 49
+ ypos 951
+}
+push $N34c5a850
+Grade {
+ multiply 0.5
+ name spillSuppress_manualBalance
+ xpos 364
+ ypos 858
+}
+Switch {
+ inputs 2
+ which 1
+ name spillSuppress_manAutoSwitch
+ xpos 189
+ ypos 994
+}
+Blur {
+ size {{parent.Soften_Spill}}
+ name spillSuppress_soften
+ xpos 195
+ ypos 1052
+}
+push $N367eb530
+Merge2 {
+ inputs 2
+ operation plus
+ name Merge8
+ xpos 236
+ ypos 1159
+ addUserKnob {20 Input_Reordering l "Input Order"}
+ addUserKnob {22 buildInputReorderKnobs l "Build Input List" -STARTLINE T merge.buildInputReorderKnobs(nuke.thisNode())}
+ addUserKnob {22 removeInputReorderKnobs l "Remove Input List" -STARTLINE T merge.removeInputReorderKnobs(nuke.thisNode())}
+ addUserKnob {26 ""}
+}
+Clamp {
+ name Clamp1
+ selected true
+ xpos 236
+ ypos 1187
+ disable true
+}
+set N2de85210 [stack 0]
+Output {
+ name Output1
+ xpos 228
+ ypos 1224
+}
+push $N367eb530
+NoOp {
+ name NoOp2
+ xpos -139
+ ypos 685
+ addUserKnob {20 User}
+ addUserKnob {18 spillSuppress_color_source}
+ spillSuppress_color_source {{parent.spillSuppress_color_source.r} {parent.spillSuppress_color_source.g} {parent.spillSuppress_color_source.b}}
+ addUserKnob {6 spillSuppress_color_source_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_source_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {18 spillSuppress_color_dest}
+ spillSuppress_color_dest {{parent.spillSuppress_color_dest.r} {parent.spillSuppress_color_dest.g} {parent.spillSuppress_color_dest.b}}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 spillSuppress_color_dest_panelDropped_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {26 ""}
+ addUserKnob {14 spillSuppress_BorG R 0 100}
+ spillSuppress_BorG {{(parent.NoOp2.spillSuppress_color_source.g)-(parent.NoOp2.spillSuppress_color_source.b)}}
+ addUserKnob {26 ""}
+ addUserKnob {14 spillSuppress_bspill R 0 100}
+ spillSuppress_bspill {{"(parent.NoOp2.spillSuppress_color_source.b)-pow((parent.NoOp2.spillSuppress_color_source.r)*(1-parent.spillSuppress_RG_mix.mix)+(parent.NoOp2.spillSuppress_color_source.g)*(parent.spillSuppress_RG_mix.mix) , (1/parent.spillSuppress_thresh_gamma_Gain.gamma)+0.000001)*(parent.spillSuppress_thresh_gamma_Gain.white)"}}
+ addUserKnob {14 spillSuppress_gspill R 0 100}
+ spillSuppress_gspill {{"(parent.NoOp2.spillSuppress_color_source.g)-pow((parent.NoOp2.spillSuppress_color_source.r)*(1-parent.spillSuppress_RG_mix.mix)+(parent.NoOp2.spillSuppress_color_source.b)*(parent.spillSuppress_RG_mix.mix) , (1/parent.spillSuppress_thresh_gamma_Gain.gamma)+0.000001)*(parent.spillSuppress_thresh_gamma_Gain.white)"}}
+}
+Roto {
+ inputs 0
+ output alpha
+ curves {{{v x3f99999a}
+      {f 0}
+      {n
+       {layer Root
+        {f 512}
+        {t x44800000 x44070000}
+        {a}
+        {layer Layer1
+         {f 1600}
+         {t x44800000 x44070000}
+         {a}
+         {curvegroup Bezier3 512 bezier
+          {{cc
+            {f 8192}
+            {px x44380000
+         {xc0800000 0}
+         {x45236000 x44718000}
+         {x40800000 0}
+         {xc2600000 0}
+         {x452b6000 x44488000}
+         {x42600000 0}
+         {x41600000 xc1f00000}
+         {x454d4000 x44778000}
+         {xc1600000 x41f00000}
+         {x42b80000 xc0800000}
+         {x45470000 x448bc000}
+         {xc2b80000 x40800000}
+         {xc1b00000 0}
+         {x4525e000 x44800000}
+         {x41b00000 0}}}      idem}
+          {tx x44380000 x4534f99a x44750000}
+          {a str 1 spx x44800000 spy x44070000 sb 1 ltn x44380000 ltm x44380000 tt x40800000}}}
+        {layer Layer2
+         {f 1536}
+         {t x44800000 x44070000}
+         {a vis 0}
+         {curvegroup Bezier2 512 bezier
+          {{cc
+            {f 8192}
+            {px x44380000
+         {x40c00000 xc0800000}
+         {x452a2000 x44a14000}
+         {xc0c00000 x40800000}
+         {xc2500000 xc2380000}
+         {x453cc000 x449ac000}
+         {x42500000 x42380000}
+         {x42f00000 x40800000}
+         {x45474000 x44ba8000}
+         {xc2f00000 xc0800000}
+         {x42000000 x42000000}
+         {x4530c000 x44b28000}
+         {xc2000000 xc2000000}}}      idem}
+          {tx x44380000 x4537b800 x44aa4000}
+          {a str 1 spx x44800000 spy x44070000 sb 1 ltn x44380000 ltm x44380000 tt x40800000}}}
+        {layer Layer3
+         {f 1536}
+         {t x44800000 x44070000}
+         {a vis 0}
+         {curvegroup Bezier1 512 bezier
+          {{cc
+            {f 8192}
+            {px x44380000
+         {xc1a00000 xc0c00000}
+         {x452a4000 x44de0000}
+         {x41a00000 x40c00000}
+         {xc2600000 x40c00000}
+         {x4520c000 x44c40000}
+         {x42600000 xc0c00000}
+         {x42000000 xc1d00000}
+         {x45436000 x44d8c000}
+         {xc2000000 x41d00000}
+         {x42280000 x40000000}
+         {x45320000 x44e2c000}
+         {xc2280000 xc0000000}}}      idem}
+          {tx x44380000 x45301800 x44d76000}
+          {a str 1 spx x44800000 spy x44070000 sb 1 ltn x44380000 ltm x44380000 tt x40800000}}}}}}}
+ toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 1 }
+  { createBezier ro 0 go 0 bo 0 ao 0 str 1 ssx 1 ssy 1 sf 1 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 1 sb 1 }
+} }
+ toolbar_brush_hardness 0.200000003
+ toolbar_source_transform_scale {1 1}
+ toolbar_source_transform_center {1024 540}
+ colorOverlay {0 0 0 0}
+ lifetime_type "all frames"
+ lifetime_start 736
+ lifetime_end 736
+ view {}
+ visible false
+ locked true
+ motionblur_on true
+ motionblur_shutter_offset_type centred
+ source_black_outside true
+ name Roto1
+ xpos 355
+ ypos 75
+}
+push 0
+push $N3681d3a0
+push $N2de85210
+Viewer {
+ inputs 4
+ frame_range 1001-1045
+ input_process false
+ name Viewer1
+ xpos 261
+ ypos 1280
+}
+end_group

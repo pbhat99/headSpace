@@ -1,0 +1,10 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+ChromaOffset {
+ name ChromaOffset
+ selected true
+ xpos -40
+ ypos -2480
+ blueTranslate {0.4 -0.4}
+}

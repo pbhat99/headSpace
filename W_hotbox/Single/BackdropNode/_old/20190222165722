@@ -1,0 +1,131 @@
+#----------------------------------------------------------------------------------------------------------
+#
+# AUTOMATICALLY GENERATED FILE TO BE USED BY W_HOTBOX
+#
+# NAME: all
+#
+#----------------------------------------------------------------------------------------------------------
+
+def shift_backdrop_hue(step=0.1):
+    """Change the hue of the currently selected backdrop node(s).
+
+    :param step: amount by which to increase/decrease the current hue value,
+                 in the 0-1 range. (1 = 360 degrees)
+
+    :return: None
+
+    """
+    backdrops = nuke.selectedNodes('BackdropNode')
+    for bd in backdrops:
+        current = bd['tile_color'].value()
+        h, s, l = TILEtoHSL(current)
+        h += step
+        bd['tile_color'].setValue(HSLtoTILE(h, s, l))
+
+
+def spread_backdrop_hues(randomize=True):
+    """Spread backdrop's hues.
+
+    :param randomize: bool
+
+    :return: None
+
+    """
+    backdrops = nuke.selectedNodes('BackdropNode')
+    if not backdrops:
+        return
+
+    step = 1 / float(len(backdrops))
+    k = 0
+
+    if randomize:
+        random.shuffle(backdrops)
+        k += random.random()
+
+    for idx, bd in enumerate(backdrops):
+        current = bd['tile_color'].value()
+        h, s, l = TILEtoHSL(current)
+        if s == 0:
+            '''
+            If tile has 0 saturation, bring saturation up so we can change
+            the color
+
+            '''
+            s = 0.5
+
+        h = idx * step + k
+
+        if h > 1:
+            h -= 1
+        if h < 0:
+            h += 1
+
+        bd['tile_color'].setValue(HSLtoTILE(h, s, l))
+
+
+def shift_backdrop_luma(step=0.1, wrap=False):
+    """Change the luminance of the currently selected backdrop node(s)
+
+    :param step: amount by which to increase/decrease the current Luminance
+    :param wrap: whether values should be clamped, or wrapped around when pushed beyond 0 and 1
+
+    :return: None
+
+    """
+    backdrops = nuke.selectedNodes('BackdropNode')
+
+    for bd in backdrops:
+        current = bd['tile_color'].value()
+        h, s, l = TILEtoHSL(current)
+        l += step
+        if wrap and l > 1:
+            l -= 1
+
+        if wrap and l < 0:
+            l += 1
+
+        # Avoid going fully desaturated by going luma == 0 or luma == 1
+        l = max(0.01, min(l, 0.99))
+        bd['tile_color'].setValue(HSLtoTILE(h, s, l))
+
+
+def shift_backdrop_sat(step=0.1, wrap=False):
+    """Change the hue of the currently selected backdrop node(s)
+
+    :param step: amount by which to increase/decrease the current Saturation
+    :param wrap: whether values should be clamped, or wrapped around when pushed beyond 0 and 1
+
+    :return: None
+
+    """
+    backdrops = nuke.selectedNodes('BackdropNode')
+
+    for bd in backdrops:
+        current = bd['tile_color'].value()
+        h, s, l = TILEtoHSL(current)
+        s += step
+        if wrap and s > 1:
+            s -= 1
+
+        if wrap and s < 0:
+            s += 1
+
+        # Avoid going fully desaturated by going s == 0 or s == 1
+        s = max(0.01, min(s, 0.99))
+        bd['tile_color'].setValue(HSLtoTILE(h, s, l))
+
+
+
+
+menubar.addCommand("Edit/Backdrops/Shift Hue",
+                   NodeManager.shift_backdrop_hue, "Shift+H")
+menubar.addCommand("Edit/Backdrops/Spread Hues",
+                   NodeManager.spread_backdrop_hues, "Alt+Shift+H")
+menubar.addCommand("Edit/Backdrops/Luma +",
+                   lambda: NodeManager.shift_backdrop_luma(step=0.1), "Shift+>")
+menubar.addCommand("Edit/Backdrops/Luma -",
+                   lambda: NodeManager.shift_backdrop_luma(step=-0.1), "Shift+<")
+menubar.addCommand("Edit/Backdrops/Sat +",
+                   lambda: NodeManager.shift_backdrop_sat(step=0.1), "Alt+.")
+menubar.addCommand("Edit/Backdrops/Sat -",
+                   lambda: NodeManager.shift_backdrop_sat(step=-0.1), "Alt+,")

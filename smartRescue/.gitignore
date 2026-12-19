@@ -1,0 +1,11 @@
+.DS_STORE
+.DS_Store
+.idea/
+*.pyc
+__docs/*
+process/*.nk
+
+*.so
+*.pyd
+
+docs/_build

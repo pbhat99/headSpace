@@ -1,0 +1,256 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+Group {
+ name Kuwahara
+ selected true
+ xpos -144
+ ypos -392
+ addUserKnob {20 User}
+ addUserKnob {4 algorithm M {Kuwahara "Generalized Kuwahara" "Anisotropic Kuwahara v1"}}
+ algorithm "Anisotropic Kuwahara v1"
+ addUserKnob {7 sigma_t}
+ sigma_t 5
+ addUserKnob {7 alpha}
+ alpha 1
+ addUserKnob {7 radius}
+ radius 2
+ addUserKnob {7 q}
+ q 5
+ addUserKnob {6 anti_aliasing l "anti aliasing" +STARTLINE}
+}
+ Read {
+  inputs 0
+  file_type exr
+  file /mill3d/server/apps/FOUNDRY/nuke/plugins/nuke-10/Kuwahara_Blink/linux-x86-64/Kuwahara_Blink/smaa/search.exr
+  format "64 16 0 0 64 16 1 "
+  origset true
+  raw true
+  name Read3
+  xpos 629
+  ypos 234
+ }
+ Read {
+  inputs 0
+  file_type exr
+  file /mill3d/server/apps/FOUNDRY/nuke/plugins/nuke-10/Kuwahara_Blink/linux-x86-64/Kuwahara_Blink/smaa/area.exr
+  format "160 560 0 0 160 560 1 "
+  origset true
+  raw true
+  name Read2
+  xpos 629
+  ypos 391
+ }
+ Input {
+  inputs 0
+  name Input1
+  xpos 0
+  ypos -328
+ }
+ Dot {
+  name Dot1
+  xpos 34
+  ypos -243
+ }
+set Nb9eb180 [stack 0]
+ BlinkScript {
+  recompileCount 1
+  ProgramGroup 1
+  KernelDescription "2 \"SST\" iterate pixelWise 29da097dd961b0e2dba91594e51e1bc8e40f1b3f86b6e94645266c3f05ff4834 2 \"src\" Read Ranged2D \"dst\" Write Point 0 0 2 \"srcrangeMin\" Int 2 1 AAAAAAAAAAA= \"srcrangeMax\" Int 2 1 AAAAAAAAAAA="
+  kernelSource "kernel SST : ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessRanged2D, eEdgeClamped> src;\n    Image<eWrite, eAccessPoint> dst;\n\n    void init() \{\n        src.setRange(-1, -1, 1, 1);\n    \}\n\n    void process() \{\n        float4 u = (\n            -1.0f * src(-1, -1) +\n            -2.0f * src(-1, 0) +\n            -1.0f * src(-1, 1) +\n            +1.0f * src(1, -1) +\n            +2.0f * src(1, 0) +\n            +1.0f * src(1, 1)\n        ) / 4.0f;\n\n        float4 v = (\n            -1.0f * src(-1, -1) +\n            -2.0f * src(0, -1) +\n            -1.0f * src(1, -1) +\n            +1.0f * src(-1, 1) +\n            +2.0f * src(0, 1) +\n            +1.0f * src(1, 1)\n        ) / 4.0f;\n\n        dst() = float4(dot(u, u), dot(v, v), dot(u, v), 1.0f);\n    \}\n\};\n"
+  rebuild ""
+  rebuild_finalise ""
+  name BlinkScript1
+  xpos -195
+  ypos -253
+ }
+ BlinkScript {
+  recompileCount 1
+  ProgramGroup 1
+  KernelDescription "2 \"Gauss\" iterate pixelWise 573c9154752a9da336e01dde3699add8de4980b31edeb6cafb20cd219585966f 2 \"src\" Read Ranged2D \"dst\" Write Point 1 \"Sigma\" Float 1 AAAAQA== 1 \"_sigma\" 1 1 4 \"srcrangeMin\" Int 2 1 AAAAAAAAAAA= \"srcrangeMax\" Int 2 1 AAAAAAAAAAA= \"_two_sigma_2\" Float 1 1 AAAAAA== \"_radius\" Int 1 1 AAAAAA=="
+  kernelSource "kernel Gauss : ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessRanged2D, eEdgeClamped> src;\n    Image<eWrite, eAccessPoint> dst;\n\n    param:\n        float _sigma;\n\n    local:\n        float _two_sigma_2;\n        int _radius;\n\n    void define() \{\n        defineParam(_sigma, \"Sigma\", 2.0f);\n    \}\n\n    void init() \{\n        _two_sigma_2 = 2.0f * _sigma * _sigma;\n        _radius = int(ceil(2.0f * _sigma));\n        src.setRange(-_radius, -_radius, _radius, _radius);\n    \}\n\n    void process() \{\n        float4 sum(0.0f, 0.0f, 0.0f, 0.0f);\n        float norm = 0.0f;\n\n        if (_radius > 0) \{\n            for (int i = -_radius; i <= _radius; ++i) \{\n                for (int j = -_radius; j <= _radius; ++j) \{\n                    float d = length(float2(i, j));\n                    float _kernel = exp(-d * d / _two_sigma_2);\n                    float4 c = src(i, j);\n                    sum += _kernel * c;\n                    norm += _kernel;\n                \}\n            \}\n        \}\n        else \{\n            sum = src(0, 0);\n            norm = 1.0;\n        \}\n\n        dst() = sum / norm;\n    \}\n\};\n"
+  rebuild ""
+  Gauss_Sigma {{parent.sigma_t}}
+  rebuild_finalise ""
+  name BlinkScript2
+  xpos -195
+  ypos -215
+ }
+ BlinkScript {
+  recompileCount 3
+  ProgramGroup 1
+  KernelDescription "2 \"TFM\" iterate pixelWise c1709dfbf072bb1941b0e1e611b035f9ab80130c5b900547755bfd86096fae56 2 \"src\" Read Ranged2D \"dst\" Write Point 0 0 2 \"srcrangeMin\" Int 2 1 AAAAAAAAAAA= \"srcrangeMax\" Int 2 1 AAAAAAAAAAA="
+  kernelSource "kernel TFM : ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessRanged2D, eEdgeClamped> src;\n    Image<eWrite, eAccessPoint> dst;\n\n    void process() \{\n        float4 g = src(0, 0);\n\n        float lambda1 = 0.5f * (g.y + g.x +\n            sqrt(g.y * g.y - 2.0f * g.x * g.y + g.x * g.x + 4.0f * g.z * g.z));\n        float lambda2 = 0.5f * (g.y + g.x -\n            sqrt(g.y * g.y - 2.0f * g.x * g.y + g.x * g.x + 4.0f * g.z * g.z));\n\n        float2 v(lambda1 - g.x, -g.z);\n        float2 t;\n\n        if (length(v) > 0.0) \{\n            t = normalize(v);\n        \}\n        else \{\n            t = float2(0.0f, 1.0f);\n        \}\n\n        float phi = atan2(t.y, t.x);\n\n        float A = (lambda1 + lambda2 > 0.0) ?\n            (lambda1 - lambda2) / (lambda1 + lambda2) : 0.0f;\n\n        dst() = float4(t.x, t.y, phi, A);\n    \}\n\};\n"
+  rebuild ""
+  rebuild_finalise ""
+  name BlinkScript3
+  xpos -195
+  ypos -177
+ }
+ Dot {
+  name Dot3
+  xpos -51
+  ypos -167
+ }
+ BlinkScript {
+  inputs 0
+  recompileCount 2
+  ProgramGroup 1
+  KernelDescription "2 \"KernelS1\" iterate pixelWise 7eda74cf2122d737f42bd4e45c57dbc6bbdfcf3489942dcbf14e6c43dfa5b0fa 1 \"out\" Write Point 0 0 0"
+  kernelSource "kernel KernelS1 : ImageComputationKernel<ePixelWise>\n\{\n    Image<eWrite, eAccessPoint> out;\n\n    void process(int2 pos) \{\n        float4 pixel(0.0f, 0.0f, 0.0f, 0.0f);\n\n        int n = 8;\n        int size = n * 4;\n        \n        float pi = 3.14159265358979f;\n\n        for (int k = 0; k < 4; ++k) \{\n            float x = pos.x - 0.5f * size + 0.5f;\n            float y = pos.y - 0.5f * size + 0.5f;\n            float r = sqrt(x * x + y * y);\n            float a = 0.5f * atan2(y, x) / pi + k * 1.0f / n;\n\n            if (a > 0.5) \{\n                a -= 1.0;\n            \}\n\n            if (a < -0.5) \{\n                a += 1.0;\n            \}\n\n            if ((fabs(a) <= 0.5 / n) && (r < 0.5 * size)) \{\n                pixel\[k] = 1.0f;\n            \}\n            else \{\n                pixel\[k] = 0.0f;\n            \}\n        \}\n        \n        out() = pixel;\n    \}\n\};\n"
+  rebuild ""
+  format "32 32 0 0 32 32 1 kernel"
+  rebuild_finalise ""
+  name BlinkScript5
+  xpos -397
+  ypos -125
+ }
+ BlinkScript {
+  recompileCount 24
+  ProgramGroup 1
+  KernelDescription "2 \"KernelS2\" iterate pixelWise 3ff8921396e85c6510ae9e6c86b805cdb6d6d01f5f6b82d124fc53505367d0f6 2 \"src\" Read Ranged2D \"dst\" Write Point 0 0 4 \"srcrangeMin\" Int 2 1 AAAAAAAAAAA= \"srcrangeMax\" Int 2 1 AAAAAAAAAAA= \"_two_sigma_2\" Float 1 1 AAAAAA== \"_radius\" Int 1 1 AAAAAA=="
+  kernelSource "kernel KernelS2 : ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessRanged2D, eEdgeClamped> src;\n    Image<eWrite, eAccessPoint> dst;\n\n    local:\n        float _two_sigma_2;\n        int _radius;\n\n    void init() \{\n        int n = 8;\n        int size = n * 4;\n\n        // TODO: Set sigma as external parameter.\n        float sigma_r = 0.25f * (size - 1) * 0.5f;\n\n        _two_sigma_2 = 2.0f * sigma_r * sigma_r;\n        _radius = int(ceil(2.0f * sigma_r));\n        src.setRange(-_radius, -_radius, _radius, _radius);\n    \}\n\n    void process(int2 pos) \{\n        float4 sum(0.0f, 0.0f, 0.0f, 0.0f);\n        float norm = 0.0f;\n\n        int width = src.bounds.width();\n        int height = src.bounds.height();\n\n        if (_radius > 0) \{\n            for (int i = -_radius; i <= _radius; ++i) \{\n                for (int j = -_radius; j <= _radius; ++j) \{\n                    float d = length(float2(i, j));\n                    float _kernel = exp(-d * d / _two_sigma_2);\n                    float4 c = src(i, j);\n                    sum += _kernel * c;\n                    norm += _kernel;\n                \}\n            \}\n        \}\n        else \{\n            sum = src(0, 0);\n            norm = 1.0;\n        \}\n\n        dst() = sum / norm;\n    \}\n\};\n"
+  rebuild ""
+  rebuild_finalise ""
+  name BlinkScript6
+  xpos -397
+  ypos -87
+ }
+ BlinkScript {
+  recompileCount 93
+  ProgramGroup 1
+  KernelDescription "2 \"KernelS3\" iterate pixelWise 57b0784b981889f30fbf70757854fa7354d67a4eaa553e42469183873c814405 2 \"in\" Read Ranged2D \"out\" Write Point 0 0 2 \"inrangeMin\" Int 2 1 AAAAAAAAAAA= \"inrangeMax\" Int 2 1 AAAAAAAAAAA="
+  kernelSource "kernel KernelS3 : ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessRanged2D, eEdgeClamped> in;\n    Image<eWrite, eAccessPoint> out;\n\n    void process(int2 pos) \{\n        int n = 8;\n        int size = n * 4;\n\n        // TODO: Set sigma as external parameter.\n        float sigma_r = 0.25f * (size - 1);\n\n        // TODO: Find dynamic way to get maximum pixel value.\n        float4 mx(1-0.65006673f, 1-0.64889181f, 1-0.65006673f, 1.0f);\n\n        float x = pos.x - 0.5f * size + 0.5f;\n        float y = pos.y - 0.5f * size + 0.5f;\n        float r = sqrt(x * x + y * y);\n\n        float4 pixel = in(0, 0);\n\n        for (int k = 0; k < 4; ++k) \{\n            pixel\[k] *= exp(-0.5f * r * r / sigma_r / sigma_r);\n        \}\n\n        out() = pixel / mx;\n    \}\n\};\n"
+  rebuild ""
+  rebuild_finalise ""
+  name BlinkScript7
+  xpos -397
+  ypos -49
+ }
+ Dot {
+  name Dot4
+  xpos -78
+  ypos -39
+ }
+set Nbf362d0 [stack 0]
+push $Nb9eb180
+ Dot {
+  name Dot2
+  xpos 34
+  ypos -6
+ }
+set Na29ca10 [stack 0]
+ BlinkScript {
+  inputs 3
+  recompileCount 12
+  ProgramGroup 1
+  KernelDescription "2 \"AKF_V1\" iterate pixelWise 9600f1767386c5a5534294ed4f82c865b1fb814b375181759e1c3680d04d02c1 4 \"src\" Read Ranged2D \"K0\" Read Random \"tfm\" Read Random \"dst\" Write Point 3 \"Radius\" Int 1 BAAAAA== \"Q\" Float 1 AAAAQQ== \"Alpha\" Float 1 AACAPw== 3 \"_radius\" 1 1 \"_q\" 1 1 \"_alpha\" 1 1 2 \"srcrangeMin\" Int 2 1 AAAAAAAAAAA= \"srcrangeMax\" Int 2 1 AAAAAAAAAAA="
+  kernelSource "kernel AKF_V1 : public ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessRanged2D, eEdgeClamped> src;\n    Image<eRead, eAccessRandom, eEdgeClamped> K0;\n    Image<eRead, eAccessRandom, eEdgeClamped> tfm;\n    Image<eWrite, eAccessPoint> dst;\n\n    param:\n        int _radius;\n        float _q;\n        float _alpha;\n\n    void define() \{\n        defineParam(_radius, \"Radius\",  4);\n        defineParam(_alpha, \"Alpha\",  1.0f);\n        defineParam(_q, \"Q\",  8.0f);\n    \}\n\n    void init() \{\n        src.setRange(-_radius, -_radius, _radius, _radius);\n    \}\n\n    void process() \{\n        int N = 8;\n\n        float mR\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n        float mG\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n        float mB\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n        float mW\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n\n        float stdR\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n        float stdG\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n        float stdB\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n\n        float pi = 3.14159265358979f;\n\n        float piN = 2.0f * pi / 8.0f;\n        float4 X(cos(piN), sin(piN), -sin(piN), cos(piN));\n\n        float4 t = tfm(0, 0);\n        float a = _radius * clamp((_alpha + t.w) / _alpha, 0.1f, 2.0f);\n        float b = _radius * clamp(_alpha / (_alpha + t.w), 0.1f, 2.0f);\n        \n        float cos_phi = cos(t.z);\n        float sin_phi = sin(t.z);\n\n        float4 R(cos_phi, -sin_phi, sin_phi, cos_phi);\n        float4 S(0.5f / a, 0.0f, 0.0f, 0.5f / b);\n        float4 SR(\n            R\[0] * S\[0] + R\[1] * S\[2],\n            R\[0] * S\[1] + R\[1] * S\[3],\n            R\[2] * S\[0] + R\[3] * S\[2],\n            R\[2] * S\[1] + R\[3] * S\[3]\n        );\n\n        int max_x = int(\n            sqrt(a*a * cos_phi * cos_phi + b*b * sin_phi * sin_phi)\n        );\n        int max_y = int(\n            sqrt(a*a * sin_phi * sin_phi + b*b * cos_phi * cos_phi)\n        );\n\n        for (int j = -max_y; j <= max_y; ++j)  \{\n            for (int i = -max_x; i <= max_x; ++i)  \{\n                float2 v(\n                    SR\[0] * i + SR\[1] * j,\n                    SR\[2] * i + SR\[3] * j\n                );\n\n                if (dot(v, v) <= 0.25f) \{\n                    float4 c = src(i, j);\n\n                    for (int k = 0; k < N; ++k) \{\n                        float w = bilinear(\n                            K0,\n                            (0.5f + v.x) * K0.bounds.width(),\n                            (0.5f + v.y) * K0.bounds.height(),\n                            1\n                        );\n\n                        mR\[k] += c.x * w;\n                        mG\[k] += c.y * w;\n                        mB\[k] += c.z * w;\n                        mW\[k] += w;\n\n                        stdR\[k] += c.x * c.x * w;\n                        stdG\[k] += c.y * c.y * w;\n                        stdB\[k] += c.z * c.z * w;\n\n                        v = float2(\n                            X\[0] * v.x + X\[1] * v.y,\n                            X\[2] * v.x + X\[3] * v.y\n                        );\n                    \}\n                \}\n            \}\n        \}\n\n        float4 pixel(0.0f, 0.0f, 0.0f, 0.0f);\n\n        for (int k = 0; k < N; ++k) \{\n            mR\[k] /= mW\[k];\n            mG\[k] /= mW\[k];\n            mB\[k] /= mW\[k];\n\n            stdR\[k] = fabs(stdR\[k] / mW\[k] - mR\[k] * mR\[k]);\n            stdG\[k] = fabs(stdG\[k] / mW\[k] - mG\[k] * mG\[k]);\n            stdB\[k] = fabs(stdB\[k] / mW\[k] - mB\[k] * mB\[k]);\n\n            float sigma2 = stdR\[k] + stdG\[k] + stdB\[k];\n            float w = 1.0f / (1.0f + pow(255.0f * sigma2, 0.5f * _q));\n            pixel += float4(mR\[k] * w, mG\[k] * w, mB\[k] * w, w);\n        \}\n\n        dst() = float4(mR\[0], mG\[0], mB\[0], mW\[0]);\n\n        dst() = float4(\n            pixel.x / pixel.w,\n            pixel.y / pixel.w,\n            pixel.z / pixel.w,\n            1.0f\n        );\n    \}\n\};\n"
+  rebuild ""
+  AKF_V1_Radius {{parent.radius}}
+  AKF_V1_Q {{parent.q}}
+  AKF_V1_Alpha {{parent.alpha}}
+  rebuild_finalise ""
+  name BlinkScript9
+  xpos 0
+  ypos 117
+ }
+push $Nbf362d0
+push $Na29ca10
+ BlinkScript {
+  inputs 2
+  recompileCount 87
+  ProgramGroup 1
+  KernelDescription "2 \"GFK\" iterate pixelWise 5f1c5be931482a2aaf21c6a05b0b13ff9ed0e0eaa0799a0726bffa1b1f5bbe34 3 \"src\" Read Ranged2D \"K0\" Read Random \"dst\" Write Point 2 \"Radius\" Int 1 BAAAAA== \"Q\" Float 1 AAAAQQ== 2 \"_radius\" 1 1 \"_q\" 1 1 2 \"srcrangeMin\" Int 2 1 AAAAAAAAAAA= \"srcrangeMax\" Int 2 1 AAAAAAAAAAA="
+  kernelSource "kernel GFK : public ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessRanged2D, eEdgeClamped> src;\n    Image<eRead, eAccessRandom, eEdgeClamped> K0;\n    Image<eWrite, eAccessPoint> dst;\n\n    param:\n        int _radius;\n        float _q;\n\n    void define() \{\n        defineParam(_radius, \"Radius\",  4);\n        defineParam(_q, \"Q\",  8.0f);\n    \}\n\n    void init() \{\n        src.setRange(-_radius, -_radius, _radius, _radius);\n    \}\n\n    void process() \{\n        int N = 8;\n\n        float mR\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n        float mG\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n        float mB\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n        float mW\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n\n        float stdR\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n        float stdG\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n        float stdB\[] = \{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0\};\n\n        float pi = 3.14159265358979f;\n\n        float piN = 2.0f * pi / 8.0f;\n        float4 X(cos(piN), sin(piN), -sin(piN), cos(piN));\n\n        for (int j = -_radius; j <= _radius; ++j)  \{\n            for (int i = -_radius; i <= _radius; ++i)  \{\n                float2 v(\n                    0.5f * i / (float) _radius,\n                    0.5f * j / (float) _radius\n                );\n\n                if (dot(v, v) <= 0.25f) \{\n                    float4 c = src(i, j);\n\n                    for (int k = 0; k < N; ++k) \{\n                        float w = bilinear(\n                            K0,\n                            (0.5f + v.x) * K0.bounds.width(),\n                            (0.5f + v.y) * K0.bounds.height(),\n                            1\n                        );\n\n                        mR\[k] += c.x * w;\n                        mG\[k] += c.y * w;\n                        mB\[k] += c.z * w;\n                        mW\[k] += w;\n\n                        stdR\[k] += c.x * c.x * w;\n                        stdG\[k] += c.y * c.y * w;\n                        stdB\[k] += c.z * c.z * w;\n\n                        v = float2(\n                            X\[0] * v.x + X\[1] * v.y,\n                            X\[2] * v.x + X\[3] * v.y\n                        );\n                    \}\n                \}\n            \}\n        \}\n\n        float4 pixel(0.0f, 0.0f, 0.0f, 0.0f);\n\n        for (int k = 0; k < N; ++k) \{\n            mR\[k] /= mW\[k];\n            mG\[k] /= mW\[k];\n            mB\[k] /= mW\[k];\n\n            stdR\[k] = fabs(stdR\[k] / mW\[k] - mR\[k] * mR\[k]);\n            stdG\[k] = fabs(stdG\[k] / mW\[k] - mG\[k] * mG\[k]);\n            stdB\[k] = fabs(stdB\[k] / mW\[k] - mB\[k] * mB\[k]);\n\n            float sigma2 = stdR\[k] + stdG\[k] + stdB\[k];\n            float w = 1.0f / (1.0f + pow(255 * sigma2, 0.5f * _q));\n            pixel += float4(mR\[k] * w, mG\[k] * w, mB\[k] * w, w);\n        \}\n\n        dst() = float4(\n            pixel.x / pixel.w,\n            pixel.y / pixel.w,\n            pixel.z / pixel.w,\n            1.0f\n        );\n    \}\n\};\n"
+  rebuild ""
+  GFK_Radius {{parent.radius}}
+  GFK_Q {{parent.q}}
+  rebuild_finalise ""
+  name BlinkScript8
+  xpos -112
+  ypos 118
+ }
+push $Na29ca10
+ BlinkScript {
+  recompileCount 4
+  ProgramGroup 1
+  KernelDescription "2 \"Kuwahara\" iterate pixelWise b3eaa55d9d5084c9868b700e11f89ccd1138ad5cda8998427d9f26540d654b34 2 \"src\" Read Ranged2D \"dst\" Write Point 1 \"Radius\" Int 1 BAAAAA== 1 \"_radius\" 1 1 3 \"srcrangeMin\" Int 2 1 AAAAAAAAAAA= \"srcrangeMax\" Int 2 1 AAAAAAAAAAA= \"_n\" Float 1 1 AAAAAA=="
+  kernelSource "kernel Kuwahara : public ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessRanged2D, eEdgeClamped> src;\n    Image<eWrite, eAccessPoint> dst;\n\n    param:\n        int _radius;\n\n    local:\n        float _n;\n\n    void define() \{\n        defineParam(_radius, \"Radius\",  4);\n    \}\n\n    void init() \{\n        src.setRange(-_radius, -_radius, _radius, _radius);\n        _n = (_radius + 1) * (_radius + 1);\n    \}\n\n    void process() \{\n        float mR\[] = \{0.0, 0.0, 0.0, 0.0\};\n        float mG\[] = \{0.0, 0.0, 0.0, 0.0\};\n        float mB\[] = \{0.0, 0.0, 0.0, 0.0\};\n        float mA\[] = \{0.0, 0.0, 0.0, 0.0\};\n\n        float stdR\[] = \{0.0, 0.0, 0.0, 0.0\};\n        float stdG\[] = \{0.0, 0.0, 0.0, 0.0\};\n        float stdB\[] = \{0.0, 0.0, 0.0, 0.0\};\n        float stdA\[] = \{0.0, 0.0, 0.0, 0.0\};\n\n        for (int j = -_radius; j <= 0; ++j)  \{\n            for (int i = -_radius; i <= 0; ++i)  \{\n                float4 c = src(i,j);\n\n                mR\[0] += c.x;\n                mG\[0] += c.y;\n                mB\[0] += c.z;\n                mA\[0] += c.w;\n\n                stdR\[0] += c.x * c.x;\n                stdG\[0] += c.y * c.y;\n                stdB\[0] += c.z * c.z;\n                stdA\[0] += c.w * c.w;\n            \}\n        \}\n\n        for (int j = -_radius; j <= 0; ++j)  \{\n            for (int i = 0; i <= _radius; ++i)  \{\n                float4 c = src(i,j);\n\n                mR\[1] += c.x;\n                mG\[1] += c.y;\n                mB\[1] += c.z;\n                mA\[1] += c.w;\n\n                stdR\[1] += c.x * c.x;\n                stdG\[1] += c.y * c.y;\n                stdB\[1] += c.z * c.z;\n                stdA\[1] += c.w * c.w;\n            \}\n        \}\n\n        for (int j = 0; j <= _radius; ++j)  \{\n            for (int i = 0; i <= _radius; ++i)  \{\n                float4 c = src(i,j);\n\n                mR\[2] += c.x;\n                mG\[2] += c.y;\n                mB\[2] += c.z;\n                mA\[2] += c.w;\n\n                stdR\[2] += c.x * c.x;\n                stdG\[2] += c.y * c.y;\n                stdB\[2] += c.z * c.z;\n                stdA\[2] += c.w * c.w;\n            \}\n        \}\n\n        for (int j = 0; j <= _radius; ++j)  \{\n            for (int i = -_radius; i <= 0; ++i)  \{\n                float4 c = src(i,j);\n\n                mR\[3] += c.x;\n                mG\[3] += c.y;\n                mB\[3] += c.z;\n                mA\[3] += c.w;\n\n                stdR\[3] += c.x * c.x;\n                stdG\[3] += c.y * c.y;\n                stdB\[3] += c.z * c.z;\n                stdA\[3] += c.w * c.w;\n            \}\n        \}\n\n        float min_sigma2 = 1e+2;\n\n        for (int k = 0; k < 4; ++k) \{\n            mR\[k] /= _n;\n            mG\[k] /= _n;\n            mB\[k] /= _n;\n            mA\[k] /= _n;\n\n            stdR\[k] = fabs(stdR\[k] / _n - mR\[k] * mR\[k]);\n            stdG\[k] = fabs(stdG\[k] / _n - mG\[k] * mG\[k]);\n            stdB\[k] = fabs(stdB\[k] / _n - mB\[k] * mB\[k]);\n            stdA\[k] = fabs(stdA\[k] / _n - mA\[k] * mA\[k]);\n\n            float sigma2 = stdR\[k] + stdG\[k] + stdB\[k] + stdA\[k];\n            if (sigma2 < min_sigma2) \{\n                min_sigma2 = sigma2;\n                dst() = float4(mR\[k], mG\[k], mB\[k], mA\[k]);\n            \}\n        \}\n    \}\n\};\n"
+  rebuild ""
+  Kuwahara_Radius {{parent.radius}}
+  rebuild_finalise ""
+  name BlinkScript4
+  selected true
+  xpos 106
+  ypos 119
+ }
+ Switch {
+  inputs 3
+  which {{parent.algorithm}}
+  name Switch1
+  xpos 1
+  ypos 224
+ }
+ Dot {
+  name Dot5
+  xpos 35
+  ypos 296
+ }
+set Na3842c0 [stack 0]
+ Dot {
+  name Dot6
+  xpos 318
+  ypos 296
+ }
+set Nb67b960 [stack 0]
+ BlinkScript {
+  recompileCount 1
+  ProgramGroup 1
+  KernelDescription "2 \"SMAAEdges\" iterate pixelWise 873ef155849f2b14042e549a2e207d49df869e3c749cb884e11034eb4c55a34f 2 \"src\" Read Random \"dst\" Write Point 0 0 2 \"_threshold\" Float 1 1 AAAAAA== \"_local_contrast_adaptation_factor\" Float 1 1 AAAAAA=="
+  kernelSource "kernel SMAAEdges : ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessRandom, eEdgeClamped> src;\n    Image<eWrite, eAccessPoint> dst;\n\n    local:\n        float _threshold;\n        float _local_contrast_adaptation_factor;\n\n    void init() \{\n        _threshold = 0.05f;\n        _local_contrast_adaptation_factor = 2.0f;\n    \}\n\n    void process(int2 pos) \{\n        float4 weights(0.2126f, 0.7152f, 0.0722f, 1.0f);\n\n        float L = dot(src(pos.x, pos.y), weights);\n        float L_left = dot(src(pos.x - 1, pos.y), weights);\n        float L_top  = dot(src(pos.x, pos.y - 1), weights);\n\n        float2 delta_xy = fabs(L - float2(L_left, L_top));\n        float2 edges(\n            (delta_xy\[0] > _threshold) ? 1.0f : 0.0f,\n            (delta_xy\[1] > _threshold) ? 1.0f : 0.0f\n        );\n\n        if (dot(edges, float2(1.0f, 1.0f)) == 0.0f) \{\n            dst() = float4(0.0f, 0.0f, 0.0f, 0.0f);\n        \}\n        else \{\n            float L_right = dot(src(pos.x + 1, pos.y), weights);\n            float L_bottom  = dot(src(pos.x, pos.y + 1), weights);\n            float2 delta_zw = fabs(L - float2(L_right, L_bottom));\n\n            float2 max_delta = max(delta_xy, delta_zw);\n\n            float L_left_left = dot(src(pos.x - 2, pos.y), weights);\n            float L_top_top = dot(src(pos.x, pos.y - 2), weights);\n            delta_zw = fabs(float2(L_left, L_top) - float2(L_left_left, L_top_top));\n\n            max_delta = max(float2(max_delta\[0], max_delta\[1]), delta_zw);\n            float final_delta = max(max_delta\[0], max_delta\[1]);\n\n            delta_xy *= _local_contrast_adaptation_factor;\n\n            edges *= float2(\n                (delta_xy\[0] > final_delta) ? 1.0f : 0.0f,\n                (delta_xy\[1] > final_delta) ? 1.0f : 0.0f\n            );\n\n            dst() = float4(edges\[0], edges\[1], 0.0f, 1.0f);\n        \}\n    \}\n\};\n"
+  rebuild ""
+  rebuild_finalise ""
+  name BlinkScript10
+  xpos 474
+  ypos 286
+ }
+ BlinkScript {
+  inputs 3
+  recompileCount 361
+  ProgramGroup 1
+  KernelDescription "2 \"SMAABlend\" iterate pixelWise 18f17617c21b8b90dbc84a608485dd85605999982e49887d06b98c7fe388d47b 4 \"edges_tex\" Read Random \"area_tex\" Read Random \"search_tex\" Read Random \"dst\" Write Point 0 0 3 \"_max_search_steps\" Float 1 1 AAAAAA== \"_max_search_steps_diag\" Float 1 1 AAAAAA== \"_corner_rounding\" Float 1 1 AAAAAA=="
+  kernelSource "kernel SMAABlend : ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessRandom, eEdgeClamped> edges_tex;\n    Image<eRead, eAccessRandom, eEdgeClamped> area_tex;\n    Image<eRead, eAccessRandom, eEdgeClamped> search_tex;\n    Image<eWrite, eAccessPoint> dst;\n\n    local:\n        float _max_search_steps;\n        float _max_search_steps_diag;\n        float _corner_rounding;\n\n    void init() \{\n        _max_search_steps = 32.0f;\n        _max_search_steps_diag = 16.0f;\n        _corner_rounding = 25.0f;\n    \}\n\n    void process(int2 pos) \{\n        float4 weights(0.0f, 0.0f, 0.0f, 0.0f);\n\n        float4 in_edge = edges_tex(pos.x, pos.y);\n\n        // Calculate offsets:\n        float4 offset1(-0.25f, -0.125f, 1.25f, -0.125f);\n        float4 offset2(-0.125f, -0.25f, -0.125f, 1.25f);\n        float4 offset3 = (\n            float4(-2.0f, 2.0f, -2.0f, 2.0f) * _max_search_steps\n            + float4(offset1\[0], offset1\[2], offset2\[1], offset2\[3])\n        );\n\n        // Temp variables:\n        float2 weights_rg;\n        float2 weights_ba;\n\n        // Edges at North\n        if (in_edge\[1] > 0.0f) \{\n            weights_rg = calculate_diag_weights(pos);\n            weights\[0] = weights_rg\[0];\n            weights\[1] = weights_rg\[1];\n\n            // We give priority to diagonals, so if we find a\n            // diagonal we skip horizontal / vertical processing.\n            if (weights\[0] == -weights\[1]) \{\n                float2 d;\n\n                // Find the distance to the left:\n                float3 coords;\n                coords\[0] = search_x_left(\n                    float2(pos.x + offset1\[0], pos.y + offset1\[1]),\n                    pos.x + offset3\[0]\n                );\n                coords\[1] = pos.y + offset2\[1];\n                d\[0] = coords\[0];\n\n                // Fetch the left crossing edges:\n                float e1 = bilinear(edges_tex, coords\[0], coords\[1], 0);\n\n                // Find the distance to the right:\n                coords\[2] = search_x_right(\n                    float2(pos.x + offset1\[2], pos.y + offset1\[3]),\n                    pos.x + offset3\[1]\n                );\n                d\[1] = coords\[2];\n\n                d = float2(\n                    fabs(round(d.x - pos.x)),\n                    fabs(round(d.y - pos.x))\n                );\n\n                // SMAAArea needs a sqrt, as the areas texture is compressed\n                // quadratically:\n                float2 sqrt_d = sqrt(d);\n\n                // Fetch the right crossing edges:\n                float e2 = bilinear(edges_tex, coords\[2] + 1, coords\[1], 0);\n\n                // Fetch the area:\n                weights_rg = area(sqrt_d, e1, e2);\n                weights\[0] = weights_rg\[0];\n                weights\[1] = weights_rg\[1];\n\n                // Fix corners:\n                coords\[1] = pos.y;\n\n                // TODO: Fix that part\n                //detect_horizontal_corner_pattern(\n                //    weights_rg,\n                //    float4(coords\[0], coords\[1], coords\[2], coords\[1]),\n                //    d\n                //);\n                //weights\[0] = weights_rg\[0];\n                //weights\[1] = weights_rg\[1];\n            \}\n            else \{\n                // Skip vertical processing.\n                in_edge\[0] = 0.0f;\n            \}\n        \}\n\n        // Edges at West\n        if (in_edge\[0] > 0.0f) \{\n            float2 d;\n\n            // Find the distance to the top:\n            float3 coords;\n            coords\[1] = search_y_up(\n                float2(pos.x + offset2\[0], pos.y + offset2\[1]),\n                pos.y + offset3\[2]\n            );\n            coords\[0] = pos.x + offset1\[0];\n            d\[0] = coords\[1];\n\n            // Fetch the top crossing edges:\n            float e1 = bilinear(edges_tex, coords\[0], coords\[1])\[1];\n\n            // Find the distance to the bottom:\n            coords\[2] = search_y_down(\n                float2(pos.x + offset2\[2], pos.y + offset2\[3]),\n                pos.y + offset3\[3]\n            );\n            d\[1] = coords\[2];\n\n            d = float2(\n                fabs(round(d.x - pos.y)),\n                fabs(round(d.y - pos.y))\n            );\n\n            // SMAAArea needs a sqrt, as the areas texture is compressed\n            // quadratically:\n            float2 sqrt_d = sqrt(d);\n\n            // Fetch the bottom crossing edges:\n            float e2 = bilinear(edges_tex, coords\[0], coords\[2] + 1)\[1];\n\n            // Get the area for this direction:\n            weights_ba = area(sqrt_d, e1, e2);\n            weights\[2] = weights_ba\[0];\n            weights\[3] = weights_ba\[1];\n\n            // Fix corners:\n            coords\[0] = pos.x;\n\n            // TODO: Fix that part\n            //detect_vertical_corner_pattern(\n            //    weights_ba,\n            //    float4(coords\[0], coords\[1], coords\[0], coords\[2]),\n            //    d\n            //);\n            //weights\[2] = weights_rg\[0];\n            //weights\[3] = weights_rg\[1];\n        \}\n\n        dst() = weights;\n    \}\n\n    float2 calculate_diag_weights(int2 pos) \{\n        float2 weights(0.0f, 0.0f);\n\n        float4 in_edge = edges_tex(pos.x, pos.y);\n\n        // Search for the line ends:\n        float4 d;\n        float2 end;\n\n        // Temp variables:\n        float2 d_xz;\n        float2 d_yw;\n\n        if (in_edge\[0] > 0.0f) \{\n            d_xz = search_diag_1(pos, int2(-1, 1), end);\n            d\[0] = d_xz\[0] + (end\[1] > 0.9f);\n            d\[2] = d_xz\[1];\n        \}\n        else \{\n            d\[0] = 0.0f;\n            d\[2] = 0.0f;\n        \}\n\n        d_yw = search_diag_1(pos, int2(1, -1), end);\n        d\[1] = d_yw\[0];\n        d\[3] = d_yw\[1];\n\n        if (d\[0] + d\[1] > 2.0f) \{\n            float4 coords(\n                pos.x - d.x,\n                pos.y + d.x,\n                pos.x + d.y,\n                pos.y - d.y\n            );\n\n            // Fetch the crossing edges:\n            float4 c(\n                bilinear(edges_tex, coords.x - 1, coords.y)\[1],\n                bilinear(edges_tex, coords.x, coords.y)\[0],\n                bilinear(edges_tex, coords.z + 1, coords.w)\[1],\n                bilinear(edges_tex, coords.z + 1, coords.w - 1)\[0]\n            );\n\n            // Merge crossing edges at each side into a single value:\n            float2 cc = float2(2.0, 2.0) * float2(c\[0], c\[2]) + float2(c\[1], c\[3]);\n\n            // Remove the crossing edge if we didn't found the end of the line:\n            cc\[0] = (d\[2] > 0.9f) ? 0.0f : cc\[0];\n            cc\[1] = (d\[3] > 0.9f) ? 0.0f : cc\[1];\n\n            // Fetch the areas for this line:\n            weights += area_diag(float2(d\[0], d\[1]), cc);\n        \}\n\n        // Search for the line ends:\n        d_xz = search_diag_2(pos, int2(-1, -1), end);\n        d\[0] = d_xz\[0];\n        d\[2] = d_xz\[1];\n\n        if (edges_tex(pos.x + 1, pos.y)\[0] > 0.0f) \{\n            d_yw = search_diag_2(pos, int2(1, 1), end);\n            d\[1] = d_yw\[0] + (end\[1] > 0.9f);\n            d\[3] = d_yw\[1];\n        \}\n        else \{\n            d\[1] = 0.0f;\n            d\[3] = 0.0f;\n        \}\n\n        if (d\[0] + d\[1] > 2.0f) \{\n            float4 coords(\n                pos.x - d.x,\n                pos.y - d.x,\n                pos.x + d.y,\n                pos.y + d.y\n            );\n\n            // Fetch the crossing edges:\n            float4 c;\n            c\[0] = bilinear(edges_tex, coords.x - 1, coords.y)\[1];\n            c\[1] = bilinear(edges_tex, coords.x, coords.y -1)\[0];\n\n            float4 c_zw = bilinear(edges_tex, coords.z + 1, coords.w);\n            c\[2] = c_zw\[1];\n            c\[3] = c_zw\[0];\n\n            // Merge crossing edges at each side into a single value:\n            float2 cc = float2(2.0, 2.0) * float2(c\[0], c\[2]) + float2(c\[1], c\[3]);\n\n            // Remove the crossing edge if we didn't found the end of the line:\n            cc\[0] = (d\[2] > 0.9f) ? 0.0f : cc\[0];\n            cc\[1] = (d\[3] > 0.9f) ? 0.0f : cc\[1];\n\n            // Fetch the areas for this line:\n            float2 in_area = area_diag(float2(d\[0], d\[1]), cc);\n            weights += float2(in_area\[1], in_area\[0]);\n        \}\n\n        return weights;\n    \}\n\n    float2 search_diag_1(int2 pos, int2 dir, float2& end) \{\n        float4 coords(pos.x, pos.y, -1.0f, 1.0f);\n\n        float max_steps = _max_search_steps_diag - 1;\n\n        while (coords\[2] < max_steps && coords\[3] > 0.9f) \{\n            coords += float4(dir\[0], dir\[1], 1.0f, 0.0f);\n            float4 in_edge = edges_tex(coords\[0], coords\[1]);\n            end = float2(in_edge\[0], in_edge\[1]);\n            coords\[3] = dot(end, float2(0.5f, 0.5f));\n        \}\n\n        return float2(coords\[2], coords\[3]);\n    \}\n\n    float2 search_diag_2(int2 pos, int2 dir, float2& end) \{\n        float4 coords(pos.x, pos.y, -1.0f, 1.0f);\n        coords\[0] += 0.25f;\n\n        float max_steps = _max_search_steps_diag - 1;\n\n        while (coords\[2] < max_steps && coords\[3] > 0.9f) \{\n            coords += float4(dir\[0], dir\[1], 1.0f, 0.0f);\n            end\[1] = edges_tex(coords\[0], coords\[1])\[1];\n            end\[0] = edges_tex(coords\[0] + 1, coords\[1])\[0];\n            coords\[3] = dot(end, float2(0.5f, 0.5f));\n        \}\n\n        return float2(coords\[2], coords\[3]);\n    \}\n\n    float2 area(float2 dist, float e1, float e2) \{\n        float max_distance = 16.0f;\n\n        float2 coords(\n            max_distance * round(4.0f * e1) + dist\[0],\n            max_distance * round(4.0f * e2) + dist\[1]\n        );\n\n        // Add bias:\n        coords += float2(0.5f, 0.5f);\n\n        float4 in_area = bilinear(area_tex, coords\[0], coords\[1]);\n        return float2(in_area\[0], in_area\[1]);\n    \}\n\n    float2 area_diag(float2 dist, float2 e) \{\n        float max_distance_diag = 20.0f;\n\n        float2 max_distance_diag2 = float2(\n            max_distance_diag, max_distance_diag\n        );\n        float2 coords = max_distance_diag2 * e + dist;\n\n        // Diagonal areas are on the second half of the texture:\n        coords.x += 80.0f;\n\n        float4 in_area = bilinear(area_tex, coords\[0], coords\[1]);\n        return float2(in_area\[0], in_area\[1]);\n    \}\n\n    float search_x_left(float2 coords, float end) \{\n        float2 e(0.0f, 1.0f);\n\n        while (coords\[0] > end && e\[1] > 0.8281f && e\[0] == 0.0f) \{\n            float4 in_edge = bilinear(edges_tex, coords\[0], coords\[1]);\n            e = float2(in_edge\[0], in_edge\[1]);\n            coords -= float2(2.0f, 0.0f);\n        \}\n\n        float offset = -(255.0f / 127.0f) * search_length(e, 0.0f) + 3.25f;\n        return coords\[0] + offset;\n    \}\n\n    float search_x_right(float2 coords, float end) \{\n        float2 e(0.0f, 1.0f);\n\n        while (coords\[0] < end && e\[1] > 0.8281f && e\[0] == 0.0f) \{\n            float4 in_edge = bilinear(edges_tex, coords\[0], coords\[1]);\n            e = float2(in_edge\[0], in_edge\[1]);\n            coords += float2(2.0f, 0.0f);\n        \}\n\n        float offset = -(255.0f / 127.0f) * search_length(e, 0.5f) + 3.25f;\n        return coords\[0] - offset;\n    \}\n\n    float search_y_up(float2 coords, float end) \{\n        float2 e(1.0f, 0.0f);\n\n        while (coords\[1] > end && e\[0] > 0.8281f && e\[1] == 0.0f) \{\n            float4 in_edge = bilinear(edges_tex, coords\[0], coords\[1]);\n            e = float2(in_edge\[0], in_edge\[1]);\n            coords -= float2(0.0f, 2.0f);\n        \}\n\n        float2 e_inv(e\[1], e\[0]);\n        float offset = -(255.0f / 127.0f) * search_length(e_inv, 0.0f) + 3.25f;\n        return coords\[1] + offset;\n    \}\n\n    float search_y_down(float2 coords, float end) \{\n        float2 e(1.0f, 0.0f);\n\n        while (coords\[1] < end && e\[0] > 0.8281f && e\[1] == 0.0f) \{\n            float4 in_edge = bilinear(edges_tex, coords\[0], coords\[1]);\n            e = float2(in_edge\[0], in_edge\[1]);\n            coords += float2(0.0f, 2.0f);\n        \}\n\n        float2 e_inv(e\[1], e\[0]);\n        float offset = -(255.0f / 127.0f) * search_length(e_inv, 0.5f) + 3.25f;\n        return coords\[1] - offset;\n    \}\n\n    float search_length(float2 e, float offset) \{\n        float2 searchtex_size(66.0f, 33.0f);\n\n        // The texture is flipped vertically, with left and right cases taking\n        // half of the space horizontally:\n        float2 scale = searchtex_size * float2(0.5f, -1.0f);\n        float2 bias = searchtex_size * float2(offset, 1.0f);\n\n        // Scale and bias to access texel centers:\\n\"\n        scale += float2(-1.0f, 1.0f);\n        bias  += float2(0.5f, -0.5f);\n\n        // Lookup the search texture:\n        float2 coords = scale * e + bias;\n        return fetch_from_search_texture(coords);\n    \}\n\n    void detect_horizontal_corner_pattern(float2& weights, float4 coords, float2 d) \{\n        float corner_rounding_norm = _corner_rounding / 100.0f;\n\n        float left = (d\[1] > d\[0]) ? 1.0f : 0.0f;\n        float right = (d\[0] > d\[1]) ? 1.0f : 0.0f;\n\n        float2 rounding = (1.0f - corner_rounding_norm) * float2(left, right);\n        rounding /= left + right;\n\n        float2 factor = float2(1.0f, 1.0f);\n        factor\[0] -= rounding\[0] * bilinear(edges_tex, coords\[0], coords\[1] + 1)\[0];\n        factor\[0] -= rounding\[1] * bilinear(edges_tex, coords\[2] + 1, coords\[3] + 1)\[0];\n        factor\[1] -= rounding\[0] * bilinear(edges_tex, coords\[0], coords\[1] - 2)\[0];\n        factor\[1] -= rounding\[1] * bilinear(edges_tex, coords\[2] + 1, coords\[3] - 2)\[0];\n\n        weights *= float2(\n            clamp(factor\[0], 0.0f, 1.0f),\n            clamp(factor\[1], 0.0f, 1.0f)\n        );\n    \}\n\n    void detect_vertical_corner_pattern(float2& weights, float4 coords, float2 d) \{\n        float corner_rounding_norm = _corner_rounding / 100.0f;\n\n        float left = (d\[1] > d\[0]) ? 1.0f : 0.0f;\n        float right = (d\[0] > d\[1]) ? 1.0f : 0.0f;\n\n        float2 rounding = (1.0f - corner_rounding_norm) * float2(left, right);\n        rounding /= left + right;\n\n        float2 factor = float2(1.0f, 1.0f);\n        factor\[0] -= rounding\[0] * bilinear(edges_tex, coords\[0] + 1, coords\[1])\[1];\n        factor\[0] -= rounding\[1] * bilinear(edges_tex, coords\[2] + 1, coords\[3] + 1)\[1];\n        factor\[1] -= rounding\[0] * bilinear(edges_tex, coords\[0] - 2, coords\[1])\[1];\n        factor\[1] -= rounding\[1] * bilinear(edges_tex, coords\[2] - 2, coords\[3] + 1)\[1];\n\n        weights *= float2(\n            clamp(factor\[0], 0.0f, 1.0f),\n            clamp(factor\[1], 0.0f, 1.0f)\n        );\n    \}\n\n    float fetch_from_search_texture(float2 coords) \{\n        // Get the max value from all neighbor pixels. This is a compromise\n        // way to get the most accurate value as the bilinear function from\n        // blink does an average from the 4 neighbor pixels, which give\n        // incorrect value.\n        // There should be a better solution though...\n        return max(\n            max(\n                search_tex(floor(coords\[0]), floor(coords\[1]), 0),\n                search_tex(ceil(coords\[0]), ceil(coords\[1]), 0)\n            ),\n            max(\n                search_tex(floor(coords\[0]), ceil(coords\[1]), 0),\n                search_tex(ceil(coords\[0]), floor(coords\[1]), 0)\n            )\n        );\n    \}\n\};\n"
+  rebuild ""
+  rebuild_finalise ""
+  name BlinkScript11
+  xpos 474
+  ypos 363
+ }
+push $Nb67b960
+ BlinkScript {
+  inputs 2
+  recompileCount 125
+  ProgramGroup 1
+  KernelDescription "2 \"SMAANeighborhood\" iterate pixelWise 27b02836d392b9198972f9b0908f51a2f4b28c30d3fd52a168ae39702836bc6a 3 \"src\" Read Random \"blend_tex\" Read Random \"dst\" Write Point 0 0 0"
+  kernelSource "kernel SMAANeighborhood : ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessRandom, eEdgeClamped> src;\n    Image<eRead, eAccessRandom, eEdgeClamped> blend_tex;\n    Image<eWrite, eAccessPoint> dst;\n\n    void process(int2 pos) \{\n        float4 in_blend = blend_tex(pos.x, pos.y);\n\n        // Fetch the blending weights for current pixel:\n        float4 a(\n            blend_tex(pos.x + 1, pos.y, 3),\n            blend_tex(pos.x, pos.y + 1, 1),\n            in_blend\[2],\n            in_blend\[0]\n        );\n\n        float4 color;\n\n        if (dot(a, float4(1.0, 1.0, 1.0, 1.0)) < 0.01f) \{\n            color = src(pos.x, pos.y);\n        \}\n        else \{\n            bool h = max(a\[0], a\[2]) > max(a\[1], a\[3]);\n\n            float4 blending_offset(0.0f, a\[1], 0.0f, a\[3]);\n            float2 blending_weight(a\[1], a\[3]);\n\n            if (h) \{\n                blending_offset = float4(a\[0], 0.0f, a\[2], 0.0f);\n                blending_weight = float2(a\[0], a\[2]);\n            \}\n\n            blending_weight /= dot(blending_weight, float2(1.0f, 1.0f));\n\n            float4 coord(\n                pos.x + blending_offset\[0],\n                pos.y + blending_offset\[1],\n                pos.x - blending_offset\[2],\n                pos.y - blending_offset\[3]\n            );\n\n            color = blending_weight\[0] * bilinear(src, coord\[0], coord\[1]);\n            color += blending_weight\[1] * bilinear(src, coord\[2], coord\[3]);\n        \}\n\n        dst() = color;\n    \}\n\};\n"
+  rebuild ""
+  rebuild_finalise ""
+  name BlinkScript12
+  xpos 284
+  ypos 363
+ }
+push $Na3842c0
+ Switch {
+  inputs 2
+  which {{parent.anti_aliasing}}
+  name Switch2
+  xpos 144
+  ypos 445
+ }
+ Output {
+  name Output1
+  xpos 144
+  ypos 530
+ }
+end_group

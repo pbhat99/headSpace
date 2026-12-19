@@ -1,0 +1,348 @@
+#! /mill3d/server/apps/FOUNDRY/linux-x86-64/Nuke11.2v6/libnuke-11.2.6.so -nx
+#write_info Output file:"" format:"1920 1080 1" chans:":" framerange:"1001 1058" fps:"0" colorspace:"linear" datatype:"16 bit half" transfer:"unknown" views:"main" colorManagement:"OCIO"
+version 11.2 v6
+define_window_layout_xml {<?xml version="1.0" encoding="UTF-8"?>
+<layout version="1.0">
+    <window x="1920" y="0" w="1920" h="1021" maximized="1" screen="1">
+        <splitter orientation="1">
+            <split size="527"/>
+            <splitter orientation="2">
+                <split size="947"/>
+                <dock id="" activePageId="Properties.1">
+                    <page id="Properties.1"/>
+                    <page id="uk.co.thefoundry.scripteditor.1"/>
+                </dock>
+                <split size="23"/>
+                <dock id="" activePageId="Pixel Analyzer.1">
+                    <page id="Pixel Analyzer.1"/>
+                </dock>
+            </splitter>
+            <split size="1389"/>
+            <dock id="" activePageId="DAG.1">
+                <page id="DAG.1"/>
+                <page id="DopeSheet.1"/>
+                <page id="Curve Editor.1"/>
+                <page id="uk.co.thefoundry.backgroundrenderview.1"/>
+            </dock>
+        </splitter>
+    </window>
+    <window x="5" y="3" w="1906" h="1134" screen="0">
+        <splitter orientation="2">
+            <split size="1134"/>
+            <dock id="" activePageId="Viewer.1">
+                <page id="Viewer.1"/>
+            </dock>
+        </splitter>
+    </window>
+</layout>
+}
+Root {
+ inputs 0
+ name /usr/people/prasannab/.nuke/template.nk
+ frame 1001
+ first_frame 1001
+ last_frame 1058
+ lock_range true
+ format "1920 1080 0 0 1920 1080 1 HD_1080"
+ proxy_type scale
+ proxy_format "1024 778 0 0 1024 778 1 1K_Super_35(full-ap)"
+ colorManagement OCIO
+ defaultViewerLUT "OCIO LUTs"
+ workingSpaceLUT linear
+ monitorLut sRGB
+ int8Lut sRGB
+ int16Lut sRGB
+ logLut AlexaV3LogC
+ floatLut linear
+ luts {linear {}
+   sRGB {}
+   rec709 {}
+   Cineon {}
+   Gamma1.8 {}
+   Gamma2.2 {}
+   Gamma2.4 {}
+   Gamma2.6 {}
+   Panalog {}
+   REDLog {}
+   ViperLog {}
+   AlexaV3LogC {}
+   PLogLin {}
+   SLog {}
+   SLog1 {}
+   SLog2 {}
+   SLog3 {}
+   CLog {}
+   Log3G10 {}
+   Log3G12 {}
+   HybridLogGamma {}
+   Protune {}
+   BT1886 {}
+   HDR2084 {}
+   REDSpace {}
+   FlameVideo {pow((x+0.1498438276617182)/1.1498438276617182,1.0/0.45)*1.0109156157307528-0.0109156157307528}}
+}
+Write {
+ inputs 0
+ channels rgba
+ colorspace linear
+ file_type exr
+ first_part rgba
+ name Output
+ xpos -40
+ ypos -149
+ addUserKnob {20 caravr l CaraVR}
+ addUserKnob {4 viewPresets l "View Presets" M {main stereo cams all}}
+ addUserKnob {22 set l Set -STARTLINE T "w = nuke.thisNode()\nscriptViews = nuke.views()\nviewPreset = w\['viewPresets'].getValue()\nselectedViews = None\nif viewPreset == 0:\n  selectedViews = \['main']\nif viewPreset == 1:\n  stereoViews = \['left', 'right']\n  if set(stereoViews).issubset(set(scriptViews)):\n    selectedViews = stereoViews\n  else:\n    selectedViews = None\nelif viewPreset == 2:\n  selectedViews = \[v for v in scriptViews if 'cam' in v.lower()]\nelif viewPreset == 3:\n  selectedViews = scriptViews\nif selectedViews:\n  w\['views'].fromScript(' '.join(selectedViews))\n"}
+}
+Group {
+ name Qtracker
+ label v0.5
+ selected true
+ xpos -40
+ ypos -77
+ addUserKnob {20 QChecker l "Q Checker" t "By Prasannakumar T Bhat"}
+ addUserKnob {83 options l Options M {clip Grain Blacks Whites clamp Saturation}}
+ addUserKnob {20 ftrack l FTrack t "Notes automation"}
+ addUserKnob {4 status l "Shot Status" M {WIP Final "" ""}}
+ status Final
+ addUserKnob {26 text l "" -STARTLINE T "                           "}
+ addUserKnob {26 rslt l "" -STARTLINE T "<b style=\"color:lime\">Cleared</b>"}
+ addUserKnob {41 labeltext l Notes T Note.label}
+ addUserKnob {2 rpath l "Render Path:"}
+ addUserKnob {22 rget l get -STARTLINE T "n = nuke.thisNode()\nn.knob('rpath').setValue(nuke.thisNode().input(0).knob(\"file\").value())\nn.knob('rslt').setValue('<b style=\"color:lime\">Got render Path</b>')"}
+ addUserKnob {2 spath l "Script Path:"}
+ addUserKnob {22 sget l get -STARTLINE T "n = nuke.thisNode()\nnr = nuke.root().knob(\"name\").value()\nn.knob('spath').setValue(nr)\nn.knob('rslt').setValue('<b style=\"color:lime\">Got Script Path</b>')"}
+ addUserKnob {26 ""}
+ addUserKnob {22 generate l Generate! T "n = nuke.thisNode()\n\nif n.knob(\"status\").value() == 'WIP':\n    sts = '**WIP posting**'\nelif n.knob(\"status\").value() == 'Final':\n    sts = '**Task has been completed**'\nelse:\n    sts = 'Slapcomp'\n\nNotes = n.knob(\"labeltext\").value()\nNotes = '- ' + Notes.replace('\\r', '').replace('\\n', '\\n- ')\n\nreads = sts + '\\n\\n' + Notes + '\\n\\n**Fileset path:**\\n\\n- ' + n.knob(\"rpath\").value() + '\\n\\n**Nuke script:**\\n\\n- ' + n.knob(\"spath\").value()\n\n\nn.knob('fText').setValue(reads)\n\nn.knob('rslt').setValue('<b style=\"color:lime\">Notes Generated</b>')" +STARTLINE}
+ addUserKnob {22 copyNotes l "   Copy   " -STARTLINE T "Notes = n.knob(\"fText\").value()\nn.knob('rslt').setValue('copy from PopUp')\n\np = nuke.Panel('Ftrack Notes Template')\ndir(p)\np.setWidth(555)\n#p.addNotepad('Notes:', notes)\np.addMultilineTextInput('Ftrack Notes:', Notes)\np.addButton('OK')\n\nret = p.show()\n\nn.knob('rslt').setValue('       <b style=\"color:lime\">copy from PopUp</b>')"}
+ addUserKnob {22 CopytoCp l "Copy to Clipboard!" -STARTLINE T "try:\n    from PySide2 import QtWidgets\nexcept:\n    from PySide import QtGui as QtWidgets\n    \nNotes = n.knob(\"fText\").value()\n\nclipboard = QtWidgets.QApplication.clipboard()\nclipboard.setText(Notes)\n\nn.knob('rslt').setValue('<b style=\"color:lime\"> Copied to Clipboard</b>')"}
+ addUserKnob {22 reset l "    Reset    " -STARTLINE T "n = nuke.thisNode()\n\nn.knob('labeltext').setValue('')\nn.knob('spath').setValue('')\nn.knob('rpath').setValue('')\nn.knob('fText').setValue('')\n\n\n\nn.knob('rslt').setValue('<b style=\"color:lime\">Cleared</b>')"}
+ addUserKnob {26 ""}
+ addUserKnob {20 group l Preview n 1}
+ addUserKnob {26 fText l "" +STARTLINE T ""}
+ addUserKnob {20 endGroup n -1}
+}
+ BackdropNode {
+  inputs 0
+  name BackdropNode1
+  tile_color 0x1e1e1eff
+  label Grain
+  note_font_size 55
+  xpos 461
+  ypos -665
+  bdwidth 308
+  bdheight 415
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode2
+  tile_color 0x1e1e1eff
+  label Log
+  note_font_size 55
+  xpos 838
+  ypos -666
+  bdwidth 308
+  bdheight 415
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode3
+  tile_color 0x1e1e1eff
+  label Clipping
+  note_font_size 55
+  xpos 1651
+  ypos -660
+  bdwidth 308
+  bdheight 415
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode4
+  tile_color 0x1e1e1eff
+  label Whites
+  note_font_size 55
+  xpos 1232
+  ypos -664
+  bdwidth 308
+  bdheight 415
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode5
+  tile_color 0x1e1e1eff
+  label Saturation
+  note_font_size 55
+  xpos 2054
+  ypos -664
+  bdwidth 308
+  bdheight 415
+ }
+ Input {
+  inputs 0
+  name Input1
+  xpos 959
+  ypos -1060
+ }
+ Dot {
+  name Dot7
+  xpos 993
+  ypos -950
+ }
+ Dot {
+  name Dot1
+  xpos 993
+  ypos -711
+ }
+set Ne561c10 [stack 0]
+ Dot {
+  name Dot8
+  xpos 1389
+  ypos -711
+ }
+set Ne5664c0 [stack 0]
+ Dot {
+  name Dot5
+  xpos 1714
+  ypos -711
+ }
+set Ne56ae00 [stack 0]
+ Dot {
+  name Dot11
+  xpos 2211
+  ypos -711
+ }
+ Saturation {
+  saturation 5
+  name Saturation1
+  xpos 2177
+  ypos -325
+ }
+push $Ne56ae00
+ Dot {
+  name Dot6
+  xpos 1714
+  ypos -564
+ }
+set Ne57f860 [stack 0]
+ Clamp {
+  minimum_enable false
+  maximum 15.76
+  name Clamp1
+  xpos 1801
+  ypos -573
+ }
+push $Ne57f860
+ Difference {
+  inputs 2
+  name Difference1
+  xpos 1801
+  ypos -460
+ }
+ CheckerBoard2 {
+  inputs 0
+  boxsize 5
+  name CheckerBoard1
+  xpos 1848
+  ypos -332
+ }
+push $Ne57f860
+ Merge2 {
+  inputs 2+1
+  name Merge3
+  xpos 1680
+  ypos -308
+ }
+push $Ne5664c0
+ Grade {
+  white 0.1
+  name Grade2
+  xpos 1355
+  ypos -327
+ }
+push $Ne561c10
+ Log2Lin {
+  operation lin2log
+  name Log2Lin1
+  xpos 959
+  ypos -328
+ }
+push $Ne561c10
+ Dot {
+  name Dot4
+  xpos 668
+  ypos -711
+ }
+set Ne5d3b00 [stack 0]
+ Dot {
+  name Dot3
+  xpos 668
+  ypos -511
+ }
+set Ne5d80c0 [stack 0]
+ Dot {
+  name Dot2
+  xpos 550
+  ypos -511
+ }
+ Blur {
+  channels rgba
+  size 1
+  name Blur1
+  label "\[value size]"
+  xpos 516
+  ypos -386
+ }
+push $Ne5d80c0
+ Merge2 {
+  inputs 2
+  operation difference
+  name Merge1
+  xpos 634
+  ypos -380
+ }
+ Grade {
+  white 555
+  name Grade1
+  xpos 634
+  ypos -323
+ }
+push $Ne5d3b00
+ Dot {
+  name Dot9
+  xpos 230
+  ypos -711
+ }
+ Dot {
+  name Dot10
+  xpos 230
+  ypos 21
+ }
+ Switch {
+  inputs 6
+  which {{parent.options}}
+  name Switch1
+  xpos 1201
+  ypos 18
+ }
+ Output {
+  name Output1
+  xpos 1201
+  ypos 119
+ }
+ StickyNote {
+  inputs 0
+  name Note
+  selected true
+  xpos 2765
+  ypos -564
+ }
+end_group
+Viewer {
+ frame_range 1001-1058
+ rgb_only true
+ full_frame_processing true
+ viewerProcess "MillView (default)"
+ name Viewer1
+ xpos -40
+ ypos 20
+}

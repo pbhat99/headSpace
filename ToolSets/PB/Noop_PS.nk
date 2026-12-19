@@ -1,0 +1,15 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+NoOp {
+ name Transport1
+ knobChanged "\nif nuke.thisKnob().name() == 'inputChange':\n\nmain_input = nuke.thisNode().input(0)\nif main_input != None:\n\nlabel = nuke.thisNode().input(0).name()\nelse:\n label =\n''\nnuke.thisNode()\['label'].setValue(label)\n"
+ label CheckerBoard1
+ selected true
+ xpos 8168
+ ypos -1378
+ hide_input true
+ addUserKnob {20 User l "Beam Technology"}
+ addUserKnob {6 postage_stamp l "postage stamp" +STARTLINE}
+ postage_stamp true
+}

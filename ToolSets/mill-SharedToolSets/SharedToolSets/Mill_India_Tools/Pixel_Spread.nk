@@ -1,0 +1,1377 @@
+Gizmo {
+ name 'Pixel_Spread'
+ inputs 2
+ tile_color 0x4c92c4ff
+ gl_color 0x7b9eb7ff
+ note_font Verdana
+ mapsize {0.15 0.15}
+ addUserKnob {20 Pixel_Spread}
+ addUserKnob {7 A l Amount t "The fill multiplier.  This together with the number of iterations controls the ammount of fill applied to the image." R 0 25}
+ A 2.2
+ addUserKnob {41 erode l Erode T Erode1.size}
+ addUserKnob {7 I l Iterations t "Number of times the fill process is peformend.  Usually a value of 15-20 is sufficient." R 1 50}
+ I 10
+ addUserKnob {26 ""}
+ addUserKnob {7 B l "Post Blur" t "Adds a post blur to the fill.  This can help smooth out unwanted hard lines." R 0 100}
+ addUserKnob {26 ""}
+ addUserKnob {6 U l "Use Matte Input" t "Determines whether or not to apply and premultiply the input by the matte input." +STARTLINE}
+ U true
+ addUserKnob {41 from0 l "Matte Channel" t "Determines which channel of the matte input is used." T Copy2.from0}
+ addUserKnob {6 N l invert t "Inverts the matte input." -STARTLINE}
+ addUserKnob {20 about l About}
+ addUserKnob {26 text l "" +STARTLINE T "\n\nPixel Spread v1.0\nBy Jason M. Bergman"}
+}
+ Input {
+  inputs 0
+  name matte
+  xpos -1175
+  ypos -758
+  number 1
+ }
+ Erode {
+  size 4
+  name Erode1
+  xpos -1175
+  ypos -724
+ }
+ Input {
+  inputs 0
+  name input
+  xpos -1350
+  ypos -760
+ }
+ Dot {
+  name Dot105
+  xpos -1316
+  ypos -669
+ }
+set N8361b90 [stack 0]
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy2
+  xpos -1175
+  ypos -679
+ }
+ Invert {
+  channels alpha
+  name Invert1
+  xpos -1175
+  ypos -631
+  disable {{"abs (parent.N.main-1)" x229 0}}
+ }
+ Premult {
+  name Premult1
+  xpos -1175
+  ypos -583
+ }
+push $N8361b90
+ Switch {
+  inputs 2
+  which {{parent.U.main i}}
+  name Switch2
+  xpos -1350
+  ypos -583
+ }
+ Dot {
+  name Dot102
+  xpos -1316
+  ypos -428
+ }
+set N83e90b0 [stack 0]
+ Dot {
+  name Dot107
+  xpos -1316
+  ypos 2148
+ }
+set N83edd20 [stack 0]
+ Dot {
+  name Dot104
+  xpos -1316
+  ypos 2437
+ }
+set N83f2780 [stack 0]
+ Dot {
+  name Dot103
+  xpos -1316
+  ypos 2541
+ }
+push $N83f2780
+push $N83edd20
+ FilterErode {
+  size {{-(parent.A.main*parent.I.main)/3 i}}
+  filter gaussian
+  name FilterErode1
+  xpos -1270
+  ypos 2139
+ }
+push $N83e90b0
+ Dot {
+  name Dot1
+  xpos -249
+  ypos -428
+ }
+set N8408460 [stack 0]
+push $N8408460
+ Blur {
+  size {{parent.A.main}}
+  name Blur1
+  xpos -197
+  ypos -438
+ }
+ set C840cf00 [stack 0]
+ Dot {
+  name Dot2
+  xpos -163
+  ypos -402
+ }
+ Merge2 {
+  inputs 2
+  name Merge1
+  xpos -283
+  ypos -405
+ }
+ Dot {
+  name Dot3
+  xpos -249
+  ypos -380
+ }
+set N842e690 [stack 0]
+push $N842e690
+clone $C840cf00 {
+  xpos -197
+  ypos -390
+  selected false
+ }
+ Dot {
+  name Dot4
+  xpos -163
+  ypos -354
+ }
+ Merge2 {
+  inputs 2
+  name Merge2
+  xpos -283
+  ypos -358
+ }
+ Dot {
+  name Dot5
+  xpos -249
+  ypos -332
+ }
+set N8454a90 [stack 0]
+push $N8454a90
+clone $C840cf00 {
+  xpos -197
+  ypos -341
+  selected false
+ }
+ Dot {
+  name Dot6
+  xpos -163
+  ypos -306
+ }
+ Merge2 {
+  inputs 2
+  name Merge3
+  xpos -283
+  ypos -310
+ }
+ Dot {
+  name Dot7
+  xpos -249
+  ypos -284
+ }
+set N847ace0 [stack 0]
+push $N847ace0
+clone $C840cf00 {
+  xpos -197
+  ypos -294
+  selected false
+ }
+ Dot {
+  name Dot8
+  xpos -163
+  ypos -258
+ }
+ Merge2 {
+  inputs 2
+  name Merge4
+  xpos -283
+  ypos -262
+ }
+ Dot {
+  name Dot9
+  xpos -249
+  ypos -236
+ }
+set N84a0ed0 [stack 0]
+push $N84a0ed0
+clone $C840cf00 {
+  xpos -197
+  ypos -246
+  selected false
+ }
+ Dot {
+  name Dot10
+  xpos -163
+  ypos -210
+ }
+ Merge2 {
+  inputs 2
+  name Merge5
+  xpos -283
+  ypos -214
+ }
+ Dot {
+  name Dot11
+  xpos -249
+  ypos -188
+ }
+set N84c72e0 [stack 0]
+push $N84c72e0
+clone $C840cf00 {
+  xpos -197
+  ypos -197
+  selected false
+ }
+ Dot {
+  name Dot12
+  xpos -163
+  ypos -162
+ }
+ Merge2 {
+  inputs 2
+  name Merge6
+  xpos -283
+  ypos -166
+ }
+ Dot {
+  name Dot13
+  xpos -249
+  ypos -140
+ }
+set N84ed180 [stack 0]
+push $N84ed180
+clone $C840cf00 {
+  xpos -197
+  ypos -150
+  selected false
+ }
+ Dot {
+  name Dot14
+  xpos -163
+  ypos -114
+ }
+ Merge2 {
+  inputs 2
+  name Merge7
+  xpos -283
+  ypos -118
+ }
+ Dot {
+  name Dot15
+  xpos -249
+  ypos -92
+ }
+set N8513600 [stack 0]
+push $N8513600
+clone $C840cf00 {
+  xpos -197
+  ypos -102
+  selected false
+ }
+ Dot {
+  name Dot16
+  xpos -163
+  ypos -66
+ }
+ Merge2 {
+  inputs 2
+  name Merge8
+  xpos -283
+  ypos -70
+ }
+ Dot {
+  name Dot17
+  xpos -249
+  ypos -44
+ }
+set N8539800 [stack 0]
+push $N8539800
+clone $C840cf00 {
+  xpos -197
+  ypos -54
+  selected false
+ }
+ Dot {
+  name Dot18
+  xpos -163
+  ypos -18
+ }
+ Merge2 {
+  inputs 2
+  name Merge9
+  xpos -283
+  ypos -22
+ }
+ Dot {
+  name Dot19
+  xpos -249
+  ypos 4
+ }
+set N855f9f0 [stack 0]
+push $N855f9f0
+clone $C840cf00 {
+  xpos -197
+  ypos -6
+  selected false
+ }
+ Dot {
+  name Dot20
+  xpos -163
+  ypos 30
+ }
+ Merge2 {
+  inputs 2
+  name Merge10
+  xpos -283
+  ypos 26
+ }
+ Dot {
+  name Dot21
+  xpos -249
+  ypos 52
+ }
+set N8585c30 [stack 0]
+push $N8585c30
+clone $C840cf00 {
+  xpos -197
+  ypos 42
+  selected false
+ }
+ Dot {
+  name Dot22
+  xpos -163
+  ypos 78
+ }
+ Merge2 {
+  inputs 2
+  name Merge11
+  xpos -283
+  ypos 74
+ }
+ Dot {
+  name Dot23
+  xpos -249
+  ypos 100
+ }
+set N85abe20 [stack 0]
+push $N85abe20
+clone $C840cf00 {
+  xpos -197
+  ypos 90
+  selected false
+ }
+ Dot {
+  name Dot24
+  xpos -163
+  ypos 126
+ }
+ Merge2 {
+  inputs 2
+  name Merge12
+  xpos -283
+  ypos 122
+ }
+ Dot {
+  name Dot25
+  xpos -249
+  ypos 148
+ }
+set N85d2060 [stack 0]
+push $N85d2060
+clone $C840cf00 {
+  xpos -197
+  ypos 138
+  selected false
+ }
+ Dot {
+  name Dot26
+  xpos -163
+  ypos 174
+ }
+ Merge2 {
+  inputs 2
+  name Merge13
+  xpos -283
+  ypos 170
+ }
+ Dot {
+  name Dot27
+  xpos -249
+  ypos 196
+ }
+set N85f8650 [stack 0]
+push $N85f8650
+clone $C840cf00 {
+  xpos -197
+  ypos 186
+  selected false
+ }
+ Dot {
+  name Dot28
+  xpos -163
+  ypos 222
+ }
+ Merge2 {
+  inputs 2
+  name Merge14
+  xpos -283
+  ypos 218
+ }
+ Dot {
+  name Dot29
+  xpos -249
+  ypos 244
+ }
+set N8609fd0 [stack 0]
+push $N8609fd0
+clone $C840cf00 {
+  xpos -197
+  ypos 234
+  selected false
+ }
+ Dot {
+  name Dot30
+  xpos -163
+  ypos 270
+ }
+ Merge2 {
+  inputs 2
+  name Merge15
+  xpos -283
+  ypos 266
+ }
+ Dot {
+  name Dot31
+  xpos -249
+  ypos 292
+ }
+set N8644870 [stack 0]
+push $N8644870
+clone $C840cf00 {
+  xpos -197
+  ypos 282
+  selected false
+ }
+ Dot {
+  name Dot32
+  xpos -163
+  ypos 318
+ }
+ Merge2 {
+  inputs 2
+  name Merge16
+  xpos -283
+  ypos 315
+ }
+ Dot {
+  name Dot33
+  xpos -249
+  ypos 340
+ }
+set N866aa80 [stack 0]
+push $N866aa80
+clone $C840cf00 {
+  xpos -197
+  ypos 330
+  selected false
+ }
+ Dot {
+  name Dot34
+  xpos -163
+  ypos 366
+ }
+ Merge2 {
+  inputs 2
+  name Merge17
+  xpos -283
+  ypos 362
+ }
+ Dot {
+  name Dot35
+  xpos -249
+  ypos 388
+ }
+set N8690ca0 [stack 0]
+push $N8690ca0
+clone $C840cf00 {
+  xpos -197
+  ypos 378
+  selected false
+ }
+ Dot {
+  name Dot36
+  xpos -163
+  ypos 414
+ }
+ Merge2 {
+  inputs 2
+  name Merge18
+  xpos -283
+  ypos 410
+ }
+ Dot {
+  name Dot37
+  xpos -249
+  ypos 436
+ }
+set N86b72e0 [stack 0]
+push $N86b72e0
+clone $C840cf00 {
+  xpos -197
+  ypos 426
+  selected false
+ }
+ Dot {
+  name Dot38
+  xpos -163
+  ypos 462
+ }
+ Merge2 {
+  inputs 2
+  name Merge19
+  xpos -283
+  ypos 458
+ }
+ Dot {
+  name Dot39
+  xpos -249
+  ypos 484
+ }
+set N86dd4d0 [stack 0]
+push $N86dd4d0
+clone $C840cf00 {
+  xpos -197
+  ypos 474
+  selected false
+ }
+ Dot {
+  name Dot40
+  xpos -163
+  ypos 510
+ }
+ Merge2 {
+  inputs 2
+  name Merge20
+  xpos -283
+  ypos 506
+ }
+ Dot {
+  name Dot41
+  xpos -249
+  ypos 532
+ }
+set N8703710 [stack 0]
+push $N8703710
+clone $C840cf00 {
+  xpos -197
+  ypos 522
+  selected false
+ }
+ Dot {
+  name Dot42
+  xpos -163
+  ypos 558
+ }
+ Merge2 {
+  inputs 2
+  name Merge21
+  xpos -283
+  ypos 554
+ }
+ Dot {
+  name Dot43
+  xpos -249
+  ypos 580
+ }
+set N87292d0 [stack 0]
+push $N87292d0
+clone $C840cf00 {
+  xpos -197
+  ypos 570
+  selected false
+ }
+ Dot {
+  name Dot44
+  xpos -163
+  ypos 606
+ }
+ Merge2 {
+  inputs 2
+  name Merge22
+  xpos -283
+  ypos 602
+ }
+ Dot {
+  name Dot45
+  xpos -249
+  ypos 628
+ }
+set N874fb30 [stack 0]
+push $N874fb30
+clone $C840cf00 {
+  xpos -197
+  ypos 618
+  selected false
+ }
+ Dot {
+  name Dot46
+  xpos -163
+  ypos 654
+ }
+ Merge2 {
+  inputs 2
+  name Merge23
+  xpos -283
+  ypos 650
+ }
+ Dot {
+  name Dot47
+  xpos -249
+  ypos 676
+ }
+set N8775d10 [stack 0]
+push $N8775d10
+clone $C840cf00 {
+  xpos -197
+  ypos 666
+  selected false
+ }
+ Dot {
+  name Dot48
+  xpos -163
+  ypos 702
+ }
+ Merge2 {
+  inputs 2
+  name Merge24
+  xpos -283
+  ypos 698
+ }
+ Dot {
+  name Dot49
+  xpos -249
+  ypos 724
+ }
+set N879bf30 [stack 0]
+push $N879bf30
+clone $C840cf00 {
+  xpos -197
+  ypos 714
+  selected false
+ }
+ Dot {
+  name Dot50
+  xpos -163
+  ypos 750
+ }
+ Merge2 {
+  inputs 2
+  name Merge25
+  xpos -283
+  ypos 746
+ }
+ Dot {
+  name Dot51
+  xpos -249
+  ypos 772
+ }
+set N87c2120 [stack 0]
+push $N87c2120
+clone $C840cf00 {
+  xpos -197
+  ypos 762
+  selected false
+ }
+ Dot {
+  name Dot52
+  xpos -163
+  ypos 798
+ }
+ Merge2 {
+  inputs 2
+  name Merge26
+  xpos -283
+  ypos 794
+ }
+ Dot {
+  name Dot53
+  xpos -249
+  ypos 820
+ }
+set N87d8590 [stack 0]
+push $N87d8590
+clone $C840cf00 {
+  xpos -197
+  ypos 810
+  selected false
+ }
+ Dot {
+  name Dot54
+  xpos -163
+  ypos 846
+ }
+ Merge2 {
+  inputs 2
+  name Merge27
+  xpos -283
+  ypos 842
+ }
+ Dot {
+  name Dot55
+  xpos -249
+  ypos 868
+ }
+set N880ddb0 [stack 0]
+push $N880ddb0
+clone $C840cf00 {
+  xpos -197
+  ypos 858
+  selected false
+ }
+ Dot {
+  name Dot56
+  xpos -163
+  ypos 894
+ }
+ Merge2 {
+  inputs 2
+  name Merge28
+  xpos -283
+  ypos 890
+ }
+ Dot {
+  name Dot57
+  xpos -249
+  ypos 916
+ }
+set N8834740 [stack 0]
+push $N8834740
+clone $C840cf00 {
+  xpos -197
+  ypos 906
+  selected false
+ }
+ Dot {
+  name Dot58
+  xpos -163
+  ypos 942
+ }
+ Merge2 {
+  inputs 2
+  name Merge29
+  xpos -283
+  ypos 938
+ }
+ Dot {
+  name Dot59
+  xpos -249
+  ypos 964
+ }
+set N85f8240 [stack 0]
+push $N85f8240
+clone $C840cf00 {
+  xpos -197
+  ypos 954
+  selected false
+ }
+ Dot {
+  name Dot60
+  xpos -163
+  ypos 990
+ }
+ Merge2 {
+  inputs 2
+  name Merge30
+  xpos -283
+  ypos 986
+ }
+ Dot {
+  name Dot61
+  xpos -249
+  ypos 1012
+ }
+set N8880f70 [stack 0]
+push $N8880f70
+clone $C840cf00 {
+  xpos -197
+  ypos 1002
+  selected false
+ }
+ Dot {
+  name Dot62
+  xpos -163
+  ypos 1038
+ }
+ Merge2 {
+  inputs 2
+  name Merge31
+  xpos -283
+  ypos 1034
+ }
+ Dot {
+  name Dot63
+  xpos -249
+  ypos 1060
+ }
+set N88a7180 [stack 0]
+push $N88a7180
+clone $C840cf00 {
+  xpos -197
+  ypos 1050
+  selected false
+ }
+ Dot {
+  name Dot64
+  xpos -163
+  ypos 1086
+ }
+ Merge2 {
+  inputs 2
+  name Merge32
+  xpos -283
+  ypos 1082
+ }
+ Dot {
+  name Dot65
+  xpos -249
+  ypos 1108
+ }
+set N88bd440 [stack 0]
+push $N88bd440
+clone $C840cf00 {
+  xpos -197
+  ypos 1098
+  selected false
+ }
+ Dot {
+  name Dot66
+  xpos -163
+  ypos 1134
+ }
+ Merge2 {
+  inputs 2
+  name Merge33
+  xpos -283
+  ypos 1130
+ }
+ Dot {
+  name Dot67
+  xpos -249
+  ypos 1156
+ }
+set N88f3580 [stack 0]
+push $N88f3580
+clone $C840cf00 {
+  xpos -197
+  ypos 1146
+  selected false
+ }
+ Dot {
+  name Dot68
+  xpos -163
+  ypos 1182
+ }
+ Merge2 {
+  inputs 2
+  name Merge34
+  xpos -283
+  ypos 1178
+ }
+ Dot {
+  name Dot69
+  xpos -249
+  ypos 1204
+ }
+set N89197e0 [stack 0]
+push $N89197e0
+clone $C840cf00 {
+  xpos -197
+  ypos 1194
+  selected false
+ }
+ Dot {
+  name Dot70
+  xpos -163
+  ypos 1230
+ }
+ Merge2 {
+  inputs 2
+  name Merge35
+  xpos -283
+  ypos 1226
+ }
+ Dot {
+  name Dot71
+  xpos -249
+  ypos 1252
+ }
+set N893f9b0 [stack 0]
+push $N893f9b0
+clone $C840cf00 {
+  xpos -197
+  ypos 1242
+  selected false
+ }
+ Dot {
+  name Dot72
+  xpos -163
+  ypos 1278
+ }
+ Merge2 {
+  inputs 2
+  name Merge36
+  xpos -283
+  ypos 1274
+ }
+ Dot {
+  name Dot73
+  xpos -249
+  ypos 1300
+ }
+set N89651f0 [stack 0]
+push $N89651f0
+clone $C840cf00 {
+  xpos -197
+  ypos 1290
+  selected false
+ }
+ Dot {
+  name Dot74
+  xpos -163
+  ypos 1326
+ }
+ Merge2 {
+  inputs 2
+  name Merge37
+  xpos -283
+  ypos 1322
+ }
+ Dot {
+  name Dot75
+  xpos -249
+  ypos 1348
+ }
+set N898be30 [stack 0]
+push $N898be30
+clone $C840cf00 {
+  xpos -197
+  ypos 1338
+  selected false
+ }
+ Dot {
+  name Dot76
+  xpos -163
+  ypos 1374
+ }
+ Merge2 {
+  inputs 2
+  name Merge38
+  xpos -283
+  ypos 1370
+ }
+ Dot {
+  name Dot77
+  xpos -249
+  ypos 1396
+ }
+set N89b1ff0 [stack 0]
+push $N89b1ff0
+clone $C840cf00 {
+  xpos -197
+  ypos 1386
+  selected false
+ }
+ Dot {
+  name Dot78
+  xpos -163
+  ypos 1422
+ }
+ Merge2 {
+  inputs 2
+  name Merge39
+  xpos -283
+  ypos 1418
+ }
+ Dot {
+  name Dot79
+  xpos -249
+  ypos 1444
+ }
+set N89c3550 [stack 0]
+push $N89c3550
+clone $C840cf00 {
+  xpos -197
+  ypos 1434
+  selected false
+ }
+ Dot {
+  name Dot80
+  xpos -163
+  ypos 1470
+ }
+ Merge2 {
+  inputs 2
+  name Merge40
+  xpos -283
+  ypos 1466
+ }
+ Dot {
+  name Dot81
+  xpos -249
+  ypos 1492
+ }
+set N89fe400 [stack 0]
+push $N89fe400
+clone $C840cf00 {
+  xpos -197
+  ypos 1482
+  selected false
+ }
+ Dot {
+  name Dot82
+  xpos -163
+  ypos 1518
+ }
+ Merge2 {
+  inputs 2
+  name Merge41
+  xpos -283
+  ypos 1514
+ }
+ Dot {
+  name Dot83
+  xpos -249
+  ypos 1540
+ }
+set N8a144a0 [stack 0]
+push $N8a144a0
+clone $C840cf00 {
+  xpos -197
+  ypos 1530
+  selected false
+ }
+ Dot {
+  name Dot84
+  xpos -163
+  ypos 1566
+ }
+ Merge2 {
+  inputs 2
+  name Merge42
+  xpos -283
+  ypos 1562
+ }
+ Dot {
+  name Dot85
+  xpos -249
+  ypos 1588
+ }
+set N8a4a850 [stack 0]
+push $N8a4a850
+clone $C840cf00 {
+  xpos -197
+  ypos 1578
+  selected false
+ }
+ Dot {
+  name Dot86
+  xpos -163
+  ypos 1614
+ }
+ Merge2 {
+  inputs 2
+  name Merge43
+  xpos -283
+  ypos 1610
+ }
+ Dot {
+  name Dot87
+  xpos -249
+  ypos 1636
+ }
+set N8a70a30 [stack 0]
+push $N8a70a30
+clone $C840cf00 {
+  xpos -197
+  ypos 1626
+  selected false
+ }
+ Dot {
+  name Dot88
+  xpos -163
+  ypos 1662
+ }
+ Merge2 {
+  inputs 2
+  name Merge44
+  xpos -283
+  ypos 1658
+ }
+ Dot {
+  name Dot89
+  xpos -249
+  ypos 1684
+ }
+set N8a96c30 [stack 0]
+push $N8a96c30
+clone $C840cf00 {
+  xpos -197
+  ypos 1674
+  selected false
+ }
+ Dot {
+  name Dot90
+  xpos -163
+  ypos 1710
+ }
+ Merge2 {
+  inputs 2
+  name Merge45
+  xpos -283
+  ypos 1706
+ }
+ Dot {
+  name Dot91
+  xpos -249
+  ypos 1732
+ }
+set N8abce40 [stack 0]
+push $N8abce40
+clone $C840cf00 {
+  xpos -197
+  ypos 1722
+  selected false
+ }
+ Dot {
+  name Dot92
+  xpos -163
+  ypos 1758
+ }
+ Merge2 {
+  inputs 2
+  name Merge46
+  xpos -283
+  ypos 1754
+ }
+ Dot {
+  name Dot93
+  xpos -249
+  ypos 1780
+ }
+set N8ae3070 [stack 0]
+push $N8ae3070
+clone $C840cf00 {
+  xpos -197
+  ypos 1770
+  selected false
+ }
+ Dot {
+  name Dot94
+  xpos -163
+  ypos 1806
+ }
+ Merge2 {
+  inputs 2
+  name Merge47
+  xpos -283
+  ypos 1802
+ }
+ Dot {
+  name Dot95
+  xpos -249
+  ypos 1828
+ }
+set N8af8fa0 [stack 0]
+push $N8af8fa0
+clone $C840cf00 {
+  xpos -197
+  ypos 1818
+  selected false
+ }
+ Dot {
+  name Dot96
+  xpos -163
+  ypos 1854
+ }
+ Merge2 {
+  inputs 2
+  name Merge48
+  xpos -283
+  ypos 1850
+ }
+ Dot {
+  name Dot97
+  xpos -249
+  ypos 1876
+ }
+set N8b0d080 [stack 0]
+push $N8b0d080
+clone $C840cf00 {
+  xpos -197
+  ypos 1866
+  selected false
+ }
+ Dot {
+  name Dot98
+  xpos -163
+  ypos 1902
+ }
+ Merge2 {
+  inputs 2
+  name Merge49
+  xpos -283
+  ypos 1898
+ }
+ Dot {
+  name Dot99
+  xpos -249
+  ypos 1924
+ }
+set N8b55690 [stack 0]
+push $N8b55690
+clone $C840cf00 {
+  xpos -197
+  ypos 1914
+  selected false
+ }
+ Dot {
+  name Dot100
+  xpos -163
+  ypos 1950
+ }
+ Merge2 {
+  inputs 2
+  name Merge50
+  xpos -283
+  ypos 1947
+ }
+set N8b6caa0 [stack 0]
+ Dot {
+  name Dot101
+  xpos -249
+  ypos 1972
+ }
+push $N8b55690
+push $N8b0d080
+push $N8af8fa0
+push $N8ae3070
+push $N8abce40
+push $N8a96c30
+push $N8a70a30
+push $N8a4a850
+push $N8a144a0
+push $N89fe400
+push $N89c3550
+push $N89b1ff0
+push $N898be30
+push $N89651f0
+push $N893f9b0
+push $N89197e0
+push $N88f3580
+push $N88bd440
+push $N88a7180
+push $N8880f70
+push $N85f8240
+push $N8834740
+push $N880ddb0
+push $N87d8590
+push $N87c2120
+push $N879bf30
+push $N8775d10
+push $N874fb30
+push $N87292d0
+push $N8703710
+push $N86dd4d0
+push $N86b72e0
+push $N8690ca0
+push $N866aa80
+push $N8644870
+push $N8609fd0
+push $N85f8650
+push $N85d2060
+push $N85abe20
+push $N8585c30
+push $N855f9f0
+push $N8539800
+push $N8513600
+push $N84ed180
+push $N84c72e0
+push $N84a0ed0
+push $N847ace0
+push $N8454a90
+push $N842e690
+ Switch {
+  inputs 50
+  which {{parent.I.main-1 i}}
+  name Switch1
+  xpos -1007
+  ypos 1968
+ }
+ Unpremult {
+  name Unpremult1
+  xpos -1007
+  ypos 2084
+ }
+ Dot {
+  name Dot106
+  xpos -973
+  ypos 2148
+ }
+set N8b6bd20 [stack 0]
+ Blur {
+  inputs 1+1
+  size {{"parent.B.main*(clamp (parent.A.main/3)*clamp (parent.I.main/3))" i}}
+  invert_mask true
+  name Blur2
+  xpos -1115
+  ypos 2139
+ }
+ Merge2 {
+  inputs 2
+  name Merge51
+  xpos -1115
+  ypos 2434
+ }
+push $N8b6bd20
+ Switch {
+  inputs 2
+  which {{"ceil (parent.B.main)" i}}
+  name Switch3
+  xpos -1007
+  ypos 2433
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy1
+  xpos -1007
+  ypos 2532
+ }
+ Output {
+  name Output1
+  xpos -1007
+  ypos 2631
+ }
+push $N8b6caa0
+ Viewer {
+  input_process false
+  name Viewer1
+  xpos -1414
+  ypos 2280
+ }
+end_group

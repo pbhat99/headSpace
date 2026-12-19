@@ -1,0 +1,1702 @@
+#! /mill3d/server/apps/FOUNDRY/linux-x86-64/Nuke10.0v6/libnuke-10.0.6.so -nx
+version 10.0 v6
+Gizmo {
+ inputs 3
+ tile_color 0xff9234ff
+ addUserKnob {20 EdgePremultRestore l A_RestoreEdgePremult}
+ addUserKnob {6 Unpremult_group l Unpremult t "Unpremult the image" +STARTLINE}
+ Unpremult_group true
+ addUserKnob {41 size l "size erode" T Erode3.size}
+ addUserKnob {41 growTexture l "Grow Texture" T ColourEdge4.growTexture}
+ addUserKnob {41 quality l Quality T ColourEdge4.quality}
+ addUserKnob {6 invert_matte_group l INVISIBLE +INVISIBLE +STARTLINE}
+ addUserKnob {26 edgeCorrection l "Edge Correction"}
+ addUserKnob {41 gain l multiply T ColorCorrect1.gain}
+ addUserKnob {41 gamma T ColorCorrect1.gamma}
+ addUserKnob {26 blur l "Blur Edge"}
+ addUserKnob {41 size_1 l amount T Blur1.size}
+ addUserKnob {41 extEdge l "external edge" T Group2.extEdge}
+ addUserKnob {41 intEdge l "internal edge" T Group2.intEdge}
+ addUserKnob {6 Premult_group l Premult t Premult +STARTLINE}
+ Premult_group true
+ addUserKnob {26 ""}
+ addUserKnob {26 Andreaperisano l "" +STARTLINE T "Restore Edge Premultiplication v1.1\n"}
+ addUserKnob {22 andrea l "Andrea Perisano" T "import os\nimport sys\n\ntry:\n    import subprocess\n    def _run(cmd, shell, wait):\n        opener = subprocess.Popen(cmd, shell=shell)\n        if wait:\n            opener.wait()\n        return opener.pid\nexcept ImportError:\n    import popen2\n    def _run(cmd, shell, wait):\n        opener = popen2.Popen3(cmd)\n        if wait:\n            opener.wait()\n        return opener.pid\n\ndef _open(url, wait=0):\n    if sys.platform == \"darwin\":\n        cmd = \[\"open\", url]\n    elif hasattr(os, \"startfile\"):\n        return os.startfile(url)\n    elif os.environ.has_key(\"KDE_FULL_SESSION\") or os.environ.has_key(\"KDE_MULTIHEAD\") or \\\n        os.environ.has_key(\"GNOME_DESKTOP_SESSION_ID\") or os.environ.has_key(\"GNOME_KEYRING_SOCKET\"):\n        cmd = \[\"xdg-open\", url]\n    else:\n        raise OSError, \"Desktop not supported.\"\n\n    return _run(cmd, 0, wait)\n\n_open('https://vimeo.com/user23521843')" +STARTLINE}
+}
+ Input {
+  inputs 0
+  name mask
+  label "\[value number]"
+  xpos -67
+  ypos -359
+  number 1
+ }
+ Constant {
+  inputs 0
+  color 1
+  name Constant1
+  xpos 148
+  ypos 146
+ }
+ Switch {
+  inputs 2
+  which {{"\[exists parent.input1]" x1776 1}}
+  name Switch1
+  xpos -67
+  ypos 169
+ }
+ Input {
+  inputs 0
+  name matte
+  xpos -499
+  ypos -674
+  number 2
+ }
+ Dot {
+  name Dot1
+  xpos -465
+  ypos -465
+ }
+set N9c52610 [stack 0]
+ Input {
+  inputs 0
+  name bg
+  xpos -720
+  ypos -675
+ }
+ Unpremult {
+  name Unpremult1
+  xpos -720
+  ypos -573
+  disable {{1-Unpremult_group}}
+ }
+set N9c5ba70 [stack 0]
+ Dot {
+  name Dot2
+  xpos -857
+  ypos -569
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy1
+  xpos -891
+  ypos -475
+  disable {{"1-\[exists parent.input0]"}}
+ }
+ Erode {
+  channels alpha
+  size 1
+  name Erode3
+  xpos -891
+  ypos -378
+ }
+set N9c76770 [stack 0]
+ Dot {
+  name Dot9
+  xpos -966
+  ypos -368
+ }
+ Group {
+  name Group2
+  help "V!ctor 1.5v3\nV_EdgeMatte\n©2012 Victor Perez. All rights reserved\nwww.victorperez.co.uk"
+  knobChanged "\ntk = nuke.thisKnob()\ntn = nuke.thisNode()\ng = nuke.thisNode().knob('gang').value()\neE = tn.knob('extEdge')\niE = tn.knob('intEdge')\nmC = nuke.toNode('maskCheckerInput').knob('inputChecker')\nmaskOn = nuke.toNode('maskChannel').knob('from0')\n\n#mask status on load\nif tn.knob('from0').value() == 'none':\n    pass\nelse:\n    lastMask = tn.knob('from0').value()\n\ntry:\n    dif\nexcept:\n    dif = 0\n\nif tk.name() == 'gang':\n    dif = eE.getValue()-iE.getValue()\n\nif g == True:\n    if tk.name() == 'extEdge':\n        iE.setValue(eE.getValue()-dif)\n    if tk.name() == 'intEdge':\n        eE.setValue(iE.getValue()+dif)\n\n# mask input on load default option\nif mC.getValue() == False:\n    try:\n        maskPresent\n    except:\n        maskPresent = 0\nif mC.getValue() == True:\n    try:\n        maskPresent\n    except:\n        lastMask = maskOn.value()\n        maskPresent = 1\n\n# mask auto set\nif mC.getValue() == True:\n    if maskPresent == 0:\n        try:\n            maskOn.setValue(lastMask)\n        except:\n            maskOn.setValue('rgba.alpha')\n        maskPresent = 1\n    else:\n        pass\nif mC.getValue() == False:\n    if maskPresent == 1:\n        lastMask = maskOn.value()\n        maskOn.setValue('none')\n        maskPresent = 0\n\n"
+  tile_color 0xcc804eff
+  selected true
+  xpos -1000
+  ypos -25
+  addUserKnob {20 V_EdgeMatte}
+  addUserKnob {41 from0_1 l "source channel" t "matte channel to find the edge" T sourceMatte.from0}
+  addUserKnob {4 edgeMode l mode t "part of the edge you want to work with, external, internal or both" M {"both sides" inner outter ""}}
+  addUserKnob {6 gang t "blocks the relation between the external and internal edge" -STARTLINE}
+  gang true
+  addUserKnob {7 extEdge l "external edge" t "pixels of external edge" R 0 50}
+  extEdge 1
+  addUserKnob {7 intEdge l "internal edge" t "pixels of internal edge" R 0 50}
+  intEdge 1
+  addUserKnob {7 hardness t "hardness of the edge"}
+  addUserKnob {26 preProcess l "@b;PreProcess"}
+  addUserKnob {26 hardMatteText l "hard matte" t "this option will convert the source matte on black (0) and white (1) values with no gradients" T ""}
+  addUserKnob {6 hardMatte l "" t "this option will convert the source matte on black (0) and white (1) values with no gradients" -STARTLINE}
+  addUserKnob {7 hardMatteCore l threshold t "relation between black (0) and white (1) to define the hard core matte" -STARTLINE}
+  hardMatteCore 0.5
+  addUserKnob {7 preblur t "applies a blur before to find the edges" R 0 100}
+  addUserKnob {7 centerOffset l "center offset" t "move the edge towards the exterior or interior offsetting the center of the edge (pre-erode)" R -50 50}
+  addUserKnob {4 filter l "  filter" t "pre-erode filter" -STARTLINE M {box blur "" "" "" ""}}
+  filter blur
+  addUserKnob {26 PostProcess l "@b;PostProcess"}
+  addUserKnob {41 erodeSize l "erode size" t "erodes/dilates the edge" T postErode.size}
+  addUserKnob {41 erodeBlur l "blur size" t "blurs the edge inside the dilate/erode operation" T postErode.blur}
+  addUserKnob {41 extraSize l "extra blur size" t "blurs the edge after the dilate/erode operation" T extraBlur.size}
+  addUserKnob {41 blurQuality l "blur quality" t "extra blur quality" T postErode.quality}
+  addUserKnob {26 space_01 l "" +STARTLINE T " "}
+  addUserKnob {26 maskText l mask t "mask channel" T ""}
+  addUserKnob {41 from0 l "" t "mask channel" -STARTLINE T maskChannel.from0}
+  addUserKnob {6 inject t "injects the mask into the mask.a channel" -STARTLINE}
+  addUserKnob {6 invert t "inverts the mask channel" -STARTLINE}
+  addUserKnob {6 fringe t "use the mask fringe (solarization) of the mask channel" -STARTLINE}
+  addUserKnob {7 mix t "mix with the original"}
+  mix 1
+  addUserKnob {52 knobChangedIntructions l knobChangedInstructions T "nuke.thisNode().knob('knobChanged').setValue('''\ntk = nuke.thisKnob()\ntn = nuke.thisNode()\ng = nuke.thisNode().knob('gang').value()\neE = tn.knob('extEdge')\niE = tn.knob('intEdge')\nmC = nuke.toNode('maskCheckerInput').knob('inputChecker')\nmaskOn = nuke.toNode('maskChannel').knob('from0')\n\n#mask status on load\nif tn.knob('from0').value() == 'none':\n    pass\nelse:\n    lastMask = tn.knob('from0').value()\n\ntry:\n    dif\nexcept:\n    dif = 0\n\nif tk.name() == 'gang':\n    dif = eE.getValue()-iE.getValue()\n\nif g == True:\n    if tk.name() == 'extEdge':\n        iE.setValue(eE.getValue()-dif)\n    if tk.name() == 'intEdge':\n        eE.setValue(iE.getValue()+dif)\n\n# mask input on load default option\nif mC.getValue() == False:\n    try:\n        maskPresent\n    except:\n        maskPresent = 0\nif mC.getValue() == True:\n    try:\n        maskPresent\n    except:\n        lastMask = maskOn.value()\n        maskPresent = 1\n\n# mask auto set\nif mC.getValue() == True:\n    if maskPresent == 0:\n        try:\n            maskOn.setValue(lastMask)\n        except:\n            maskOn.setValue('rgba.alpha')\n        maskPresent = 1\n    else:\n        pass\nif mC.getValue() == False:\n    if maskPresent == 1:\n        lastMask = maskOn.value()\n        maskOn.setValue('none')\n        maskPresent = 0\n\n''')" +STARTLINE}
+ }
+  Input {
+   inputs 0
+   name mask
+   xpos 1000
+   ypos -11
+   number 1
+  }
+set N9c96cc0 [stack 0]
+  Shuffle {
+   in alpha
+   out alpha
+   name alphaCheck
+   xpos 1000
+   ypos 61
+   disable {{parent.maskChannel.from0>0?0:1 i}}
+  }
+push $N9c96cc0
+  Dot {
+   name Dot6
+   xpos 1166
+   ypos -6
+  }
+  Dot {
+   name Dot3
+   xpos 1166
+   ypos 114
+  }
+  Copy {
+   inputs 2
+   to0 rgba.alpha
+   name maskChannel
+   xpos 1000
+   ypos 102
+   disable {{from0>0?0:1}}
+  }
+  Remove {
+   operation keep
+   channels alpha
+   name alphaOnly1
+   xpos 1000
+   ypos 174
+  }
+set N9cc1910 [stack 0]
+  Dot {
+   name Dot4
+   xpos 1166
+   ypos 186
+  }
+  Dot {
+   name Dot5
+   xpos 1166
+   ypos 1528
+  }
+push $N9cc1910
+  ColorLookup {
+   channels alpha
+   lut {master {curve L 0 x0.5 1 0}
+     red {}
+     green {}
+     blue {}
+     alpha {}}
+   name fringe
+   xpos 1000
+   ypos 1110
+   disable {{!parent.fringe i}}
+  }
+  Invert {
+   channels alpha
+   name invert
+   xpos 1000
+   ypos 1182
+   disable {{!parent.invert i}}
+  }
+  NoOp {
+   name maskCheckerInput
+   xpos 1000
+   ypos 1237
+   addUserKnob {20 User}
+   addUserKnob {6 inputChecker l "input checker" +STARTLINE}
+   inputChecker {{"\[exists parent.input1]" i}}
+   addUserKnob {3 inputCheckerInt}
+   inputCheckerInt {{"\[exists parent.input1]" i}}
+  }
+  Dot {
+   name Dot18
+   xpos 1034
+   ypos 1288
+  }
+  Input {
+   inputs 0
+   name source
+   xpos -96
+   ypos -142
+  }
+set N9cf8ec0 [stack 0]
+  Shuffle {
+   in alpha
+   out alpha
+   name ACheck
+   xpos -96
+   ypos -59
+  }
+push $N9cf8ec0
+  Dot {
+   name Dot9
+   xpos 104
+   ypos -137
+  }
+  Dot {
+   name Dot8
+   xpos 104
+   ypos 7
+  }
+  Copy {
+   inputs 2
+   from0 rgba.alpha
+   to0 rgba.alpha
+   name sourceMatte
+   xpos -96
+   ypos -5
+  }
+  Remove {
+   operation keep
+   channels alpha
+   name alphaOnly
+   xpos -96
+   ypos 54
+  }
+  Dot {
+   name Dot26
+   xpos -62
+   ypos 234
+  }
+set N9d2bf50 [stack 0]
+  Grade {
+   channels alpha
+   blackpoint {{parent.hardMatteCore i}}
+   whitepoint {{blackpoint i}}
+   white_clamp true
+   name hardEdge
+   xpos 48
+   ypos 222
+  }
+push $N9d2bf50
+  Dot {
+   name Dot28
+   xpos -62
+   ypos 301
+  }
+set N9d41aa0 [stack 0]
+  Switch {
+   inputs 2
+   which {{parent.hardMatte i}}
+   name hardEdgeSwitch
+   xpos 48
+   ypos 296
+  }
+  Blur {
+   channels alpha
+   size {{parent.preblur i}}
+   name preBlur
+   xpos 200
+   ypos 291
+  }
+  Dot {
+   name Dot21
+   xpos 369
+   ypos 301
+  }
+set N9d5bc70 [stack 0]
+  Erode {
+   channels alpha
+   size {{-parent.centerOffset i}}
+   name centerOffsetGaussian
+   xpos 335
+   ypos 342
+  }
+push $N9d5bc70
+  Dot {
+   name Dot20
+   xpos 527
+   ypos 301
+  }
+  FilterErode {
+   channels alpha
+   size {{-parent.centerOffset i}}
+   name FilterErodeBox
+   xpos 493
+   ypos 342
+  }
+  Dot {
+   name Dot22
+   xpos 527
+   ypos 421
+  }
+  Switch {
+   inputs 2
+   which {{parent.filter i}}
+   name centerFilter
+   xpos 335
+   ypos 416
+  }
+  Dot {
+   name Dot15
+   xpos 369
+   ypos 493
+  }
+set N9d8a9a0 [stack 0]
+  FilterErode {
+   channels alpha
+   size {{parent.extEdge<0?parent.extEdge:-parent.extEdge i}}
+   name externalEdge
+   xpos 445
+   ypos 485
+  }
+  Clamp {
+   channels alpha
+   name Clamp5
+   xpos 445
+   ypos 544
+  }
+  Blur {
+   channels alpha
+   size {{parent.externalEdge.size i}}
+   name Blur8
+   xpos 554
+   ypos 544
+  }
+  Dot {
+   name Dot17
+   xpos 881
+   ypos 552
+  }
+push $N9d8a9a0
+  Dot {
+   name Dot16
+   xpos 369
+   ypos 702
+  }
+  FilterErode {
+   channels alpha
+   size {{parent.intEdge<0?-parent.intEdge:parent.intEdge i}}
+   name internalEdge
+   xpos 449
+   ypos 694
+  }
+  Clamp {
+   channels alpha
+   name Clamp6
+   xpos 449
+   ypos 722
+  }
+  Invert {
+   channels alpha
+   name Invert2
+   xpos 449
+   ypos 750
+  }
+  Blur {
+   channels alpha
+   size {{parent.internalEdge.size i}}
+   name Blur1
+   xpos 449
+   ypos 778
+  }
+  Merge2 {
+   inputs 2
+   operation multiply
+   Achannels alpha
+   Bchannels alpha
+   output alpha
+   name Merge11
+   xpos 847
+   ypos 778
+  }
+push $N9d41aa0
+  Dot {
+   name Dot10
+   xpos -62
+   ypos 840
+  }
+set N9e032b0 [stack 0]
+  Shuffle {
+   alpha black
+   name Blank
+   xpos 680
+   ypos 837
+  }
+  Dissolve {
+   inputs 2
+   channels alpha
+   which {{((parent.intEdge<(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1)?(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1):parent.intEdge)>1?1:(parent.intEdge<(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1)?(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1):parent.intEdge))<0?0:((parent.intEdge<(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1)?(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1):parent.intEdge)>1?1:(parent.intEdge<(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1)?(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1):parent.intEdge)) i}}
+   name Dissolve1
+   xpos 847
+   ypos 832
+  }
+  Grade {
+   channels alpha
+   blackpoint {{parent.hardness>1?0.5:(parent.hardness<0?0:(parent.hardness>0?parent.hardness/2:0)) i}}
+   whitepoint {{parent.hardness<0?1:(parent.hardness<1?1-(parent.hardness/2):0.5) i}}
+   white_clamp true
+   name Grade1
+   xpos 847
+   ypos 868
+  }
+  Erode {
+   channels alpha
+   size 0
+   name postErode
+   xpos 847
+   ypos 906
+  }
+  Blur {
+   channels alpha
+   quality {{parent.postErode.quality}}
+   name extraBlur
+   xpos 847
+   ypos 954
+  }
+  Dot {
+   name Dot7
+   xpos 881
+   ypos 1002
+  }
+set N9e4d150 [stack 0]
+  Dot {
+   name Dot24
+   xpos 556
+   ypos 1002
+  }
+set N9e51c20 [stack 0]
+  Dot {
+   name Dot23
+   xpos 302
+   ypos 1002
+  }
+push $N9e032b0
+  Dot {
+   name Dot19
+   xpos -62
+   ypos 1067
+  }
+  Dot {
+   name Dot25
+   xpos 154
+   ypos 1067
+  }
+set N9e5fbd0 [stack 0]
+  Invert {
+   name Invert1
+   xpos 120
+   ypos 1110
+  }
+  Merge2 {
+   inputs 2
+   operation multiply
+   Achannels alpha
+   Bchannels alpha
+   output alpha
+   name externalEdgeSolo
+   xpos 268
+   ypos 1110
+  }
+  Dot {
+   name Dot11
+   xpos 302
+   ypos 1216
+  }
+push $N9e51c20
+push $N9e5fbd0
+  Dot {
+   name Dot27
+   xpos 412
+   ypos 1067
+  }
+  Merge2 {
+   inputs 2
+   operation multiply
+   Achannels alpha
+   Bchannels alpha
+   output alpha
+   name externalEdgeSolo1
+   xpos 522
+   ypos 1110
+  }
+push $N9e4d150
+  Switch {
+   inputs 3
+   which {{parent.edgeMode i}}
+   name SoloSwitch
+   xpos 847
+   ypos 1213
+  }
+  Merge2 {
+   inputs 2
+   operation multiply
+   Achannels alpha
+   Bchannels alpha
+   output alpha
+   name Merge12
+   xpos 847
+   ypos 1276
+   disable {{parent.maskChannel.from0>0?0:1 i}}
+  }
+  Shuffle {
+   red alpha
+   green alpha
+   blue alpha
+   name toRGBA
+   xpos 847
+   ypos 1341
+  }
+  Crop {
+   box {0 0 {input.format.w i} {input.format.h i}}
+   name Crop
+   xpos 847
+   ypos 1395
+  }
+push $N9cf8ec0
+  Dot {
+   name Dot1
+   xpos -206
+   ypos -137
+  }
+  Dot {
+   name Dot2
+   xpos -206
+   ypos 1456
+  }
+  Dissolve {
+   inputs 2
+   which {{parent.mix i}}
+   name mix
+   xpos 847
+   ypos 1444
+  }
+  Copy {
+   inputs 2
+   from0 rgba.alpha
+   to0 mask.a
+   name inject
+   xpos 847
+   ypos 1516
+   disable {{parent.maskChannel.from0>0?!parent.inject:1 i}}
+  }
+  Output {
+   name Output
+   xpos 847
+   ypos 1597
+  }
+ end_group
+ Dot {
+  name Dot6
+  xpos -966
+  ypos 106
+ }
+push $N9c52610
+ Dot {
+  name Dot4
+  xpos -465
+  ypos -132
+ }
+push $N9c76770
+push $N9c76770
+ Group {
+  inputs 2
+  name ColourEdge4
+  xpos -891
+  ypos -300
+  addUserKnob {20 User l ColourEdge}
+  addUserKnob {14 blurGrain l "Blur Grain" t "Preblur the image to smooth out grain if necessary" R 0 100}
+  addUserKnob {14 growTexture l "Grow Texture" t "Expands the texture out from pure white pixels in the matte.  Values can go above 100." R 0 100}
+  growTexture 20
+  addUserKnob {14 shrinkMatte l "Shrink Matte" t "Adjusts the point from which the texture grows.  Values are not constrained to +-20." R -20 20}
+  addUserKnob {7 alphaToWhite l "Alpha To White" t "Lifts the alpha to white" R 0 0.99999}
+  addUserKnob {4 quality l Quality M {fast better best "" ""}}
+  quality best
+  addUserKnob {26 "" -STARTLINE T "             "}
+  addUserKnob {6 invertMatte l "Invert Matte" -STARTLINE}
+  invertMatte {{1-invert_matte_group}}
+ }
+  Input {
+   inputs 0
+   name Mask
+   xpos 1025
+   ypos 42
+   number 1
+  }
+  Dot {
+   name Dot1
+   xpos 1059
+   ypos 177
+  }
+set N9f08390 [stack 0]
+  Dot {
+   name Dot2
+   xpos 949
+   ypos 177
+  }
+  Invert {
+   channels rgba
+   name Invert1
+   xpos 915
+   ypos 211
+  }
+push $N9f08390
+  Switch {
+   inputs 2
+   which {{invertMatte i}}
+   name Switch1
+   xpos 1025
+   ypos 211
+  }
+  Grade {
+   channels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   whitepoint {{1-alphaToWhite i}}
+   white_clamp true
+   name Grade1
+   xpos 1025
+   ypos 258
+  }
+  FilterErode {
+   channels rgba
+   size {{-shrinkMatte.w} {-shrinkMatte.h}}
+   name FilterErode1
+   xpos 1025
+   ypos 321
+  }
+  Grade {
+   channels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   whitepoint 0.99
+   black_clamp false
+   white_clamp true
+   name Grade6
+   xpos 1025
+   ypos 368
+  }
+set N9f41fd0 [stack 0]
+  Dot {
+   name Dot4
+   xpos 1059
+   ypos 932
+  }
+push $N9f41fd0
+  Input {
+   inputs 0
+   name RGB
+   xpos -317
+   ypos 108
+  }
+  Shuffle {
+   alpha white
+   name Shuffle1
+   xpos -317
+   ypos 279
+  }
+  Blur {
+   channels rgba
+   size {{blurGrain.w i} {blurGrain.h i}}
+   maskChannelMask -rgba.alpha
+   name Blur1
+   xpos -317
+   ypos 376
+  }
+set N9f6ae50 [stack 0]
+  Merge2 {
+   inputs 2
+   operation stencil
+   name Merge1
+   xpos -135
+   ypos 376
+  }
+  Dot {
+   name Dot3
+   xpos -101
+   ypos 423
+  }
+set N9f87c50 [stack 0]
+  Blur {
+   channels rgba
+   size {{growTexture.w i} {growTexture.h i}}
+   maskChannelMask -rgba.alpha
+   name Blur2
+   xpos -135
+   ypos 457
+  }
+set N9f8c720 [stack 0]
+  Unpremult {
+   name Unpremult1
+   xpos -135
+   ypos 504
+  }
+set N9f99f60 [stack 0]
+  Expression {
+   expr3 a==0?0:1
+   name Expression2
+   xpos -135
+   ypos 551
+  }
+  ColorCorrect {
+   name ColorCorrect1
+   xpos -135
+   ypos 598
+  }
+  Dot {
+   name Dot17
+   xpos -101
+   ypos 756
+  }
+set N9fc9d70 [stack 0]
+  Dot {
+   name Dot15
+   xpos -101
+   ypos 836
+  }
+set N9fce5f0 [stack 0]
+push $N9f87c50
+  Dot {
+   name Dot6
+   xpos 52
+   ypos 423
+  }
+set N9fd30d0 [stack 0]
+  Blur {
+   channels rgba
+   size {{growTexture.w*.5 i x1 72.7} {growTexture.h*.5 i x1 64.662}}
+   maskChannelMask -rgba.alpha
+   name Blur3
+   xpos 18
+   ypos 457
+  }
+  Unpremult {
+   name Unpremult2
+   xpos 18
+   ypos 504
+  }
+set N9fe52b0 [stack 0]
+  Expression {
+   expr3 a==0?0:1
+   name Expression1
+   xpos 18
+   ypos 551
+  }
+set N9fed800 [stack 0]
+  FilterErode {
+   channels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   size {{parent.Blur3.size.w/2 i} {parent.Blur3.size.h/2 i}}
+   filter quadratic
+   name FilterErode4
+   xpos 244
+   ypos 543
+  }
+  Premult {
+   name Premult6
+   xpos 244
+   ypos 606
+  }
+  Merge2 {
+   inputs 2
+   operation under
+   name Merge5
+   xpos 244
+   ypos 830
+  }
+push $N9fd30d0
+  Dot {
+   name Dot7
+   xpos 416
+   ypos 423
+  }
+set Na01f080 [stack 0]
+  Blur {
+   channels rgba
+   size {{growTexture.w*.25 i} {growTexture.h*.25 i}}
+   maskChannelMask -rgba.alpha
+   name Blur4
+   xpos 382
+   ypos 457
+  }
+  Unpremult {
+   name Unpremult3
+   xpos 382
+   ypos 504
+  }
+set Na0313c0 [stack 0]
+  Expression {
+   expr3 a==0?0:1
+   name Expression3
+   xpos 382
+   ypos 551
+  }
+set Na039760 [stack 0]
+  FilterErode {
+   channels alpha
+   size {{parent.Blur4.size.w/2 i} {parent.Blur4.size.h/2 i}}
+   filter quadratic
+   name FilterErode3
+   xpos 583
+   ypos 543
+  }
+  Premult {
+   name Premult5
+   xpos 583
+   ypos 606
+  }
+  Merge2 {
+   inputs 2
+   operation under
+   name Merge7
+   xpos 583
+   ypos 830
+  }
+push $Na01f080
+  Dot {
+   name Dot8
+   xpos 759
+   ypos 423
+  }
+  Blur {
+   channels rgba
+   size {{growTexture.w*.125 i} {growTexture.h*.125 i}}
+   maskChannelMask -rgba.alpha
+   name Blur5
+   xpos 725
+   ypos 457
+  }
+  Unpremult {
+   name Unpremult4
+   xpos 725
+   ypos 504
+  }
+set Na07d380 [stack 0]
+  Expression {
+   expr3 a==0?0:1
+   name Expression4
+   xpos 725
+   ypos 551
+  }
+set Na085510 [stack 0]
+  FilterErode {
+   channels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   size {{parent.Blur5.size.w/2 i} {parent.Blur5.size.h/2 i}}
+   filter quadratic
+   name FilterErode2
+   xpos 934
+   ypos 543
+  }
+  Premult {
+   name Premult1
+   xpos 934
+   ypos 606
+  }
+  Merge2 {
+   inputs 2
+   operation under
+   name Merge9
+   xpos 934
+   ypos 830
+  }
+  Dot {
+   name Dot18
+   xpos 968
+   ypos 877
+  }
+push $N9fc9d70
+push $N9fe52b0
+  Dot {
+   name Dot9
+   xpos -17
+   ypos 510
+  }
+  Dot {
+   name Dot10
+   xpos -17
+   ypos 646
+  }
+push $N9fed800
+  Dot {
+   name Dot20
+   xpos 52
+   ypos 598
+  }
+set Na0c5000 [stack 0]
+  Merge2 {
+   inputs 2
+   operation from
+   Achannels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   Bchannels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   output {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   name Merge2
+   xpos 18
+   ypos 632
+  }
+  Grade {
+   channels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   gamma 0.005
+   black_clamp false
+   name Grade2
+   xpos 18
+   ypos 695
+  }
+push $Na0c5000
+  Dot {
+   name Dot19
+   xpos 162
+   ypos 598
+  }
+  Merge2 {
+   inputs 2
+   operation stencil
+   name Merge11
+   xpos 128
+   ypos 703
+  }
+  Merge2 {
+   inputs 2
+   operation under
+   name Merge6
+   xpos 128
+   ypos 750
+  }
+push $Na0313c0
+  Dot {
+   name Dot11
+   xpos 347
+   ypos 510
+  }
+  Dot {
+   name Dot12
+   xpos 347
+   ypos 646
+  }
+push $Na039760
+  Dot {
+   name Dot21
+   xpos 416
+   ypos 598
+  }
+set Na116540 [stack 0]
+  Merge2 {
+   inputs 2
+   operation from
+   Achannels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   Bchannels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   output {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   name Merge3
+   xpos 382
+   ypos 632
+  }
+  Grade {
+   channels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   gamma 0.005
+   black_clamp false
+   name Grade3
+   xpos 382
+   ypos 695
+  }
+push $Na116540
+  Dot {
+   name Dot23
+   xpos 526
+   ypos 598
+  }
+  Merge2 {
+   inputs 2
+   operation stencil
+   name Merge12
+   xpos 492
+   ypos 703
+  }
+  Merge2 {
+   inputs 2
+   operation under
+   name Merge8
+   xpos 492
+   ypos 750
+  }
+push $Na07d380
+  Dot {
+   name Dot13
+   xpos 690
+   ypos 510
+  }
+  Dot {
+   name Dot14
+   xpos 690
+   ypos 646
+  }
+push $Na085510
+  Dot {
+   name Dot24
+   xpos 759
+   ypos 598
+  }
+set Na1680e0 [stack 0]
+  Merge2 {
+   inputs 2
+   operation from
+   Achannels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   Bchannels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   output {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   name Merge4
+   xpos 725
+   ypos 632
+  }
+  Grade {
+   channels {-rgba.red -rgba.green -rgba.blue rgba.alpha}
+   gamma 0.005
+   black_clamp false
+   name Grade4
+   xpos 725
+   ypos 695
+  }
+push $Na1680e0
+  Dot {
+   name Dot25
+   xpos 869
+   ypos 598
+  }
+  Merge2 {
+   inputs 2
+   operation stencil
+   name Merge13
+   xpos 835
+   ypos 703
+  }
+  Merge2 {
+   inputs 2
+   operation under
+   name Merge10
+   xpos 835
+   ypos 750
+  }
+  Dot {
+   name Dot22
+   xpos 869
+   ypos 797
+  }
+  Dot {
+   name Dot16
+   xpos -3
+   ypos 797
+  }
+push $N9fce5f0
+  Switch {
+   inputs 3
+   which {{quality}}
+   name Switch2
+   xpos -135
+   ypos 871
+  }
+push $N9f6ae50
+  Dot {
+   name Dot5
+   xpos -295
+   ypos 932
+  }
+  Keymix {
+   inputs 3
+   name Keymix1
+   xpos -135
+   ypos 918
+  }
+  Output {
+   name Output1
+   xpos -135
+   ypos 1032
+  }
+push $N9f8c720
+push $N9f99f60
+  Viewer {
+   inputs 2
+   input_process false
+   name Viewer1
+   xpos 282
+   ypos 332
+  }
+ end_group
+push $N9c5ba70
+ Merge2 {
+  inputs 2
+  operation copy
+  output rgb
+  name Merge31
+  xpos -720
+  ypos -300
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy2
+  xpos -720
+  ypos -142
+  disable {{"1-\[exists parent.input0]"}}
+ }
+set Na203450 [stack 0]
+ Dot {
+  name Dot7
+  xpos -857
+  ypos -132
+ }
+ Group {
+  name Group1
+  help "V!ctor 1.5v3\nV_EdgeMatte\n©2012 Victor Perez. All rights reserved\nwww.victorperez.co.uk"
+  knobChanged "\ntk = nuke.thisKnob()\ntn = nuke.thisNode()\ng = nuke.thisNode().knob('gang').value()\neE = tn.knob('extEdge')\niE = tn.knob('intEdge')\nmC = nuke.toNode('maskCheckerInput').knob('inputChecker')\nmaskOn = nuke.toNode('maskChannel').knob('from0')\n\n#mask status on load\nif tn.knob('from0').value() == 'none':\n    pass\nelse:\n    lastMask = tn.knob('from0').value()\n\ntry:\n    dif\nexcept:\n    dif = 0\n\nif tk.name() == 'gang':\n    dif = eE.getValue()-iE.getValue()\n\nif g == True:\n    if tk.name() == 'extEdge':\n        iE.setValue(eE.getValue()-dif)\n    if tk.name() == 'intEdge':\n        eE.setValue(iE.getValue()+dif)\n\n# mask input on load default option\nif mC.getValue() == False:\n    try:\n        maskPresent\n    except:\n        maskPresent = 0\nif mC.getValue() == True:\n    try:\n        maskPresent\n    except:\n        lastMask = maskOn.value()\n        maskPresent = 1\n\n# mask auto set\nif mC.getValue() == True:\n    if maskPresent == 0:\n        try:\n            maskOn.setValue(lastMask)\n        except:\n            maskOn.setValue('rgba.alpha')\n        maskPresent = 1\n    else:\n        pass\nif mC.getValue() == False:\n    if maskPresent == 1:\n        lastMask = maskOn.value()\n        maskOn.setValue('none')\n        maskPresent = 0\n\n"
+  tile_color 0xcc804eff
+  xpos -891
+  ypos -46
+  addUserKnob {20 V_EdgeMatte}
+  addUserKnob {41 from0_1 l "source channel" t "matte channel to find the edge" T sourceMatte.from0}
+  addUserKnob {4 edgeMode l mode t "part of the edge you want to work with, external, internal or both" M {"both sides" inner outter ""}}
+  edgeMode outter
+  addUserKnob {6 gang t "blocks the relation between the external and internal edge" -STARTLINE}
+  gang true
+  addUserKnob {7 extEdge l "external edge" t "pixels of external edge" R 0 50}
+  extEdge 20
+  addUserKnob {7 intEdge l "internal edge" t "pixels of internal edge" R 0 50}
+  intEdge 19.8
+  addUserKnob {7 hardness t "hardness of the edge"}
+  hardness 1
+  addUserKnob {26 preProcess l "@b;PreProcess"}
+  addUserKnob {26 hardMatteText l "hard matte" t "this option will convert the source matte on black (0) and white (1) values with no gradients" T ""}
+  addUserKnob {6 hardMatte l "" t "this option will convert the source matte on black (0) and white (1) values with no gradients" -STARTLINE}
+  addUserKnob {7 hardMatteCore l threshold t "relation between black (0) and white (1) to define the hard core matte" -STARTLINE}
+  hardMatteCore 0.5
+  addUserKnob {7 preblur t "applies a blur before to find the edges" R 0 100}
+  addUserKnob {7 centerOffset l "center offset" t "move the edge towards the exterior or interior offsetting the center of the edge (pre-erode)" R -50 50}
+  addUserKnob {4 filter l "  filter" t "pre-erode filter" -STARTLINE M {box blur "" "" "" ""}}
+  filter blur
+  addUserKnob {26 PostProcess l "@b;PostProcess"}
+  addUserKnob {41 erodeSize l "erode size" t "erodes/dilates the edge" T postErode.size}
+  addUserKnob {41 erodeBlur l "blur size" t "blurs the edge inside the dilate/erode operation" T postErode.blur}
+  addUserKnob {41 extraSize l "extra blur size" t "blurs the edge after the dilate/erode operation" T extraBlur.size}
+  addUserKnob {41 blurQuality l "blur quality" t "extra blur quality" T postErode.quality}
+  addUserKnob {26 space_01 l "" +STARTLINE T " "}
+  addUserKnob {26 maskText l mask t "mask channel" T ""}
+  addUserKnob {41 from0 l "" t "mask channel" -STARTLINE T maskChannel.from0}
+  addUserKnob {6 inject t "injects the mask into the mask.a channel" -STARTLINE}
+  addUserKnob {6 invert t "inverts the mask channel" -STARTLINE}
+  addUserKnob {6 fringe t "use the mask fringe (solarization) of the mask channel" -STARTLINE}
+  addUserKnob {7 mix t "mix with the original"}
+  mix 1
+  addUserKnob {52 knobChangedIntructions l knobChangedInstructions T "nuke.thisNode().knob('knobChanged').setValue('''\ntk = nuke.thisKnob()\ntn = nuke.thisNode()\ng = nuke.thisNode().knob('gang').value()\neE = tn.knob('extEdge')\niE = tn.knob('intEdge')\nmC = nuke.toNode('maskCheckerInput').knob('inputChecker')\nmaskOn = nuke.toNode('maskChannel').knob('from0')\n\n#mask status on load\nif tn.knob('from0').value() == 'none':\n    pass\nelse:\n    lastMask = tn.knob('from0').value()\n\ntry:\n    dif\nexcept:\n    dif = 0\n\nif tk.name() == 'gang':\n    dif = eE.getValue()-iE.getValue()\n\nif g == True:\n    if tk.name() == 'extEdge':\n        iE.setValue(eE.getValue()-dif)\n    if tk.name() == 'intEdge':\n        eE.setValue(iE.getValue()+dif)\n\n# mask input on load default option\nif mC.getValue() == False:\n    try:\n        maskPresent\n    except:\n        maskPresent = 0\nif mC.getValue() == True:\n    try:\n        maskPresent\n    except:\n        lastMask = maskOn.value()\n        maskPresent = 1\n\n# mask auto set\nif mC.getValue() == True:\n    if maskPresent == 0:\n        try:\n            maskOn.setValue(lastMask)\n        except:\n            maskOn.setValue('rgba.alpha')\n        maskPresent = 1\n    else:\n        pass\nif mC.getValue() == False:\n    if maskPresent == 1:\n        lastMask = maskOn.value()\n        maskOn.setValue('none')\n        maskPresent = 0\n\n''')" +STARTLINE}
+ }
+  Input {
+   inputs 0
+   name mask
+   xpos 1000
+   ypos -11
+   number 1
+  }
+set Na224360 [stack 0]
+  Shuffle {
+   in alpha
+   out alpha
+   name alphaCheck
+   xpos 1000
+   ypos 61
+   disable {{parent.maskChannel.from0>0?0:1 i}}
+  }
+push $Na224360
+  Dot {
+   name Dot6
+   xpos 1166
+   ypos -6
+  }
+  Dot {
+   name Dot3
+   xpos 1166
+   ypos 114
+  }
+  Copy {
+   inputs 2
+   to0 rgba.alpha
+   name maskChannel
+   xpos 1000
+   ypos 102
+   disable {{from0>0?0:1}}
+  }
+  Remove {
+   operation keep
+   channels alpha
+   name alphaOnly1
+   xpos 1000
+   ypos 174
+  }
+set Na24ef60 [stack 0]
+  Dot {
+   name Dot4
+   xpos 1166
+   ypos 186
+  }
+  Dot {
+   name Dot5
+   xpos 1166
+   ypos 1528
+  }
+push $Na24ef60
+  ColorLookup {
+   channels alpha
+   lut {master {curve L 0 x0.5 1 0}
+     red {}
+     green {}
+     blue {}
+     alpha {}}
+   name fringe
+   xpos 1000
+   ypos 1110
+   disable {{!parent.fringe i}}
+  }
+  Invert {
+   channels alpha
+   name invert
+   xpos 1000
+   ypos 1182
+   disable {{!parent.invert i}}
+  }
+  NoOp {
+   name maskCheckerInput
+   xpos 1000
+   ypos 1237
+   addUserKnob {20 User}
+   addUserKnob {6 inputChecker l "input checker" +STARTLINE}
+   inputChecker {{"\[exists parent.input1]" i}}
+   addUserKnob {3 inputCheckerInt}
+   inputCheckerInt {{"\[exists parent.input1]" i}}
+  }
+  Dot {
+   name Dot18
+   xpos 1034
+   ypos 1288
+  }
+  Input {
+   inputs 0
+   name source
+   xpos -96
+   ypos -142
+  }
+set Na286510 [stack 0]
+  Shuffle {
+   in alpha
+   out alpha
+   name ACheck
+   xpos -96
+   ypos -59
+  }
+push $Na286510
+  Dot {
+   name Dot9
+   xpos 104
+   ypos -137
+  }
+  Dot {
+   name Dot8
+   xpos 104
+   ypos 7
+  }
+  Copy {
+   inputs 2
+   from0 rgba.alpha
+   to0 rgba.alpha
+   name sourceMatte
+   xpos -96
+   ypos -5
+  }
+  Remove {
+   operation keep
+   channels alpha
+   name alphaOnly
+   xpos -96
+   ypos 54
+  }
+  Dot {
+   name Dot26
+   xpos -62
+   ypos 234
+  }
+set Na2b95b0 [stack 0]
+  Grade {
+   channels alpha
+   blackpoint {{parent.hardMatteCore i}}
+   whitepoint {{blackpoint i}}
+   white_clamp true
+   name hardEdge
+   xpos 48
+   ypos 222
+  }
+push $Na2b95b0
+  Dot {
+   name Dot28
+   xpos -62
+   ypos 301
+  }
+set Na2cf100 [stack 0]
+  Switch {
+   inputs 2
+   which {{parent.hardMatte i}}
+   name hardEdgeSwitch
+   xpos 48
+   ypos 296
+  }
+  Blur {
+   channels alpha
+   size {{parent.preblur i}}
+   name preBlur
+   xpos 200
+   ypos 291
+  }
+  Dot {
+   name Dot21
+   xpos 369
+   ypos 301
+  }
+set Na2e92d0 [stack 0]
+  Erode {
+   channels alpha
+   size {{-parent.centerOffset i}}
+   name centerOffsetGaussian
+   xpos 335
+   ypos 342
+  }
+push $Na2e92d0
+  Dot {
+   name Dot20
+   xpos 527
+   ypos 301
+  }
+  FilterErode {
+   channels alpha
+   size {{-parent.centerOffset i}}
+   name FilterErodeBox
+   xpos 493
+   ypos 342
+  }
+  Dot {
+   name Dot22
+   xpos 527
+   ypos 421
+  }
+  Switch {
+   inputs 2
+   which {{parent.filter i}}
+   name centerFilter
+   xpos 335
+   ypos 416
+  }
+  Dot {
+   name Dot15
+   xpos 369
+   ypos 493
+  }
+set Na318020 [stack 0]
+  FilterErode {
+   channels alpha
+   size {{parent.extEdge<0?parent.extEdge:-parent.extEdge i}}
+   name externalEdge
+   xpos 445
+   ypos 485
+  }
+  Clamp {
+   channels alpha
+   name Clamp5
+   xpos 445
+   ypos 544
+  }
+  Blur {
+   channels alpha
+   size {{parent.externalEdge.size i}}
+   name Blur8
+   xpos 554
+   ypos 544
+  }
+  Dot {
+   name Dot17
+   xpos 881
+   ypos 552
+  }
+push $Na318020
+  Dot {
+   name Dot16
+   xpos 369
+   ypos 702
+  }
+  FilterErode {
+   channels alpha
+   size {{parent.intEdge<0?-parent.intEdge:parent.intEdge i}}
+   name internalEdge
+   xpos 449
+   ypos 694
+  }
+  Clamp {
+   channels alpha
+   name Clamp6
+   xpos 449
+   ypos 722
+  }
+  Invert {
+   channels alpha
+   name Invert2
+   xpos 449
+   ypos 750
+  }
+  Blur {
+   channels alpha
+   size {{parent.internalEdge.size i}}
+   name Blur1
+   xpos 449
+   ypos 778
+  }
+  Merge2 {
+   inputs 2
+   operation multiply
+   Achannels alpha
+   Bchannels alpha
+   output alpha
+   name Merge11
+   xpos 847
+   ypos 778
+  }
+push $Na2cf100
+  Dot {
+   name Dot10
+   xpos -62
+   ypos 840
+  }
+set Na390920 [stack 0]
+  Shuffle {
+   alpha black
+   name Blank
+   xpos 680
+   ypos 837
+  }
+  Dissolve {
+   inputs 2
+   channels alpha
+   which {{((parent.intEdge<(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1)?(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1):parent.intEdge)>1?1:(parent.intEdge<(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1)?(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1):parent.intEdge))<0?0:((parent.intEdge<(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1)?(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1):parent.intEdge)>1?1:(parent.intEdge<(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1)?(parent.extEdge<1?(parent.extEdge>0?parent.extEdge:0):1):parent.intEdge)) i}}
+   name Dissolve1
+   xpos 847
+   ypos 832
+  }
+  Grade {
+   channels alpha
+   blackpoint {{parent.hardness>1?0.5:(parent.hardness<0?0:(parent.hardness>0?parent.hardness/2:0)) i}}
+   whitepoint {{parent.hardness<0?1:(parent.hardness<1?1-(parent.hardness/2):0.5) i}}
+   white_clamp true
+   name Grade1
+   xpos 847
+   ypos 868
+  }
+  Erode {
+   channels alpha
+   size 0
+   name postErode
+   xpos 847
+   ypos 906
+  }
+  Blur {
+   channels alpha
+   quality {{parent.postErode.quality}}
+   name extraBlur
+   xpos 847
+   ypos 954
+  }
+  Dot {
+   name Dot7
+   xpos 881
+   ypos 1002
+  }
+set Na3da7d0 [stack 0]
+  Dot {
+   name Dot24
+   xpos 556
+   ypos 1002
+  }
+set Na3df2a0 [stack 0]
+  Dot {
+   name Dot23
+   xpos 302
+   ypos 1002
+  }
+push $Na390920
+  Dot {
+   name Dot19
+   xpos -62
+   ypos 1067
+  }
+  Dot {
+   name Dot25
+   xpos 154
+   ypos 1067
+  }
+set Na3ed250 [stack 0]
+  Invert {
+   name Invert1
+   xpos 120
+   ypos 1110
+  }
+  Merge2 {
+   inputs 2
+   operation multiply
+   Achannels alpha
+   Bchannels alpha
+   output alpha
+   name externalEdgeSolo
+   xpos 268
+   ypos 1110
+  }
+  Dot {
+   name Dot11
+   xpos 302
+   ypos 1216
+  }
+push $Na3df2a0
+push $Na3ed250
+  Dot {
+   name Dot27
+   xpos 412
+   ypos 1067
+  }
+  Merge2 {
+   inputs 2
+   operation multiply
+   Achannels alpha
+   Bchannels alpha
+   output alpha
+   name externalEdgeSolo1
+   xpos 522
+   ypos 1110
+  }
+push $Na3da7d0
+  Switch {
+   inputs 3
+   which {{parent.edgeMode i}}
+   name SoloSwitch
+   xpos 847
+   ypos 1213
+  }
+  Merge2 {
+   inputs 2
+   operation multiply
+   Achannels alpha
+   Bchannels alpha
+   output alpha
+   name Merge12
+   xpos 847
+   ypos 1276
+   disable {{parent.maskChannel.from0>0?0:1 i}}
+  }
+  Shuffle {
+   red alpha
+   green alpha
+   blue alpha
+   name toRGBA
+   xpos 847
+   ypos 1341
+  }
+  Crop {
+   box {0 0 {input.format.w i} {input.format.h i}}
+   name Crop
+   xpos 847
+   ypos 1395
+  }
+push $Na286510
+  Dot {
+   name Dot1
+   xpos -206
+   ypos -137
+  }
+  Dot {
+   name Dot2
+   xpos -206
+   ypos 1456
+  }
+  Dissolve {
+   inputs 2
+   which {{parent.mix i}}
+   name mix
+   xpos 847
+   ypos 1444
+  }
+  Copy {
+   inputs 2
+   from0 rgba.alpha
+   to0 mask.a
+   name inject
+   xpos 847
+   ypos 1516
+   disable {{parent.maskChannel.from0>0?!parent.inject:1 i}}
+  }
+  Output {
+   name Output
+   xpos 847
+   ypos 1597
+  }
+ end_group
+set Na215c40 [stack 0]
+ Dot {
+  name Dot5
+  xpos -857
+  ypos 36
+ }
+push $Na203450
+ ColorCorrect {
+  inputs 1+1
+  channels rgba
+  name ColorCorrect1
+  xpos -720
+  ypos 32
+  disable {{"1-\[exists parent.input0]"}}
+ }
+ Blur {
+  inputs 1+1
+  size 1
+  name Blur1
+  xpos -720
+  ypos 96
+ }
+ Premult {
+  name Premult1
+  xpos -720
+  ypos 169
+  disable {{1-Premult_group}}
+ }
+push $N9c5ba70
+ Dot {
+  name Dot3
+  xpos -319
+  ypos -569
+ }
+ Premult {
+  name Premult2
+  xpos -353
+  ypos -470
+  disable {{1-Premult_group}}
+ }
+ Merge2 {
+  inputs 2+1
+  operation copy
+  bbox B
+  name Merge1
+  xpos -353
+  ypos 169
+ }
+ Output {
+  name Output1
+  xpos -353
+  ypos 326
+ }
+push $Na215c40
+ Viewer {
+  frame_range 1000-1039
+  colour_sample_bbox {-0.5458984375 0.1728515625 -0.544921875 0.173828125}
+  samplepoints {{-0.5458984375 0.1728515625}
+    }
+  name Viewer1
+  xpos -926
+  ypos 161
+ }
+end_group

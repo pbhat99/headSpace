@@ -1,0 +1,6 @@
+import nuke
+def nodePresetsStartup():
+  nuke.setUserPreset("Merge2", "RGB Plus", {'Achannels': 'rgb', 'output': 'rgb', 'operation': 'plus', 'Bchannels': 'rgb', 'selected': 'true'})
+  nuke.setUserPreset("Write", "Millview 422HQ 25fps", {'out_colorspace': 'MillView', 'mov.mov64_bitrate': '20000', 'checkHashOnRead': 'false', 'version': '6', 'file_type': 'mov', 'selected': 'true', 'mov.mov64_codec': 'apch', 'channels': 'rgba', 'mov.mov64_format': 'mov (QuickTime / MOV)', 'colorspace': 'MillView', 'file': '/jobs/ads/sky_sports_take_seat_J119053/STY/sh036/n_036_BLR/precomps/STY_sh036_precomp_v006/STY_sh036_precomp_v006.mov'})
+  nuke.setUserPreset("Write", "auto_MOV", {'mov.mov64_bitrate': '20000', 'checkHashOnRead': 'false', 'file_type': 'mov', 'colorspace': 'MillView', 'mov.mov64_codec': 'apch', 'channels': 'rgba', 'mov.mov64_format': 'mov (QuickTime / MOV)', 'selected': 'true', 'file': '[join [lrange [split [knob [topnode].file] "."] 0 end-2] "."].mov'})
+  nuke.setUserPreset("Write", "exrSuffix", {'exr.metadata': 'all metadata', 'selected': 'true', 'file_type': 'exr', 'colorspace': 'MillView', 'label': '[value file]', 'channels': 'rgba', 'exr.first_part': 'none', 'file': '[lrange [split [knob [topnode].file] "."] 0 0]_whiteBG.1001.exr'})

@@ -1,0 +1,97 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+ColorWheel {
+inputs 0
+gamma 0.45
+name ColorWheel1
+selected true
+xpos -635
+ypos -108
+}
+Saturation {
+saturation 0
+name Saturation1
+selected true
+xpos -635
+ypos -17
+}
+Card2 {
+inputs 0
+orientation ZX
+rows 5
+columns 5
+translate {-213.4755096 134.9989929 177.6586914}
+rotate {0 29.6927721 0}
+scaling {0.07906132936 1.46329844 0.1102356613}
+uniform_scale 5000
+control_points {3 3 3 6 
+
+1 {-0.5 -0.5 0} 0 {0.1666666865 0 0} 0 {0 0 0} 0 {0 0.1666666865 0} 0 {0 0 0} 0 {0 0 0} 
+1 {0 -0.5 0} 0 {0.1666666716 0 0} 0 {-0.1666666716 0 0} 0 {0 0.1666666865 0} 0 {0 0 0} 0 {0.5 0 0} 
+1 {0.5 -0.5 0} 0 {0 0 0} 0 {-0.1666666865 0 0} 0 {0 0.1666666865 0} 0 {0 0 0} 0 {1 0 0} 
+1 {-0.5 0 0} 0 {0.1666666865 0 0} 0 {0 0 0} 0 {0 0.1666666716 0} 0 {0 -0.1666666716 0} 0 {0 0.5 0} 
+1 {0 0 0} 0 {0.1666666716 0 0} 0 {-0.1666666716 0 0} 0 {0 0.1666666716 0} 0 {0 -0.1666666716 0} 0 {0.5 0.5 0} 
+1 {0.5 0 0} 0 {0 0 0} 0 {-0.1666666865 0 0} 0 {0 0.1666666716 0} 0 {0 -0.1666666716 0} 0 {1 0.5 0} 
+1 {-0.5 0.5 0} 0 {0.1666666865 0 0} 0 {0 0 0} 0 {0 0 0} 0 {0 -0.1666666865 0} 0 {0 1 0} 
+1 {0 0.5 0} 0 {0.1666666716 0 0} 0 {-0.1666666716 0 0} 0 {0 0 0} 0 {0 -0.1666666865 0} 0 {0.5 1 0} 
+1 {0.5 0.5 0} 0 {0 0 0} 0 {-0.1666666865 0 0} 0 {0 0 0} 0 {0 -0.1666666865 0} 0 {1 1 0} }
+name Card1
+selected true
+xpos -533
+ypos 58
+}
+push 0
+ParticleEmitter {
+inputs 3
+start_frame 800
+emit_from faces
+rate {{curve x1030 125 x1060 55}}
+lifetime 9
+velocity -1
+velocity_variation 1
+size {{curve x1030 1.5 x1060 0.5}}
+size_variation 1
+name ParticleEmitter2
+selected true
+xpos -635
+ypos 58
+}
+ParticleDirectionalForce {
+strength {5 -12 3}
+name ParticleDirectionalForce2
+selected true
+xpos -635
+ypos 108
+}
+ParticleTurbulence {
+strength {25 0 25}
+scale {5 5 5}
+name ParticleTurbulence2
+selected true
+xpos -635
+ypos 160
+}
+push 0
+ScanlineRender {
+inputs 3
+conservative_shader_sampling false
+shutteroffset centred
+motion_vectors_type distance
+name ScanlineRender2
+selected true
+xpos -635
+ypos 234
+}
+VectorBlur2 {
+uv forward
+blur_type uniform
+scale 0.35
+soft_lines true
+blur_inside false
+normalize false
+name VectorBlur2_2
+selected true
+xpos -635
+ypos 289
+}

@@ -1,0 +1,660 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+push 0
+Group {
+ inputs 2
+ name M_MERGE_FIXED1
+ tile_color 0x1f00ffff
+ note_font_size 15
+ note_font_color 0xffffffff
+ selected true
+ xpos -7190
+ ypos 662
+ addUserKnob {20 User l "MILL MERGE"}
+ addUserKnob {4 mergespace l "Merge space" M {Log Linear}}
+ mergespace Linear
+ addUserKnob {41 bbox_1 l "set bbox to " T Merge4.bbox}
+ addUserKnob {7 mix l Mix}
+ mix 1
+ addUserKnob {26 ""}
+ addUserKnob {26 text0 l "" +STARTLINE T "<b><font color='#3399ff'>EDGE SOFTEN"}
+ addUserKnob {7 edgeblur l Amount R 0 10}
+ edgeblur 2.3
+ addUserKnob {26 ""}
+ addUserKnob {26 text1 l "" +STARTLINE T "<b><font color='#3399ff'>LIGHT WRAP"}
+ addUserKnob {7 lwAmount l Amount}
+ lwAmount 1
+ addUserKnob {7 lwTolerance l Tolerance}
+ lwTolerance 1
+ addUserKnob {26 text1_1 l "" +STARTLINE T "<b><font color='#808080'>Wrap 01"}
+ addUserKnob {4 lwFalloff l Falloff M {Linear Exponential Cubic ""}}
+ lwFalloff Exponential
+ addUserKnob {7 lwsize l Size R 0 5}
+ lwsize 15
+ addUserKnob {7 lwGain l Gain}
+ lwGain 0.325
+ addUserKnob {26 text l "" +STARTLINE T "<b><font color='#808080'>Wrap 02\n"}
+ addUserKnob {4 lwFalloff2 l Falloff M {Linear Exponential Cubic}}
+ lwFalloff2 Exponential
+ addUserKnob {7 lwSize2 l Size R 0 5}
+ lwSize2 500
+ addUserKnob {7 lwGain2 l Gain}
+ lwGain2 0.13
+ addUserKnob {26 ""}
+ addUserKnob {26 TEXT2 l "" +STARTLINE T "<b><font color='#3399ff'>COLOR WRAP"}
+ addUserKnob {7 cwAmount l Amount}
+ cwAmount 1
+ addUserKnob {7 cwSize l Size}
+ cwSize 20
+ addUserKnob {7 cwSat l Saturation}
+ cwSat 1
+ addUserKnob {7 cwGain l Gain R 0 2}
+ cwGain 0.54
+ addUserKnob {26 ""}
+}
+ BackdropNode {
+  inputs 0
+  name BackdropNode1
+  tile_color 0x3f4c3301
+  label "LIGHT WRAP"
+  note_font_size 50
+  note_font_color 0xffffffff
+  xpos -541
+  ypos 365
+  bdwidth 1303
+  bdheight 570
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode2
+  tile_color 0x3f4c3301
+  label "HUE WRAP"
+  note_font_size 50
+  note_font_color 0xffffffff
+  xpos -1313
+  ypos 364
+  bdwidth 647
+  bdheight 572
+ }
+ Input {
+  inputs 0
+  name Mask
+  xpos -1250
+  ypos 40
+  number 2
+ }
+ Input {
+  inputs 0
+  name A
+  xpos -1030
+  ypos -13
+  number 1
+ }
+ EdgeBlur {
+  channels rgba
+  size {{parent.edgeblur}}
+  name EdgeBlur1
+  xpos -1030
+  ypos 52
+ }
+ Dot {
+  name Dot1
+  xpos -996
+  ypos 144
+ }
+set N9a043c80 [stack 0]
+ Dot {
+  name Dot17
+  xpos 874
+  ypos 144
+ }
+set N399d7d50 [stack 0]
+push $N399d7d50
+ Input {
+  inputs 0
+  name B
+  xpos 1060
+  ypos 30
+ }
+set N399dc610 [stack 0]
+ ShuffleCopy {
+  inputs 2
+  name copyAlpha
+  xpos 1060
+  ypos 140
+ }
+ Premult {
+  invert true
+  name Premult1
+  xpos 1060
+  ypos 240
+ }
+set N398dede0 [stack 0]
+ Dot {
+  name Dot28
+  xpos 1094
+  ypos 394
+ }
+set N398eaec0 [stack 0]
+ Merge2 {
+  inputs 2
+  bbox B
+  name Merge4
+  xpos 840
+  ypos 390
+ }
+ Dot {
+  name Dot18
+  xpos 874
+  ypos 1744
+ }
+push $N9a043c80
+ Unpremult {
+  name Unpremult1
+  xpos -1030
+  ypos 240
+ }
+set N399eb6e0 [stack 0]
+ Dot {
+  name Dot9
+  xpos -1436
+  ypos 244
+ }
+ Dot {
+  name Dot8
+  xpos -1436
+  ypos 1294
+ }
+push $N398dede0
+ Dot {
+  name Dot2
+  xpos -6
+  ypos 244
+ }
+set N399fc6d0 [stack 0]
+ Unpremult {
+  invert true
+  name Unpremult2
+  xpos -40
+  ypos 440
+ }
+ Expression {
+  temp_name0 T
+  temp_expr0 parent.lwTolerance
+  temp_name1 luminance
+  temp_expr1 "0.2126*r + 0.7152*g + 0.0722*b"
+  expr0 luminance>T?r:0
+  expr1 luminance>T?g:0
+  expr2 luminance>T?b:0
+  name Expression1
+  xpos -40
+  ypos 490
+ }
+ Premult {
+  invert true
+  name Premult3
+  xpos -40
+  ypos 540
+ }
+ Invert {
+  channels alpha
+  name Invert1
+  xpos -40
+  ypos 584
+ }
+set Ne3025100 [stack 0]
+ Dot {
+  name Dot15
+  xpos 104
+  ypos 594
+ }
+ Blur {
+  channels rgba
+  size {{parent.Blur7.size/(parent.lwFalloff2+1)}}
+  filter quadratic
+  name Blur6
+  xpos 70
+  ypos 640
+ }
+set Ne3034d10 [stack 0]
+ Grade {
+  multiply {{parent.lwGain2}}
+  name Grade6
+  xpos 70
+  ypos 690
+ }
+push $Ne3034d10
+ Blur {
+  channels rgba
+  size {{parent.Blur8.size/(parent.lwFalloff2+1)}}
+  filter quadratic
+  name Blur7
+  xpos 180
+  ypos 640
+ }
+set N398a7ad0 [stack 0]
+ Grade {
+  multiply {{clamp(parent.lwGain2-.1,0,100)}}
+  name Grade7
+  xpos 180
+  ypos 690
+ }
+ Dot {
+  name Dot11
+  xpos 214
+  ypos 744
+ }
+push $N398a7ad0
+ Blur {
+  channels rgba
+  size {{parent.Blur9.size/(parent.lwFalloff2+1)}}
+  filter quadratic
+  name Blur8
+  xpos 290
+  ypos 640
+ }
+set N11c6be30 [stack 0]
+ Grade {
+  multiply {{clamp(parent.lwGain2-.2,0,100)}}
+  name Grade8
+  xpos 290
+  ypos 690
+ }
+ Dot {
+  name Dot12
+  xpos 324
+  ypos 744
+ }
+push 0
+push $N11c6be30
+ Blur {
+  channels rgba
+  size {{parent.Blur10.size/(parent.lwFalloff2+1)}}
+  filter quadratic
+  name Blur9
+  xpos 400
+  ypos 640
+ }
+set Ne3fd2130 [stack 0]
+ Grade {
+  multiply {{clamp(parent.lwGain2-.4,0,100)}}
+  name Grade9
+  xpos 400
+  ypos 690
+ }
+ Dot {
+  name Dot13
+  xpos 434
+  ypos 744
+ }
+push $Ne3fd2130
+ Blur {
+  channels rgba
+  size {{parent.lwSize2}}
+  filter quadratic
+  name Blur10
+  xpos 510
+  ypos 640
+ }
+ Grade {
+  white 0
+  multiply {{clamp(parent.lwGain2-.8,0,100)}}
+  name Grade10
+  xpos 510
+  ypos 690
+ }
+ Dot {
+  name Dot14
+  xpos 544
+  ypos 794
+ }
+ Merge2 {
+  inputs 5+1
+  name Merge3
+  xpos 70
+  ypos 790
+ }
+ Dot {
+  name Dot16
+  xpos 104
+  ypos 1044
+ }
+push 0
+push $Ne3025100
+ Blur {
+  channels rgba
+  size {{parent.Blur2.size/(parent.lwFalloff+1)}}
+  filter quadratic
+  name Blur1
+  xpos -40
+  ypos 640
+ }
+set Na0adb3e0 [stack 0]
+ Grade {
+  multiply {{parent.lwGain}}
+  name Grade1
+  xpos -40
+  ypos 690
+ }
+push $Na0adb3e0
+ Blur {
+  channels rgba
+  size {{parent.Blur3.size/(parent.lwFalloff+1)}}
+  filter quadratic
+  name Blur2
+  xpos -150
+  ypos 640
+ }
+set Na0ef8b90 [stack 0]
+ Grade {
+  multiply {{clamp(parent.lwGain-.1,0,100)}}
+  name Grade2
+  xpos -150
+  ypos 690
+ }
+ Dot {
+  name Dot5
+  xpos -116
+  ypos 744
+ }
+push $Na0ef8b90
+ Blur {
+  channels rgba
+  size {{parent.Blur4.size/(parent.lwFalloff+1)}}
+  filter quadratic
+  name Blur3
+  xpos -260
+  ypos 640
+ }
+set Na0f1a8a0 [stack 0]
+ Grade {
+  multiply {{clamp(parent.lwGain-.2,0,100)}}
+  name Grade3
+  xpos -260
+  ypos 690
+ }
+ Dot {
+  name Dot4
+  xpos -226
+  ypos 744
+ }
+push 0
+push $Na0f1a8a0
+ Blur {
+  channels rgba
+  size {{parent.Blur5.size/(parent.lwFalloff+1)}}
+  filter quadratic
+  name Blur4
+  xpos -370
+  ypos 640
+ }
+set Na06857c0 [stack 0]
+ Grade {
+  multiply {{clamp(parent.lwGain-.4,0,100)}}
+  name Grade4
+  xpos -370
+  ypos 690
+ }
+ Dot {
+  name Dot3
+  xpos -336
+  ypos 744
+ }
+push $Na06857c0
+ Blur {
+  channels rgba
+  size {{parent.lwsize}}
+  filter quadratic
+  name Blur5
+  xpos -480
+  ypos 640
+ }
+ Grade {
+  white 0
+  multiply {{clamp(parent.lwGain-.8,0,100)}}
+  name Grade5
+  xpos -480
+  ypos 690
+ }
+ Dot {
+  name Dot6
+  xpos -446
+  ypos 794
+ }
+ Merge2 {
+  inputs 5+1
+  name Merge1
+  xpos -40
+  ypos 790
+ }
+ Dot {
+  name Dot7
+  xpos -6
+  ypos 1044
+ }
+push $N399fc6d0
+ Dot {
+  name Dot24
+  xpos -886
+  ypos 244
+ }
+ Saturation {
+  saturation {{cwSat}}
+  name Saturation1
+  xpos -920
+  ypos 490
+ }
+ Blur {
+  channels rgba
+  size {{parent.cwSize}}
+  name Blur11
+  xpos -920
+  ypos 540
+ }
+set N395fb2f0 [stack 0]
+ Dot {
+  name Dot20
+  xpos -776
+  ypos 544
+ }
+ Dot {
+  name Dot23
+  xpos -776
+  ypos 794
+ }
+set N394c9de0 [stack 0]
+ Dot {
+  name Dot27
+  xpos -776
+  ypos 844
+ }
+push $N394c9de0
+push $N399eb6e0
+ Dot {
+  name Dot19
+  xpos -996
+  ypos 544
+ }
+set N394d2f40 [stack 0]
+ Dot {
+  name Dot21
+  xpos -1106
+  ypos 544
+ }
+ Dot {
+  name Dot22
+  xpos -1106
+  ypos 794
+ }
+set N394dc0a0 [stack 0]
+push $N395fb2f0
+ Colorspace {
+  colorspace_out HSV
+  name Colorspace2
+  xpos -920
+  ypos 590
+ }
+ Dot {
+  name Dot25
+  xpos -886
+  ypos 694
+ }
+push $N394d2f40
+ Colorspace {
+  colorspace_out HSV
+  name Colorspace1
+  xpos -1030
+  ypos 590
+ }
+ ShuffleCopy {
+  inputs 2
+  red red
+  green green
+  name ShuffleCopy2
+  xpos -1030
+  ypos 690
+ }
+ Colorspace {
+  colorspace_in HSV
+  name Colorspace3
+  xpos -1030
+  ypos 740
+ }
+ Keymix {
+  inputs 3
+  name Keymix1
+  xpos -1030
+  ypos 784
+ }
+ Grade {
+  inputs 1+1
+  white {{parent.cwGain}}
+  invert_mask true
+  name Grade11
+  xpos -1030
+  ypos 840
+ }
+push $N394dc0a0
+ Dot {
+  name Dot26
+  xpos -1106
+  ypos 894
+ }
+ Dissolve {
+  inputs 2
+  which {{parent.cwAmount}}
+  name Dissolve1
+  xpos -1030
+  ypos 884
+ }
+ Merge2 {
+  inputs 3+1
+  operation plus
+  Achannels {rgba.red rgba.green rgba.blue -rgba.alpha}
+  mix {{parent.lwAmount}}
+  name Merge2
+  xpos -1030
+  ypos 1040
+ }
+ ShuffleCopy {
+  inputs 2
+  name ShuffleCopy1
+  xpos -1030
+  ypos 1290
+ }
+ PLogLin {
+  operation "lin to log"
+  unpremult -rgba.alpha
+  name PLogLin1
+  xpos -1030
+  ypos 1440
+  disable {{parent.mergespace}}
+ }
+ Premult {
+  name Premult2
+  xpos -1030
+  ypos 1540
+ }
+ Dot {
+  name Dot10
+  xpos -996
+  ypos 1594
+ }
+push $N398eaec0
+ Unpremult {
+  invert true
+  name Unpremult3
+  xpos 1060
+  ypos 1390
+  disable {{parent.mergespace}}
+ }
+ PLogLin {
+  operation "lin to log"
+  invert_unpremult true
+  name PLogLin2
+  xpos 1060
+  ypos 1440
+  disable {{parent.mergespace}}
+ }
+ Premult {
+  invert true
+  name Premult4
+  xpos 1060
+  ypos 1490
+  disable {{parent.mergespace}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  Achannels {rgba.red rgba.green rgba.blue -rgba.alpha}
+  name Plus
+  xpos 1060
+  ypos 1590
+ }
+ CopyBBox {
+  inputs 2
+  name CopyBBox1
+  xpos 1060
+  ypos 1740
+ }
+ PLogLin {
+  name PLogLin3
+  xpos 1060
+  ypos 1840
+  disable {{parent.mergespace}}
+ }
+push $N399dc610
+ Dot {
+  name Dot30
+  xpos 1204
+  ypos 144
+ }
+ Dot {
+  name Dot29
+  xpos 1204
+  ypos 1944
+ }
+ Dissolve {
+  inputs 2
+  which {{parent.mix x88 0}}
+  name Dissolve2
+  xpos 1060
+  ypos 1934
+ }
+set N9ae325c0 [stack 0]
+ Output {
+  name Output1
+  xpos 1060
+  ypos 2041
+ }
+push $N9ae325c0
+ Viewer {
+  frame_range 1-86
+  rgb_only true
+  viewerProcess "MillView (default)"
+  name Viewer1
+  xpos 1297
+  ypos 325
+ }
+end_group

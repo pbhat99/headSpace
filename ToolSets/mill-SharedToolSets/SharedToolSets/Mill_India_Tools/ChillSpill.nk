@@ -1,0 +1,1078 @@
+#! /mill3d/server/apps/FOUNDRY/linux-x86-64/Nuke10.0v6/libnuke-10.0.6.so -nx
+version 10.0 v6
+Gizmo {
+ inputs 3
+ tile_color 0x87878fff
+ label "\[value screentype] | \[value demethod]"
+ addUserKnob {20 Controls}
+ addUserKnob {6 colourpick_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {4 screentype l "screen type" t "Selects the screentype, works even for red :)" M {R G B ""}}
+ screentype G
+ addUserKnob {4 linlog l "process in" t "Changes the processing colourspace to lin or log. \n\nCaution: in log, some operations (like luma restore and background replacement method) may not behave as expected" -STARTLINE M {lin log "" ""}}
+ addUserKnob {4 despillalg l algorithm t "Selects the despill algorithm. Average works best most of the time, max can tackle some weird hue shifts (e.g. with yellow colour turning orange on a greenscreen). Min rarely gives a good result, but better having than needing :)\n\nIf you want to limit the screen by only one channel, use the 'weight'-slider at either 0 or 1\nOn a greenscreen, all left will be red and all right will be blue; just thing in simple directions outgoing from RGB :)" M {average max min Keylight}}
+ addUserKnob {7 avgweight l weight t "Weights the two replacement channels in the average operation (making it essentially not average anymore).\nCan be used to limit by only one channel by setting it to 0 or 1.\nFor Keylight algorithm, it's the same as 'screen balance'." -STARTLINE}
+ avgweight 0.5
+ addUserKnob {7 channelamp l "channel amp" t "Adjusts the gain for the replacement channels right before the algorithm. This can help tackling frizzy edges and hard to despill shots.\nWon't work on Keylight algorithm; see 'Advanced' tab for more options." R 0.5 1}
+ channelamp 1
+ addUserKnob {4 demethod l "despill method" t "Sets the post-treatment for the spilled areas.\n\nThe default 'luma restore' usually gives a neutral result with the same luminance as the screen.\n\n'auto' is the pure result of the algorithm.\n\n'add difference' will add the difference between the plate and the chosen algorithm to all RGB channels, this usually results to a fairly neutral but bright image." M {auto "luma restore" "add difference"}}
+ demethod "luma restore"
+ addUserKnob {4 bgcolour l replacement t "Applies a colour or the connected background based on the (boosted) spillmatte on top of the despill and replacement-operations." -STARTLINE M {none colour background ""}}
+ addUserKnob {4 bgapply l "apply with" t "Sets the blending operation for 'colour' and 'background' replacement methods. Has no effect for the other operations." -STARTLINE M {over plus screen "" ""}}
+ addUserKnob {20 bgcolourgroup l "bg/colour adjustments" n 1}
+ bgcolourgroup 0
+ addUserKnob {18 colourpick l colour t "Sets the values for the colour-replacement method."}
+ colourpick {0.5 0.2 0.5}
+ addUserKnob {6 colourpick_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {18 bgblk l "bg blackpoint" t "Adjusts blackpoint for background input. Use it seperate on RGB to match colour properly if the operations wash out/brighten up."}
+ bgblk {0 0 0}
+ addUserKnob {6 bgblk_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {18 bgwht l "bg whitepoint" t "Adjusts whitepoint for background input. Use it seperate on RGB to match colour properly if the operations wash out/brighten up."}
+ bgwht 1
+ addUserKnob {6 bgwht_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {7 bgpreblur l "bg pre-blur" t "Blurs the connected background-image before it gets applied to the image \n('background' has to be set as replacement-method)" R 0 20}
+ bgpreblur 5
+ addUserKnob {7 spillmapboost l boost t "Boosts the replacement methods by adjusting the spillmatte whitepoint."}
+ addUserKnob {20 endGroup n -1}
+ addUserKnob {26 sep01 l " " T " "}
+ addUserKnob {41 gain t "Gains the despilled area based on the spillmatte." T ColorCorrect1.gain}
+ addUserKnob {41 gamma t "Adjusts the gamma of the despilled area based on the spillmatte." T ColorCorrect1.gamma}
+ addUserKnob {41 saturation t "(De)saturates the despilled area based on the spillmatte." T ColorCorrect1.saturation}
+ addUserKnob {26 sep03 l " " T " "}
+ addUserKnob {6 spillmatteshuffle l "shuffle spillmatte to alpha" t "Shuffles the calculated spillmatte into the alpha, useful for further adjustments and sometimes even crude keys." +STARTLINE}
+ addUserKnob {6 invmask l "invert mask" t "Inverts the connected mask." +STARTLINE}
+ addUserKnob {20 advanced l Advanced}
+ addUserKnob {26 keylighttxt l Keylight}
+ addUserKnob {18 kloffset l "screen colour offset" t "Adjusts the colour-parameter as offset.\n\nBy default, the chosen screen-colour will be set to 1 and the other two to 0; so if you are on a greenscreen and set the green here to 1, it will actually be 2."}
+ kloffset {0 0 0}
+ addUserKnob {6 kloffset_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {7 klgain l "screen gain" t "Adjusts Keylights screen gain."}
+ klgain 1
+ addUserKnob {18 klbias l "alpha bias" t "Adjusts alpha bias. Your best friend for nasty edges :)"}
+ klbias {0.5 0.5 0.5}
+ addUserKnob {6 klbias_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {26 sep04 l " " t " " T " "}
+ addUserKnob {26 credit l INVISIBLE t "lp_ChillSpill v1.4\n(c)2016 lucas pfaff\ninspired by all the great despill-gizmos, mostly bm_Despill by Ben McEwan and pxf_Killspill by Xavier Bourque" -STARTLINE +INVISIBLE T "lp_ChillSpill v1.4\n(c)2016 lucas pfaff\ninspired by all the great despill-gizmos, mostly bm_Despill by Ben McEwan and pxf_Killspill by Xavier Bourque"}
+}
+ BackdropNode {
+  inputs 0
+  name BackdropNode1
+  tile_color 0x434343ff
+  label keylight
+  note_font_size 42
+  xpos 1678
+  ypos 75
+  bdwidth 387
+  bdheight 365
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode2
+  tile_color 0x656565ff
+  label min
+  note_font_size 42
+  xpos 1270
+  ypos 74
+  bdwidth 349
+  bdheight 283
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode3
+  tile_color 0x878787ff
+  label max
+  note_font_size 42
+  xpos 835
+  ypos 75
+  bdwidth 349
+  bdheight 280
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode4
+  tile_color 0xa9a9a9ff
+  label avg
+  note_font_size 42
+  xpos 393
+  ypos 77
+  bdwidth 349
+  bdheight 274
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode5
+  tile_color 0x71c67100
+  label "despill methods"
+  note_font_size 42
+  xpos 494
+  ypos 554
+  bdwidth 597
+  bdheight 333
+ }
+ BackdropNode {
+  inputs 0
+  name BackdropNode6
+  tile_color 0x434343ff
+  label replacement
+  note_font_size 42
+  xpos 959
+  ypos 899
+  bdwidth 474
+  bdheight 410
+ }
+ Input {
+  inputs 0
+  name img
+  xpos 969
+  ypos -310
+ }
+ Colorspace {
+  colorspace_out Cineon
+  name Colorspace1
+  label "\[value colorspace_in] -> \[value colorspace_out]"
+  xpos 969
+  ypos -175
+  disable {{1-linlog}}
+ }
+ AddChannels {
+  channels rgba
+  name AddChannels1
+  xpos 969
+  ypos -57
+ }
+ Dot {
+  name Dot5
+  xpos 1003
+  ypos 51
+ }
+set N80c46f0 [stack 0]
+ Dot {
+  name Dot4
+  xpos 561
+  ypos 51
+ }
+set N80c93f0 [stack 0]
+ Dot {
+  name Dot25
+  xpos 280
+  ypos 51
+ }
+ Dot {
+  name Dot38
+  xpos 280
+  ypos 691
+ }
+set N80d2950 [stack 0]
+ Dot {
+  name Dot26
+  xpos 280
+  ypos 1671
+ }
+set N80d7400 [stack 0]
+ Dot {
+  name Dot24
+  xpos 280
+  ypos 1768
+ }
+ Input {
+  inputs 0
+  name mask
+  xpos 1148
+  ypos 1465
+  number 2
+ }
+ Switch {
+  which {{"\[exists parent.input2] ? 0 : 1"}}
+  name Switch8
+  xpos 1148
+  ypos 1543
+ }
+ Invert {
+  name Invert1
+  xpos 1148
+  ypos 1592
+  disable {{1-invmask}}
+ }
+ Dot {
+  name Dot27
+  xpos 1182
+  ypos 1671
+ }
+push $N80d7400
+push $N80c46f0
+ Dot {
+  name Dot12
+  xpos 1438
+  ypos 51
+ }
+set N80fd960 [stack 0]
+ Dot {
+  name Dot30
+  xpos 1846
+  ypos 51
+ }
+ Dot {
+  name Dot31
+  xpos 1846
+  ypos 155
+ }
+set N8106dd0 [stack 0]
+ Dot {
+  name Dot32
+  xpos 1971
+  ypos 155
+ }
+set N810b730 [stack 0]
+ Dot {
+  name Dot35
+  xpos 2043
+  ypos 155
+ }
+ Dot {
+  name Dot34
+  xpos 2043
+  ypos 333
+ }
+push $N810b730
+ OFXuk.co.thefoundry.keylight.keylight_v201 {
+  show "Final Result"
+  unPreMultiply false
+  screenColour {{kloffset} {kloffset} {"1 + kloffset"}}
+  screenGain {{KeylightR.screenGain}}
+  screenBalance {{avgweight}}
+  alphaBias {{KeylightR.alphaBias} {KeylightR.alphaBias} {KeylightR.alphaBias}}
+  despillBias {0.5 0.5 0.5}
+  gangBiases true
+  preBlur 0
+  "Screen Matte" 0
+  screenClipMin 0
+  screenClipMax 1
+  screenClipRollback 0
+  screenGrowShrink 0
+  screenSoftness 0
+  screenDespotBlack 0
+  screenDespotWhite 0
+  screenReplaceMethod "Soft Colour"
+  screenReplaceColour {0.5 0.5 0.5}
+  Tuning 0
+  midPoint 0.5
+  lowGain 1
+  midGain 1
+  highGain 1
+  "Inside Mask" 0
+  sourceAlphaHandling Ignore
+  insideReplaceMethod "Soft Colour"
+  insideReplaceColour {0.5 0.5 0.5}
+  Crops 0
+  SourceXMethod Colour
+  SourceYMethod Colour
+  SourceEdgeColour 0
+  SourceCropL 0
+  SourceCropR 1
+  SourceCropB 0
+  SourceCropT 1
+  balanceSet true
+  insideComponent None
+  outsideComponent None
+  cacheBreaker true
+  name KeylightB
+  tile_color 0xffff
+  xpos 1937
+  ypos 205
+ }
+push $N8106dd0
+ OFXuk.co.thefoundry.keylight.keylight_v201 {
+  show "Final Result"
+  unPreMultiply false
+  screenColour {{kloffset} {"1 + kloffset"} {kloffset}}
+  screenGain {{KeylightR.screenGain}}
+  screenBalance {{avgweight}}
+  alphaBias {{KeylightR.alphaBias} {KeylightR.alphaBias} {KeylightR.alphaBias}}
+  despillBias {0.5 0.5 0.5}
+  gangBiases true
+  preBlur 0
+  "Screen Matte" 0
+  screenClipMin 0
+  screenClipMax 1
+  screenClipRollback 0
+  screenGrowShrink 0
+  screenSoftness 0
+  screenDespotBlack 0
+  screenDespotWhite 0
+  screenReplaceMethod "Soft Colour"
+  screenReplaceColour {0.5 0.5 0.5}
+  Tuning 0
+  midPoint 0.5
+  lowGain 1
+  midGain 1
+  highGain 1
+  "Inside Mask" 0
+  sourceAlphaHandling Ignore
+  insideReplaceMethod "Soft Colour"
+  insideReplaceColour {0.5 0.5 0.5}
+  Crops 0
+  SourceXMethod Colour
+  SourceYMethod Colour
+  SourceEdgeColour 0
+  SourceCropL 0
+  SourceCropR 1
+  SourceCropB 0
+  SourceCropT 1
+  balanceSet true
+  insideComponent None
+  outsideComponent None
+  cacheBreaker true
+  name KeylightG
+  tile_color 0xff00ff
+  xpos 1812
+  ypos 209
+ }
+push $N8106dd0
+ Dot {
+  name Dot33
+  xpos 1722
+  ypos 155
+ }
+ OFXuk.co.thefoundry.keylight.keylight_v201 {
+  show "Final Result"
+  unPreMultiply false
+  screenColour {{"1 + kloffset"} {kloffset} {kloffset}}
+  screenGain {{klgain}}
+  screenBalance {{avgweight}}
+  alphaBias {{klbias} {klbias} {klbias}}
+  despillBias {0.5 0.5 0.5}
+  gangBiases true
+  preBlur 0
+  "Screen Matte" 0
+  screenClipMin 0
+  screenClipMax 1
+  screenClipRollback 0
+  screenGrowShrink 0
+  screenSoftness 0
+  screenDespotBlack 0
+  screenDespotWhite 0
+  screenReplaceMethod "Soft Colour"
+  screenReplaceColour {0.5 0.5 0.5}
+  Tuning 0
+  midPoint 0.5
+  lowGain 1
+  midGain 1
+  highGain 1
+  "Inside Mask" 0
+  sourceAlphaHandling Ignore
+  insideReplaceMethod "Soft Colour"
+  insideReplaceColour {0.5 0.5 0.5}
+  Crops 0
+  SourceXMethod Colour
+  SourceYMethod Colour
+  SourceEdgeColour 0
+  SourceCropL 0
+  SourceCropR 1
+  SourceCropB 0
+  SourceCropT 1
+  balanceSet true
+  insideComponent None
+  outsideComponent None
+  cacheBreaker true
+  name KeylightR
+  tile_color 0xff0000ff
+  xpos 1688
+  ypos 204
+ }
+ Switch {
+  inputs 3
+  which {{screentype}}
+  name Switch9
+  tile_color 0xfefefeff
+  xpos 1812
+  ypos 260
+ }
+ Dot {
+  name Dot43
+  xpos 1846
+  ypos 293
+ }
+set N8b8b150 [stack 0]
+ Dot {
+  name Dot44
+  xpos 1959
+  ypos 293
+ }
+ Merge2 {
+  inputs 2
+  operation minus
+  name Merge5
+  xpos 1925
+  ypos 330
+ }
+ Grade {
+  white_clamp true
+  name Grade1
+  xpos 1925
+  ypos 354
+ }
+ Saturation {
+  saturation 0
+  mode Maximum
+  name Saturation1
+  xpos 1925
+  ypos 380
+ }
+ Dot {
+  name Dot14
+  xpos 1959
+  ypos 411
+ }
+push $N8b8b150
+ Copy {
+  inputs 2
+  from0 rgba.red
+  to0 rgba.alpha
+  name Copy15
+  xpos 1812
+  ypos 404
+ }
+push $N80fd960
+ Dot {
+  name Dot9
+  xpos 1438
+  ypos 154
+ }
+set N8bd4900 [stack 0]
+ Dot {
+  name Dot10
+  xpos 1563
+  ypos 154
+ }
+set N8bd94a0 [stack 0]
+push $N8bd94a0
+ Multiply {
+  channels {rgba.red rgba.green -rgba.blue none}
+  value {{channelamp}}
+  name Multiply9
+  xpos 1529
+  ypos 187
+ }
+ Expression {
+  expr2 "b > min(r,g) ? min(r,g) : b"
+  expr3 "b - (b > min(r,g) ? min(r,g) : b)"
+  name minB
+  tile_color 0xffff
+  xpos 1529
+  ypos 222
+ }
+ Copy {
+  inputs 2
+  from0 rgba.red
+  to0 rgba.red
+  from1 rgba.green
+  to1 rgba.green
+  name Copy11
+  xpos 1529
+  ypos 264
+ }
+push $N8bd4900
+push $N8bd4900
+ Multiply {
+  channels {rgba.red -rgba.green rgba.blue none}
+  value {{channelamp}}
+  name Multiply8
+  xpos 1404
+  ypos 184
+ }
+ Expression {
+  expr1 "g > min(r,b) ? min(r,b) : g"
+  expr3 "g - (g > min(r,b) ? min(r,b) : g)"
+  name minG
+  tile_color 0xff00ff
+  xpos 1404
+  ypos 222
+ }
+ Copy {
+  inputs 2
+  from0 rgba.red
+  to0 rgba.red
+  from1 rgba.blue
+  to1 rgba.blue
+  name Copy10
+  xpos 1404
+  ypos 265
+ }
+push $N8bd4900
+ Dot {
+  name Dot11
+  xpos 1314
+  ypos 154
+ }
+set N8c2d290 [stack 0]
+push $N8c2d290
+ Multiply {
+  channels {-rgba.red rgba.green rgba.blue none}
+  value {{channelamp}}
+  name Multiply7
+  xpos 1280
+  ypos 186
+ }
+ Expression {
+  expr0 "r > min(g,b) ? min(g,b) : r"
+  expr3 "r - (r > min(g,b) ? min(g,b) : r)"
+  name minR
+  tile_color 0xff0000ff
+  xpos 1280
+  ypos 223
+ }
+ Copy {
+  inputs 2
+  from0 rgba.green
+  to0 rgba.green
+  from1 rgba.blue
+  to1 rgba.blue
+  name Copy9
+  xpos 1280
+  ypos 265
+ }
+ Switch {
+  inputs 3
+  which {{screentype}}
+  name Switch3
+  tile_color 0xfefefeff
+  xpos 1404
+  ypos 329
+ }
+push $N80c46f0
+ Dot {
+  name Dot6
+  xpos 1003
+  ypos 155
+ }
+set N8c61670 [stack 0]
+ Dot {
+  name Dot7
+  xpos 1128
+  ypos 155
+ }
+set N8c66070 [stack 0]
+push $N8c66070
+ Multiply {
+  channels {rgba.red rgba.green -rgba.blue none}
+  value {{channelamp}}
+  name Multiply6
+  xpos 1094
+  ypos 188
+ }
+ Expression {
+  expr2 "b > max(r,g) ? max(r,g) : b"
+  expr3 "b - (b > max(r,g) ? max(r,g) : b)"
+  name maxB
+  tile_color 0xffff
+  xpos 1094
+  ypos 222
+ }
+ Copy {
+  inputs 2
+  from0 rgba.red
+  to0 rgba.red
+  from1 rgba.green
+  to1 rgba.green
+  name Copy8
+  xpos 1094
+  ypos 261
+ }
+push $N8c61670
+push $N8c61670
+ Multiply {
+  channels {rgba.red -rgba.green rgba.blue none}
+  value {{channelamp}}
+  name Multiply5
+  xpos 969
+  ypos 189
+ }
+ Expression {
+  expr1 "g > max(r,b) ? max(r,b) : g"
+  expr3 "g - (g > max(r,b) ? max(r,b) : g)"
+  name maxG
+  tile_color 0xff00ff
+  xpos 969
+  ypos 222
+ }
+ Copy {
+  inputs 2
+  from0 rgba.red
+  to0 rgba.red
+  from1 rgba.blue
+  to1 rgba.blue
+  name Copy7
+  xpos 969
+  ypos 262
+ }
+push $N8c61670
+ Dot {
+  name Dot8
+  xpos 879
+  ypos 155
+ }
+set N8cb9d30 [stack 0]
+push $N8cb9d30
+ Multiply {
+  channels {-rgba.red rgba.green rgba.blue none}
+  value {{channelamp}}
+  name Multiply4
+  xpos 845
+  ypos 186
+ }
+ Expression {
+  expr0 "r > max(g,b) ? max(g,b) : r"
+  expr3 "r - (r > max(g,b) ? max(g,b) : r)"
+  name maxR
+  tile_color 0xff0000ff
+  xpos 845
+  ypos 222
+ }
+ Copy {
+  inputs 2
+  from0 rgba.green
+  to0 rgba.green
+  from1 rgba.blue
+  to1 rgba.blue
+  name Copy6
+  xpos 845
+  ypos 259
+ }
+ Switch {
+  inputs 3
+  which {{screentype}}
+  name Switch2
+  tile_color 0xfefefeff
+  xpos 969
+  ypos 327
+ }
+push $N80c93f0
+ Dot {
+  name Dot1
+  xpos 561
+  ypos 157
+ }
+set N8cee300 [stack 0]
+ Dot {
+  name Dot3
+  xpos 686
+  ypos 157
+ }
+set N8cf2d00 [stack 0]
+push $N8cf2d00
+ Multiply {
+  channels {rgba.red rgba.green -rgba.blue none}
+  value {{channelamp}}
+  name Multiply3
+  xpos 652
+  ypos 184
+ }
+ Expression {
+  expr2 "b > ((g*avgweight)+(r*(1-avgweight))) ? ((g*avgweight)+(r*(1-avgweight))) : b"
+  expr3 "b - (b > ((g*avgweight)+(r*(1-avgweight))) ? ((g*avgweight)+(r*(1-avgweight))) : b)"
+  name avgB
+  tile_color 0xffff
+  xpos 652
+  ypos 223
+ }
+ Copy {
+  inputs 2
+  from0 rgba.red
+  to0 rgba.red
+  from1 rgba.green
+  to1 rgba.green
+  name Copy5
+  xpos 652
+  ypos 260
+ }
+push $N8cee300
+push $N8cee300
+ Multiply {
+  channels {rgba.red -rgba.green rgba.blue none}
+  value {{channelamp}}
+  name Multiply2
+  xpos 527
+  ypos 184
+ }
+ Expression {
+  expr1 "g > ((b*avgweight)+(r*(1-avgweight))) ? ((b*avgweight)+(r*(1-avgweight))) : g"
+  expr3 "g - (g > ((b*avgweight)+(r*(1-avgweight))) ? ((b*avgweight)+(r*(1-avgweight))) : g)"
+  name avgG
+  tile_color 0xff00ff
+  xpos 527
+  ypos 223
+ }
+ Copy {
+  inputs 2
+  from0 rgba.red
+  to0 rgba.red
+  from1 rgba.blue
+  to1 rgba.blue
+  name Copy4
+  xpos 527
+  ypos 258
+ }
+push $N8cee300
+ Dot {
+  name Dot2
+  xpos 437
+  ypos 157
+ }
+set N8d46ea0 [stack 0]
+push $N8d46ea0
+ Multiply {
+  channels {-rgba.red rgba.green rgba.blue none}
+  value {{channelamp}}
+  name Multiply1
+  xpos 403
+  ypos 182
+ }
+ Expression {
+  expr0 "r > ((b*avgweight)+(g*(1-avgweight))) ? ((b*avgweight)+(g*(1-avgweight))) : r"
+  expr3 "r - (r > ((b*avgweight)+(g*(1-avgweight))) ? ((b*avgweight)+(g*(1-avgweight))) : r)"
+  name avgR
+  tile_color 0xff0000ff
+  xpos 403
+  ypos 222
+ }
+ Copy {
+  inputs 2
+  from0 rgba.green
+  to0 rgba.green
+  from1 rgba.blue
+  to1 rgba.blue
+  name Copy3
+  xpos 403
+  ypos 259
+ }
+ Switch {
+  inputs 3
+  which {{screentype}}
+  name Switch1
+  tile_color 0xfefefeff
+  xpos 527
+  ypos 323
+ }
+ Switch {
+  inputs 4
+  which {{despillalg}}
+  name Switch4
+  xpos 969
+  ypos 483
+ }
+ Dot {
+  name Dot36
+  xpos 1003
+  ypos 634
+ }
+set N8d83720 [stack 0]
+ Dot {
+  name Dot28
+  xpos 861
+  ypos 634
+ }
+set N8d882c0 [stack 0]
+ Dot {
+  name Dot16
+  xpos 751
+  ypos 634
+ }
+set N8d830d0 [stack 0]
+ Shuffle {
+  red alpha
+  green alpha
+  blue alpha
+  alpha black
+  name Shuffle1
+  label "\[value red]/\[value green]/\[value blue]/\[value alpha]"
+  xpos 717
+  ypos 727
+ }
+push $N8d882c0
+ Dot {
+  name Dot29
+  xpos 861
+  ypos 788
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  name Merge3
+  xpos 717
+  ypos 785
+ }
+push $N8d830d0
+ Dot {
+  name Dot40
+  xpos 648
+  ypos 634
+ }
+set N8db4640 [stack 0]
+ Dot {
+  name Dot41
+  xpos 648
+  ypos 792
+ }
+push $N80d2950
+push $N8db4640
+ Dot {
+  name Dot39
+  xpos 538
+  ypos 634
+ }
+ Merge2 {
+  inputs 2
+  operation minus
+  Achannels rgb
+  Bchannels {rgba.red rgba.green rgba.blue -rgba.alpha}
+  output {rgba.red rgba.green rgba.blue -rgba.alpha}
+  name Merge6
+  xpos 504
+  ypos 688
+ }
+ Saturation {
+  saturation 0
+  name Saturation2
+  xpos 504
+  ypos 738
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  output {rgba.red rgba.green rgba.blue -rgba.alpha}
+  name Merge7
+  xpos 504
+  ypos 789
+ }
+ Dot {
+  name Dot42
+  xpos 538
+  ypos 847
+ }
+push $N8d83720
+ Switch {
+  inputs 3
+  which {{demethod}}
+  name Switch6
+  xpos 969
+  ypos 844
+ }
+ Dot {
+  name Dot19
+  xpos 1003
+  ypos 979
+ }
+set N8df9760 [stack 0]
+ Dot {
+  name Dot15
+  xpos 1136
+  ypos 979
+ }
+set N8dfe870 [stack 0]
+ Dot {
+  name Dot17
+  xpos 1263
+  ypos 979
+ }
+set N8e033e0 [stack 0]
+ Dot {
+  name Dot22
+  xpos 1377
+  ypos 979
+ }
+set N8e07df0 [stack 0]
+ Input {
+  inputs 0
+  name bg
+  xpos 2352
+  ypos 513
+  number 1
+ }
+ Dot {
+  name Dot13
+  xpos 2386
+  ypos 623
+ }
+ Constant {
+  inputs 0
+  channels rgb
+  color {{colourpick} {colourpick} {colourpick} {curve}}
+  format "512 512 0 0 512 512 1 square_512"
+  name Constant1
+  xpos 2227
+  ypos 435
+ }
+ Reformat {
+  type "to box"
+  box_width {{img.width}}
+  box_height {{img.height}}
+  box_fixed true
+  resize distort
+  name Reformat1
+  xpos 2227
+  ypos 549
+ }
+ Switch {
+  inputs 2
+  which {{"bgcolour > 1 ? 1 : 0"}}
+  name Switch5
+  xpos 2227
+  ypos 620
+ }
+set N8e1f660 [stack 0]
+ Colorspace {
+  colorspace_out Cineon
+  name Colorspace2
+  label "\[value colorspace_in] -> \[value colorspace_out]"
+  xpos 2227
+  ypos 701
+  disable {{1-linlog x1740 1}}
+ }
+ Grade {
+  blackpoint {{bgblk.r} {bgblk.g} {bgblk.b} {curve}}
+  whitepoint {{bgwht.r} {bgwht.g} {bgwht.b} {curve}}
+  black_clamp false
+  name bg_process
+  xpos 2227
+  ypos 799
+ }
+ Blur {
+  size {{bgpreblur}}
+  name Blur1
+  label "\[value size]"
+  xpos 2227
+  ypos 872
+  disable {{"bgcolour == 2 ? 0 : 1"}}
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy1
+  xpos 2227
+  ypos 972
+ }
+ Grade {
+  channels alpha
+  whitepoint {{1-spillmapboost}}
+  white_clamp true
+  name spillmatte_boost
+  xpos 2227
+  ypos 1020
+ }
+ Premult {
+  name Premult1
+  xpos 2227
+  ypos 1064
+ }
+ Dot {
+  name Dot20
+  xpos 2261
+  ypos 1104
+ }
+set N8e4b980 [stack 0]
+ Dot {
+  name Dot18
+  xpos 2261
+  ypos 1160
+ }
+set N8e97b90 [stack 0]
+ Dot {
+  name Dot23
+  xpos 2261
+  ypos 1220
+ }
+push $N8e07df0
+ Merge2 {
+  inputs 2
+  operation screen
+  output {rgba.red rgba.green rgba.blue -rgba.alpha}
+  name Merge4
+  xpos 1343
+  ypos 1217
+ }
+push $N8e97b90
+push $N8e033e0
+ Merge2 {
+  inputs 2
+  operation plus
+  output {rgba.red rgba.green rgba.blue -rgba.alpha}
+  name Merge2
+  xpos 1229
+  ypos 1157
+ }
+push $N8e4b980
+push $N8dfe870
+ Merge2 {
+  inputs 2
+  output {rgba.red rgba.green rgba.blue -rgba.alpha}
+  name Merge1
+  xpos 1102
+  ypos 1101
+ }
+ Switch {
+  inputs 3
+  which {{bgapply}}
+  name Switch7
+  xpos 1102
+  ypos 1217
+ }
+set N8e97490 [stack 0]
+ Dot {
+  name Dot21
+  xpos 1136
+  ypos 1284
+ }
+push $N8e97490
+push $N8df9760
+ Switch {
+  inputs 3
+  which {{bgcolour}}
+  name Switch10
+  xpos 969
+  ypos 1281
+ }
+ ColorCorrect {
+  maskChannelInput rgba.alpha
+  name ColorCorrect1
+  xpos 969
+  ypos 1433
+ }
+ Keymix {
+  inputs 3
+  channels rgb
+  name Keymix1
+  xpos 969
+  ypos 1668
+  disable {{"\[exists parent.input2] ? 0 : 1"}}
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy2
+  xpos 969
+  ypos 1761
+  disable {{spillmatteshuffle}}
+ }
+ Colorspace {
+  colorspace_in Cineon
+  name Colorspace3
+  label "\[value colorspace_in] -> \[value colorspace_out]"
+  xpos 969
+  ypos 1849
+  disable {{1-linlog}}
+ }
+ Output {
+  name Output1
+  xpos 969
+  ypos 2031
+ }
+push $N8e1f660
+ Viewer {
+  frame_range 1-100
+  fps 25
+  name Viewer1
+  xpos 1992
+  ypos 681
+ }
+end_group

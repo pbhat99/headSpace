@@ -1,0 +1,240 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+Group {
+ name aovColorCorrect
+ tile_color 0x7599ffff
+ label "\[ expr \{\[string match \[value in] \"rgba\"] ? \"\" : \[value in] \}]"
+ selected true
+ xpos 1976
+ ypos -17
+ addUserKnob {20 ColorCorrect}
+ addUserKnob {41 in l "Channel to Grade" T channel_shuffle.in}
+ addUserKnob {26 ""}
+ addUserKnob {7 exposureCtrl l Exposure R -5 5}
+ addUserKnob {26 ""}
+ addUserKnob {20 ColorCorrect_1 l ColorCorrect n 1}
+ addUserKnob {20 master n 1}
+ addUserKnob {41 saturation T aovCC_node.saturation}
+ addUserKnob {41 contrast T aovCC_node.contrast}
+ addUserKnob {41 gamma T aovCC_node.gamma}
+ addUserKnob {41 gain T aovCC_node.gain}
+ addUserKnob {41 offset T aovCC_node.offset}
+ addUserKnob {41 blackpoint T aovGrade_node.blackpoint}
+ addUserKnob {41 whitepoint T aovGrade_node.whitepoint}
+ addUserKnob {20 endGroup n -1}
+ addUserKnob {20 shadows n 1}
+ shadows 0
+ addUserKnob {41 shadows.saturation l saturation T aovCC_node.shadows.saturation}
+ addUserKnob {41 shadows.contrast l contrast T aovCC_node.shadows.contrast}
+ addUserKnob {41 shadows.gamma l gamma T aovCC_node.shadows.gamma}
+ addUserKnob {41 shadows.gain l gain T aovCC_node.shadows.gain}
+ addUserKnob {41 shadows.offset l offset T aovCC_node.shadows.offset}
+ addUserKnob {20 endGroup_1 l endGroup n -1}
+ addUserKnob {20 midtones n 1}
+ midtones 0
+ addUserKnob {41 midtones.saturation l saturation T aovCC_node.midtones.saturation}
+ addUserKnob {41 midtones.contrast l contrast T aovCC_node.midtones.contrast}
+ addUserKnob {41 midtones.gamma l gamma T aovCC_node.midtones.gamma}
+ addUserKnob {41 midtones.gain l gain T aovCC_node.midtones.gain}
+ addUserKnob {41 midtones.offset l offset T aovCC_node.midtones.offset}
+ addUserKnob {20 endGroup_2 l endGroup n -1}
+ addUserKnob {20 highlights n 1}
+ highlights 0
+ addUserKnob {41 highlights.saturation l saturation T aovCC_node.highlights.saturation}
+ addUserKnob {41 highlights.contrast l contrast T aovCC_node.highlights.contrast}
+ addUserKnob {41 highlights.gamma l gamma T aovCC_node.highlights.gamma}
+ addUserKnob {41 highlights.gain l gain T aovCC_node.highlights.gain}
+ addUserKnob {41 highlights.offset l offset T aovCC_node.highlights.offset}
+ addUserKnob {20 endGroup_3 l endGroup n -1}
+ addUserKnob {20 endGroup_7 l endGroup n -1}
+ addUserKnob {26 seoerateCC l "" +STARTLINE}
+ addUserKnob {20 Grade n 1}
+ addUserKnob {41 blackpoint_1 l blackpoint T aovGrade_node.blackpoint}
+ addUserKnob {41 whitepoint_1 l whitepoint T aovGrade_node.whitepoint}
+ addUserKnob {41 black l lift T aovGrade_node.black}
+ addUserKnob {41 white l gain T aovGrade_node.white}
+ addUserKnob {41 multiply T aovGrade_node.multiply}
+ addUserKnob {41 gamma_1 l gamma T aovGrade_node.gamma}
+ addUserKnob {41 add l offset T aovGrade_node.add}
+ addUserKnob {20 endGroup_8 l endGroup n -1}
+ addUserKnob {20 Ranges}
+ addUserKnob {41 test T aovCC_node.test}
+ addUserKnob {41 lookup l "" +STARTLINE T aovCC_node.lookup}
+ addUserKnob {20 maskGroup l Mask n 1}
+ addUserKnob {41 maskChannelMask l "" -STARTLINE T aovCC_node.maskChannelMask}
+ addUserKnob {41 maskChannelInput l "" -STARTLINE T aovCC_node.maskChannelInput}
+ addUserKnob {41 invert_mask l invert -STARTLINE T aovCC_node.invert_mask}
+ addUserKnob {41 inject -STARTLINE T aovCC_node.inject}
+ addUserKnob {41 fringe -STARTLINE T aovCC_node.fringe}
+ addUserKnob {20 endGroup_4 l endGroup n -1}
+ addUserKnob {26 ""}
+ addUserKnob {20 premultGroup l "(un)premult by" n 1}
+ addUserKnob {41 unpremult l "" +STARTLINE T aovCC_node.unpremult}
+ addUserKnob {41 invert_unpremult l invert -STARTLINE T aovCC_node.invert_unpremult}
+ addUserKnob {20 endGroup_5 l endGroup n -1}
+ addUserKnob {26 ""}
+ addUserKnob {20 mixGroup l "mix luminance" n 1}
+ addUserKnob {41 enable_mix_luminance l "" +STARTLINE T aovCC_node.enable_mix_luminance}
+ addUserKnob {41 mix_luminance l "" -STARTLINE T aovCC_node.mix_luminance}
+ addUserKnob {20 endGroup_6 l endGroup n -1}
+ addUserKnob {26 ""}
+ addUserKnob {41 mix T aovCC_node.mix}
+}
+ Input {
+  inputs 0
+  name Render
+  xpos 400
+  ypos 351
+ }
+ Dot {
+  name Dot6
+  xpos 434
+  ypos 570
+ }
+set N18c2d470 [stack 0]
+ Dot {
+  name Dot1
+  xpos 434
+  ypos 738
+ }
+set N18a51230 [stack 0]
+ Dot {
+  name Dot16
+  xpos 544
+  ypos 738
+ }
+ Dot {
+  name Dot21
+  xpos 544
+  ypos 1458
+ }
+ Input {
+  inputs 0
+  name mask
+  xpos -260
+  ypos 975
+  number 1
+ }
+set N19f41570 [stack 0]
+ Dot {
+  name Dot5
+  xpos -226
+  ypos 1026
+ }
+set N1b40f080 [stack 0]
+ Dot {
+  name Dot2
+  xpos -226
+  ypos 1170
+ }
+push $N1b40f080
+push $N19f41570
+push $N18c2d470
+ Dot {
+  name Dot3
+  xpos -6
+  ypos 570
+ }
+ Shuffle {
+  in rgb
+  in2 alpha
+  alpha red2
+  name channel_shuffle
+  xpos -40
+  ypos 831
+  postage_stamp true
+  addUserKnob {20 User}
+  addUserKnob {41 in_1 l "in 1" T channel_shuffle.in}
+ }
+set N1b41ca70 [stack 0]
+ Unpremult {
+  name Unpremult1
+  xpos -40
+  ypos 927
+ }
+ EXPTool {
+  inputs 1+1
+  mode Stops
+  gang false
+  red {{parent.exposureCtrl}}
+  green {{parent.exposureCtrl}}
+  blue {{parent.exposureCtrl}}
+  name Exposure1
+  xpos -40
+  ypos 975
+ }
+ ColorCorrect {
+  inputs 1+1
+  unpremult -rgba.alpha
+  name aovCC_node
+  xpos -40
+  ypos 1023
+ }
+ Premult {
+  name Premult1
+  xpos -40
+  ypos 1047
+ }
+ Unpremult {
+  name Unpremult2
+  xpos -40
+  ypos 1143
+ }
+ Grade {
+  inputs 1+1
+  unpremult -rgba.alpha
+  name aovGrade_node
+  xpos -40
+  ypos 1167
+ }
+ Premult {
+  name Premult2
+  xpos -40
+  ypos 1263
+ }
+set N1b47c0b0 [stack 0]
+ Dot {
+  name Dot4
+  xpos -6
+  ypos 1338
+ }
+push $N1b47c0b0
+push $N18a51230
+push $N1b41ca70
+ Merge2 {
+  inputs 2
+  operation minus
+  name Merge3
+  xpos 400
+  ypos 855
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  name Merge4
+  xpos 400
+  ypos 1263
+ }
+ ShuffleCopy {
+  inputs 2
+  red red
+  green green
+  blue blue
+  out {{{parent.channel_shuffle.in}}}
+  name ShuffleCopy
+  xpos 400
+  ypos 1335
+ }
+ ShuffleCopy {
+  inputs 2
+  name alpha_shuffleCopy
+  xpos 400
+  ypos 1455
+ }
+ Output {
+  name Output1
+  xpos 400
+  ypos 1575
+ }
+end_group

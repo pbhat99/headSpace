@@ -1,0 +1,11 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+Expression {
+ expr3 a==0?0:1
+ name Unpremult_Alpha
+ note_font "DejaVu Sans Bold"
+ selected true
+ xpos 546
+ ypos -289
+}

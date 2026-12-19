@@ -1,0 +1,580 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+Group {
+ name ExpoGlow_PB
+ help "This gizmo is a port of Stuart Lashley's popular Exponential Glow macro from Shake. Will glow the highs on the input and create a nice falloff. Main dependency with Viewer has been removed so should be ok in stereo/mono views."
+ tile_color 0xcc804eff
+ note_font "Bitstream Vera Sans"
+ selected true
+ xpos 12733
+ ypos -1676
+ mapsize {0.15 0.15}
+ addUserKnob {20 User l "Exponential Glow"}
+ addUserKnob {41 falloff l Falloff T ExpoGlow.falloff}
+ addUserKnob {7 intensity l Intensity R 0 10}
+ intensity 5
+ addUserKnob {41 blur_amount l Size T ExpoGlow.blur_amount}
+ addUserKnob {41 add_source l "Add Source" T ExpoGlow.add_source}
+ addUserKnob {6 cropformat l "Crop to format" +STARTLINE}
+ cropformat true
+ addUserKnob {26 info l INVISIBLE +INVISIBLE T "Ported from Shake by brad-f"}
+ addUserKnob {26 "" +STARTLINE}
+ addUserKnob {41 value l "Mix Source" T mix.value}
+}
+ Input {
+  inputs 0
+  name Mask
+  xpos 526
+  ypos 12
+  number 1
+ }
+set N66757d50 [stack 0]
+ Input {
+  inputs 0
+  name Input1
+  xpos 243
+  ypos -643
+ }
+ NoOp {
+  name ExpoGlow
+  xpos 243
+  ypos -581
+  addUserKnob {20 User}
+  addUserKnob {7 falloff l Falloff R 0 2}
+  falloff 1
+  addUserKnob {7 intensity l Intensity R 0 5}
+  intensity {{parent.intensity*10}}
+  addUserKnob {7 blur_amount l Size R 0 5}
+  blur_amount 2
+  addUserKnob {6 add_source l "Add Source" +STARTLINE}
+  add_source true
+  addUserKnob {6 add_bbox l "Add original bbox" +STARTLINE}
+ }
+set Neaaead20 [stack 0]
+ Dot {
+  name Dot11
+  xpos 103
+  ypos -577
+ }
+ Keyer {
+  operation "luminance key"
+  name Keyer1
+  selected true
+  xpos 69
+  ypos -458
+ }
+ Premult {
+  name Premult1
+  xpos 69
+  ypos -399
+ }
+ Remove {
+  operation keep
+  channels rgb
+  name Remove1
+  xpos 69
+  ypos -343
+ }
+ Grade {
+  white {{ExpoGlow.intensity/100}}
+  name Grade1
+  xpos 69
+  ypos -295
+ }
+ Dot {
+  name Dot3
+  xpos -32
+  ypos -292
+ }
+set Nde67d290 [stack 0]
+ Dot {
+  name Dot2
+  xpos -142
+  ypos -292
+ }
+set Ncfdc8f20 [stack 0]
+ Dot {
+  name Dot4
+  xpos -262
+  ypos -292
+ }
+set Neaaf5fb0 [stack 0]
+ Dot {
+  name Dot5
+  xpos -372
+  ypos -292
+ }
+set N20a78910 [stack 0]
+ Dot {
+  name Dot6
+  xpos -482
+  ypos -292
+ }
+set N60899050 [stack 0]
+ Dot {
+  name Dot7
+  xpos -592
+  ypos -292
+ }
+set N2303a070 [stack 0]
+ Dot {
+  name Dot8
+  xpos -702
+  ypos -292
+ }
+set Nf56fd980 [stack 0]
+ Dot {
+  name Dot9
+  xpos -809
+  ypos -292
+ }
+set Nf386fb90 [stack 0]
+ Dot {
+  name Dot10
+  xpos -919
+  ypos -292
+ }
+ Group {
+  name ShakePercentBlur8
+  xpos -953
+  ypos 235
+  addUserKnob {20 percentBlur l "Percent Blur"}
+  addUserKnob {41 xpercent l xPercent T Blur120.xpercent}
+  addUserKnob {41 ypercent l yPercent T Blur120.ypercent}
+ }
+  Input {
+   inputs 0
+   name Input1
+   xpos 514
+   ypos -229
+  }
+  Blur {
+   size {{width/3*(xpercent/100) x1001 6.826666667e+10} {height/3*(ypercent/100)}}
+   crop false
+   name Blur120
+   xpos 514
+   ypos -189
+   addUserKnob {20 User}
+   addUserKnob {7 xpercent l xPercent R 0 100}
+   xpercent {{ShakePercentBlur7.xpercent*2 i}}
+   addUserKnob {7 ypercent l yPercent R 0 100}
+   ypercent {{xpercent/format.pixel_aspect/height*width}}
+  }
+  Output {
+   name Output1
+   xpos 514
+   ypos -89
+  }
+ end_group
+ Multiply {
+  value {{Multiply8.value/ExpoGlow.falloff}}
+  name Multiply9
+  xpos 99
+  ypos 229
+ }
+push $N66757d50
+push $Nf386fb90
+ Group {
+  name ShakePercentBlur7
+  xpos -843
+  ypos 194
+  addUserKnob {20 percentBlur l "Percent Blur"}
+  addUserKnob {41 xpercent l xPercent T Blur120.xpercent}
+  addUserKnob {41 ypercent l yPercent T Blur120.ypercent}
+ }
+  Input {
+   inputs 0
+   name Input1
+   xpos 514
+   ypos -229
+  }
+  Blur {
+   size {{width/3*(xpercent/100) x1001 6.826666667e+10} {height/3*(ypercent/100)}}
+   crop false
+   name Blur120
+   xpos 514
+   ypos -189
+   addUserKnob {20 User}
+   addUserKnob {7 xpercent l xPercent R 0 100}
+   xpercent {{ShakePercentBlur6.xpercent*2 i}}
+   addUserKnob {7 ypercent l yPercent R 0 100}
+   ypercent {{xpercent/format.pixel_aspect/height*width}}
+  }
+  Output {
+   name Output1
+   xpos 514
+   ypos -89
+  }
+ end_group
+ Multiply {
+  value {{Multiply7.value/ExpoGlow.falloff i}}
+  name Multiply8
+  xpos 103
+  ypos 188
+ }
+push $N66757d50
+push $Nf56fd980
+ Group {
+  name ShakePercentBlur6
+  xpos -736
+  ypos 155
+  addUserKnob {20 percentBlur l "Percent Blur"}
+  addUserKnob {41 xpercent l xPercent T Blur120.xpercent}
+  addUserKnob {41 ypercent l yPercent T Blur120.ypercent}
+ }
+  Input {
+   inputs 0
+   name Input1
+   xpos 514
+   ypos -229
+  }
+  Blur {
+   size {{width/3*(xpercent/100) x1001 6.826666667e+10} {height/3*(ypercent/100)}}
+   crop false
+   name Blur120
+   xpos 514
+   ypos -189
+   addUserKnob {20 User}
+   addUserKnob {7 xpercent l xPercent R 0 100}
+   xpercent {{ShakePercentBlur5.xpercent*2 i}}
+   addUserKnob {7 ypercent l yPercent R 0 100}
+   ypercent {{xpercent/format.pixel_aspect/height*width}}
+  }
+  Output {
+   name Output1
+   xpos 514
+   ypos -89
+  }
+ end_group
+ Multiply {
+  value {{Multiply6.value/ExpoGlow.falloff i}}
+  name Multiply7
+  xpos 103
+  ypos 149
+ }
+push $N66757d50
+push $N2303a070
+ Group {
+  name ShakePercentBlur5
+  xpos -626
+  ypos 116
+  addUserKnob {20 percentBlur l "Percent Blur"}
+  addUserKnob {41 xpercent l xPercent T Blur120.xpercent}
+  addUserKnob {41 ypercent l yPercent T Blur120.ypercent}
+ }
+  Input {
+   inputs 0
+   name Input1
+   xpos 514
+   ypos -229
+  }
+  Blur {
+   size {{width/3*(xpercent/100) x1001 6.826666667e+10} {height/3*(ypercent/100)}}
+   crop false
+   name Blur120
+   xpos 514
+   ypos -189
+   addUserKnob {20 User}
+   addUserKnob {7 xpercent l xPercent R 0 100}
+   xpercent {{ShakePercentBlur4.xpercent*2}}
+   addUserKnob {7 ypercent l yPercent R 0 100}
+   ypercent {{xpercent/format.pixel_aspect/height*width}}
+  }
+  Output {
+   name Output1
+   xpos 514
+   ypos -89
+  }
+ end_group
+ Multiply {
+  value {{Multiply5.value/ExpoGlow.falloff i}}
+  name Multiply6
+  xpos 103
+  ypos 110
+ }
+push $N66757d50
+push $N60899050
+ Group {
+  name ShakePercentBlur4
+  xpos -516
+  ypos 88
+  addUserKnob {20 percentBlur l "Percent Blur"}
+  addUserKnob {41 xpercent l xPercent T Blur120.xpercent}
+  addUserKnob {41 ypercent l yPercent T Blur120.ypercent}
+ }
+  Input {
+   inputs 0
+   name Input1
+   xpos 514
+   ypos -229
+  }
+  Blur {
+   size {{width/3*(xpercent/100) x1001 6.826666667e+10} {height/3*(ypercent/100)}}
+   crop false
+   name Blur120
+   xpos 514
+   ypos -190
+   addUserKnob {20 User}
+   addUserKnob {7 xpercent l xPercent R 0 100}
+   xpercent {{ShakePercentBlur3.xpercent*2}}
+   addUserKnob {7 ypercent l yPercent R 0 100}
+   ypercent {{xpercent/format.pixel_aspect/height*width}}
+  }
+  Output {
+   name Output1
+   xpos 514
+   ypos -89
+  }
+ end_group
+ Multiply {
+  value {{Multiply4.value/ExpoGlow.falloff i}}
+  name Multiply5
+  xpos 103
+  ypos 72
+ }
+push $N66757d50
+push $N20a78910
+ Group {
+  name ShakePercentBlur3
+  xpos -406
+  ypos 42
+  addUserKnob {20 percentBlur l "Percent Blur"}
+  addUserKnob {41 xpercent l xPercent T Blur120.xpercent}
+  addUserKnob {41 ypercent l yPercent T Blur120.ypercent}
+ }
+  Input {
+   inputs 0
+   name Input1
+   xpos 514
+   ypos -229
+  }
+  Blur {
+   size {{width/3*(xpercent/100) x1001 6.826666667e+10} {height/3*(ypercent/100)}}
+   crop false
+   name Blur120
+   selected true
+   xpos 514
+   ypos -189
+   addUserKnob {20 User}
+   addUserKnob {7 xpercent l xPercent R 0 100}
+   xpercent {{ShakePercentBlur2.xpercent*2}}
+   addUserKnob {7 ypercent l yPercent R 0 100}
+   ypercent {{xpercent/format.pixel_aspect/height*width}}
+  }
+  Output {
+   name Output1
+   xpos 514
+   ypos -89
+  }
+ end_group
+ Multiply {
+  value {{Multiply3.value/ExpoGlow.falloff i}}
+  name Multiply4
+  xpos 104
+  ypos 36
+ }
+push $N66757d50
+push $Neaaf5fb0
+ Group {
+  name ShakePercentBlur2
+  xpos -296
+  ypos 5
+  addUserKnob {20 percentBlur l "Percent Blur"}
+  addUserKnob {41 xpercent l xPercent T Blur120.xpercent}
+  addUserKnob {41 ypercent l yPercent T Blur120.ypercent}
+ }
+  Input {
+   inputs 0
+   name Input1
+   xpos 514
+   ypos -229
+  }
+  Blur {
+   size {{width/3*(xpercent/100) x1001 6.826666667e+10} {height/3*(ypercent/100)}}
+   crop false
+   name Blur120
+   xpos 514
+   ypos -189
+   addUserKnob {20 User}
+   addUserKnob {7 xpercent l xPercent R 0 100}
+   xpercent {{ShakePercentBlur1.xpercent*2}}
+   addUserKnob {7 ypercent l yPercent R 0 100}
+   ypercent {{xpercent/format.pixel_aspect/height*width}}
+  }
+  Output {
+   name Output1
+   xpos 514
+   ypos -89
+  }
+ end_group
+ Multiply {
+  value {{Multiply2.value/ExpoGlow.falloff i}}
+  name Multiply3
+  xpos 103
+  ypos -1
+ }
+push $N66757d50
+push $Ncfdc8f20
+ Group {
+  name ShakePercentBlur1
+  xpos -182
+  ypos -35
+  addUserKnob {20 percentBlur l "Percent Blur"}
+  addUserKnob {41 xpercent l xPercent T Blur120.xpercent}
+  addUserKnob {41 ypercent l yPercent T Blur120.ypercent}
+ }
+  Input {
+   inputs 0
+   name Input1
+   xpos 514
+   ypos -229
+  }
+  Blur {
+   size {{width/3*(xpercent/100) x1001 6.826666667e+10} {height/3*(ypercent/100)}}
+   crop false
+   name Blur120
+   xpos 514
+   ypos -189
+   addUserKnob {20 User}
+   addUserKnob {7 xpercent l xPercent R 0 100}
+   xpercent {{ShakePercentBlur.xpercent*2 i}}
+   addUserKnob {7 ypercent l yPercent R 0 100}
+   ypercent {{xpercent/format.pixel_aspect/height*width}}
+  }
+  Output {
+   name Output1
+   xpos 514
+   ypos -89
+  }
+ end_group
+ Multiply {
+  value {{Multiply1.value/ExpoGlow.falloff i}}
+  name Multiply2
+  xpos 103
+  ypos -41
+ }
+push $N66757d50
+push $Nde67d290
+ Group {
+  name ShakePercentBlur
+  xpos -66
+  ypos -75
+  addUserKnob {20 percentBlur l "Percent Blur"}
+  addUserKnob {41 xpercent l xPercent T Blur120.xpercent}
+  addUserKnob {41 ypercent l yPercent T Blur120.ypercent}
+ }
+  Input {
+   inputs 0
+   name Input1
+   xpos 514
+   ypos -229
+  }
+  Blur {
+   size {{width/3*(xpercent/100) i x1001 6.826666667e+10} {height/3*(ypercent/100) i}}
+   crop false
+   name Blur120
+   xpos 514
+   ypos -182
+   addUserKnob {20 User}
+   addUserKnob {7 xpercent l xPercent R 0 100}
+   xpercent {{ExpoGlow.blur_amount}}
+   addUserKnob {7 ypercent l yPercent R 0 100}
+   ypercent {{xpercent/format.pixel_aspect/height*width}}
+  }
+  Output {
+   name Output1
+   xpos 514
+   ypos -89
+  }
+ end_group
+ Multiply {
+  name Multiply1
+  xpos 103
+  ypos -81
+ }
+push $Neaaead20
+ Multiply {
+  value 0
+  name mix
+  label "\[value value]"
+  xpos 243
+  ypos -368
+ }
+ Merge2 {
+  inputs 2+1
+  operation plus
+  name Merge1
+  xpos 243
+  ypos -75
+  disable {{!ExpoGlow.add_source}}
+ }
+ Merge2 {
+  inputs 2+1
+  operation plus
+  name Merge2
+  xpos 243
+  ypos -35
+ }
+ Merge2 {
+  inputs 2+1
+  operation plus
+  name Merge3
+  xpos 243
+  ypos 5
+ }
+ Merge2 {
+  inputs 2+1
+  operation plus
+  name Merge4
+  xpos 243
+  ypos 42
+ }
+ Merge2 {
+  inputs 2+1
+  operation plus
+  name Merge5
+  xpos 243
+  ypos 78
+ }
+ Merge2 {
+  inputs 2+1
+  operation plus
+  name Merge6
+  xpos 243
+  ypos 116
+ }
+ Merge2 {
+  inputs 2+1
+  operation plus
+  name Merge7
+  xpos 243
+  ypos 155
+ }
+ Merge2 {
+  inputs 2+1
+  operation plus
+  name Merge8
+  xpos 243
+  ypos 194
+ }
+ Merge2 {
+  inputs 2+1
+  operation plus
+  name Merge9
+  xpos 243
+  ypos 235
+ }
+ Crop {
+  box {0 0 {width i} {height i}}
+  name Crop1
+  xpos 243
+  ypos 290
+  disable {{!(parent.cropformat) i}}
+ }
+ Output {
+  name Output1
+  xpos 243
+  ypos 392
+ }
+end_group

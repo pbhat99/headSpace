@@ -1,0 +1,14 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+Expression {
+ channel0 {rgba.red rgba.green rgba.blue rgba.alpha}
+ expr0 r-g-b
+ channel1 {-rgba.red -rgba.green -rgba.blue}
+ channel2 {-rgba.red -rgba.green -rgba.blue}
+ name RED
+ tile_color 0xff0000ff
+ selected true
+ xpos 1720
+ ypos -1041
+}

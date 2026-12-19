@@ -1,0 +1,243 @@
+{
+    "steps": [
+        {
+            "widgets": [
+                {
+                    "type": "HandleDropdown", 
+                    "id": "mode", 
+                    "tooltip": "Choose what to do with the nodes", 
+                    "label": "mode"
+                }, 
+                {
+                    "type": "InputArray", 
+                    "placeholder": [
+                        "skip this node class"
+                    ], 
+                    "id": "skip", 
+                    "tooltip": "Skip these nodes", 
+                    "label": "skip"
+                }
+            ], 
+            "setup": {
+                "skip": [], 
+                "mode": "disable"
+            }, 
+            "enable": true,
+            "class": "AllNodes", 
+            "description": "$DOC:all_nodes"
+        }, 
+        {
+            "widgets": [
+                {
+                    "type": "HandleDropdown", 
+                    "id": "mode", 
+                    "tooltip": "Choose what to do with the nodes",
+                    "label": "mode"
+                }, 
+                {
+                    "type": "InputArray", 
+                    "placeholder": [
+                        "Name of node"
+                    ], 
+                    "id": "nodes", 
+                    "tooltip": "Process these nodes", 
+                    "label": "nodes"
+                }
+            ], 
+            "setup": {
+                "nodes": [], 
+                "mode": "disable"
+            }, 
+            "enable": false, 
+            "class": "NodesByName", 
+            "description": "$DOC:nodes_by_name"
+        }, 
+        {
+            "widgets": [
+                {
+                    "type": "HandleDropdown", 
+                    "id": "mode", 
+                    "tooltip": "Choose what to do with the nodes", 
+                    "label": "mode"
+                }, 
+                {
+                    "type": "InputArray", 
+                    "placeholder": [
+                        "Name of node class"
+                    ], 
+                    "id": "node_classes", 
+                    "tooltip": "Process these node classes", 
+                    "label": "node classes"
+                }
+            ], 
+            "setup": {
+                "mode": "disable",
+                "node_classes": [
+                    "Viewer"
+                ]
+            }, 
+            "enable": false, 
+            "class": "NodesByClass", 
+            "description": "$DOC:nodes_by_class"
+        }, 
+        {
+            "widgets": [
+                {
+                    "type": "HandleDropdown", 
+                    "id": "mode", 
+                    "tooltip": "Choose what to do with the nodes", 
+                    "label": "mode"
+                }, 
+                {
+                    "type": "InputArrayDouble", 
+                    "placeholder": [
+                        "name of the knob", 
+                        "pattern to match"
+                    ], 
+                    "id": "patterns", 
+                    "tooltip": "The pattern to match on the given knob name", 
+                    "label": "patterns"
+                }
+            ], 
+            "setup": {
+                "patterns": [], 
+                "mode": "disable"
+            }, 
+            "enable": false, 
+            "class": "NodesByKnobValuePattern", 
+            "description": "$DOC:nodes_by_knobvalue_pattern"
+        }, 
+        {
+            "widgets": [
+                {
+                    "type": "HandleDropdown", 
+                    "id": "mode", 
+                    "tooltip": "Choose what to do with the nodes", 
+                    "label": "mode"
+                }, 
+                {
+                    "type": "InputArrayQuad", 
+                    "placeholder": [
+                        "node class", 
+                        "knob name", 
+                        "operator", 
+                        "knob value"
+                    ], 
+                    "id": "knob_rules", 
+                    "tooltip": "The knob rules that must match", 
+                    "label": "knob_rules"
+                }
+            ], 
+            "setup": {
+                "mode": "disable", 
+                "knob_rules": [
+
+                ]
+            }, 
+            "enable": false,
+            "class": "NodesByKnobValues", 
+            "description": "$DOC:nodes_by_knob_values"
+        }, 
+        {
+            "widgets": [
+                {
+                    "type": "IntegerInput", 
+                    "placeholder": [
+                        "first line to include"
+                    ], 
+                    "id": "first_line", 
+                    "tooltip": "This is the first line to copy", 
+                    "label": "first line"
+                }, 
+                {
+                    "type": "IntegerInput", 
+                    "placeholder": [
+                        "Last line to include"
+                    ], 
+                    "id": "last_line", 
+                    "tooltip": "This is the last line to copy", 
+                    "label": "last line"
+                }
+            ], 
+            "setup": {
+                "first_line": 1,
+                "last_line": 1000
+            },
+            "enable": false, 
+            "class": "CopyLines", 
+            "description": "$DOC:copy_lines"
+        }, 
+        {
+            "widgets": [
+                {
+                    "type": "InputArrayDouble", 
+                    "placeholder": [
+                        "pattern to match", 
+                        "replace with this value"
+                    ], 
+                    "id": "replace", 
+                    "tooltip": "Replace pattern to new value", 
+                    "label": "replace"
+                }
+            ], 
+            "setup": {
+                "replace": []
+            }, 
+            "enable": false, 
+            "class": "ReplaceByPattern", 
+            "description": "$DOC:replace_by_pattern"
+        },
+        {
+            "widgets": [],
+            "setup": {},
+            "enable": false,
+            "class": "RemoveNonASCII",
+            "description": "$DOC:remove_non_ascii"
+        },
+        {
+            "widgets": [
+                {
+                    "type": "InputArray", 
+                    "placeholder": [
+                        "Name of the root knob to include"
+                    ], 
+                    "id": "root_info", 
+                    "tooltip": "Collect data from all these root knobs", 
+                    "label": "root"
+                }, 
+                {
+                    "type": "InputArray", 
+                    "placeholder": [
+                        "Name of node class to count"
+                    ], 
+                    "id": "number_nodes_by_class", 
+                    "tooltip": "Count number of node from these node classes", 
+                    "label": "count number nodes from class"
+                }
+            ], 
+            "setup": {
+                "root_info": [
+                    "format", 
+                    "fps", 
+                    "project_directory", 
+                    "colorManagement", 
+                    "OCIO_config", 
+                    "onScriptLoad", 
+                    "onScriptSave", 
+                    "onScriptClose"
+                ], 
+                "number_nodes_by_class": []
+            }, 
+            "enable": false, 
+            "class": "ScriptInfo", 
+            "description": "$DOC:script_info"
+        }
+    ], 
+    "general": {
+        "ignore_file_prefix": "_", 
+        "create_report": true, 
+        "logging": "debug", 
+        "overwrite": false, 
+        "nuke_root_dir": ""
+    }
+}

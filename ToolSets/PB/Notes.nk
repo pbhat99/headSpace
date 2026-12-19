@@ -1,0 +1,138 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+NoOp {
+ name Review
+ autolabel "\"reviews\""
+ tile_color 0xff0000ff
+ note_font "Verdana Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold Bold"
+ note_font_size 17
+ selected true
+ xpos 5966
+ ypos -1398
+ hide_input true
+ addUserKnob {20 User l "To do"}
+ addUserKnob {22 set t "Paste your \"to do\" list into 'label' field, than press this button, every line will be put in corresponding field\nIf there are some unfinished tasks they will be put at top of the tasks list" T "n = nuke.thisNode()\ntext = n\['label'].value()\n\n################################################\nallknobs = n.knobs()\nfor knob in allknobs:\n    if \"T\" in knob:\n        y = n\[knob].value()\n        if \"DONE\" not in y:\n            text =  y+\"\\n\"+ text\n            n\['label'].setValue(text)\n            text = n\['label'].value()\nfor knob in allknobs:\n    if \"T\" in knob:\n        n\[knob].setEnabled(False)\n        n\[knob].setValue(\"DONE\")\n    if \"P\" in knob:\n        n\[knob].setLabel('<font> ')\n################################################\nlines = text.split(\"\\n\") # splitted lines \ncount = text.count(\"\\n\")+2 # number of lines\nlineNumber = 1\ncountNow = 1\nwhile countNow<count:\n    name = \"T\"+ str(lineNumber)       #basic name\n    nameP = \"P\"+ str(lineNumber)       #basic name\n    done = n\[name].value()\n\n    line =lines\[int(countNow)-1] #exact line to paste\n    if line != \"\":\n       n\[name].setValue(line)\n       n\[name].setEnabled(True)\n       n\[nameP].setLabel('<font>  ')\n\n    countNow = countNow + 1                  #increment for count\n    lineNumber = lineNumber+1 #increment for lines \nn\['label'].setValue(\"\")       " +STARTLINE}
+ addUserKnob {22 refresh l INVISIBLE -STARTLINE +INVISIBLE T "if nuke.ask(\"You made it!!!! or just sick of it?\"):\n   m = nuke.thisNode()\n   x = m.xpos()\n   y= m.ypos()\n   nuke.delete(m)\n   nuke.nodePaste('H:/.nuke/GeneralSetups/Reviews.nk')\n   new = nuke.toNode(\"Reviews\")\n   new.setXYpos(x,y) \n   nuke.show(new)\n\n"}
+ addUserKnob {22 Hide t "This button will  Hide/Unhide completed tasks" -STARTLINE T "n = nuke.thisNode()\nallknobs = n.knobs()\nlab = nuke.thisKnob().label()\nif lab == \"Hide\":\n    for knob in allknobs:\n        if \"T\" in knob:\n            y = n\[knob].value()\n            if \"DONE\" in y:\n                n\[knob].setVisible(False)\n                fix = knob.replace(\"T\",\"P\")\n                n\[fix].setVisible(False)\n                nuke.thisKnob().setLabel(\"Unhide\")\nelse:\n    n = nuke.thisNode()\n    allknobs = n.knobs()\n    for knob in allknobs:\n           n\[knob].setVisible(True)\n    nuke.thisKnob().setLabel(\"Hide\")"}
+ addUserKnob {22 P1 l "<font>  " T "node = nuke.thisNode() \nline ='T1'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T1 l "" -STARTLINE}
+ T1 LDW_SH009
+ addUserKnob {22 P2 l "<font>  " T "node = nuke.thisNode() \nline ='T2'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T2 l "" -STARTLINE}
+ T2 19_11_2018
+ addUserKnob {22 P3 l "<font> " T "node = nuke.thisNode() \nline ='T3'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T3 l "" -STARTLINE +DISABLED}
+ T3 "DONE Maya File : /jobs/ads/lincoln_a_dogs_wish_J312874/LDW/sh009/m_009_BLR/scenes/Track/LDW_sh009_Track_v002.ma"
+ addUserKnob {22 P4 l "<font> " T "node = nuke.thisNode() \nline ='T4'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T4 l "" -STARTLINE +DISABLED}
+ T4 "DONE Playblast : /jobs/ads/lincoln_a_dogs_wish_J312874/LDW/sh009/m_009_BLR/images/playblasts/ObjTrack"
+ addUserKnob {22 P5 l "<font>  " T "node = nuke.thisNode() \nline ='T5'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T5 l "" -STARTLINE}
+ T5 "FBX: /jobs/ads/lincoln_a_dogs_wish_J312874/LDW/sh009/m_009_BLR/data/Bharat/FBX/LWD_sh009_Track_v01.fbx"
+ addUserKnob {22 P6 l "<font>  " T "node = nuke.thisNode() \nline ='T6'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T6 l "" -STARTLINE}
+ T6 "Misasma published: yes"
+ addUserKnob {22 P7 l "<font> " T "node = nuke.thisNode() \nline ='T7'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T7 l "" -STARTLINE +DISABLED}
+ T7 "DONE Shot Duration: 1 to 123"
+ addUserKnob {22 P8 l "<font> " T "node = nuke.thisNode() \nline ='T8'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T8 l "" -STARTLINE +DISABLED}
+ T8 "DONE Cam track/Obj track / Roto anim: ObjTrack"
+ addUserKnob {22 P9 l "<font> " T "node = nuke.thisNode() \nline ='T9'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T9 l "" -STARTLINE +DISABLED}
+ T9 "DONE Publish Version: Obj Track"
+ addUserKnob {22 P10 l "<font>  " T "node = nuke.thisNode() \nline ='T10'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T10 l "" -STARTLINE}
+ T10 LDW_SH009
+ addUserKnob {22 P11 l "<font> " T "node = nuke.thisNode() \nline ='T11'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T11 l "" -STARTLINE +DISABLED}
+ T11 DONE
+ addUserKnob {22 P12 l "<font>  " T "node = nuke.thisNode() \nline ='T12'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T12 l "" -STARTLINE}
+ T12 19_11_2018
+ addUserKnob {22 P13 l "<font> " T "node = nuke.thisNode() \nline ='T13'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T13 l "" -STARTLINE +DISABLED}
+ T13 DONE
+ addUserKnob {22 P14 l "<font>  " T "node = nuke.thisNode() \nline ='T14'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T14 l "" -STARTLINE}
+ T14 "Maya File : /jobs/ads/lincoln_a_dogs_wish_J312874/LDW/sh009/m_009_BLR/scenes/Track/LDW_sh009_Track_v002.ma"
+ addUserKnob {22 P15 l "<font> " T "node = nuke.thisNode() \nline ='T15'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T15 l "" -STARTLINE +DISABLED}
+ T15 DONE
+ addUserKnob {22 P16 l "<font>  " T "node = nuke.thisNode() \nline ='T16'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T16 l "" -STARTLINE}
+ T16 "Playblast : /jobs/ads/lincoln_a_dogs_wish_J312874/LDW/sh009/m_009_BLR/images/playblasts/ObjTrack"
+ addUserKnob {22 P17 l "<font> " T "node = nuke.thisNode() \nline ='T17'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T17 l "" -STARTLINE +DISABLED}
+ T17 DONE
+ addUserKnob {22 P18 l "<font>  " T "node = nuke.thisNode() \nline ='T18'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T18 l "" -STARTLINE}
+ T18 "FBX: /jobs/ads/lincoln_a_dogs_wish_J312874/LDW/sh009/m_009_BLR/data/Bharat/FBX/LWD_sh009_Track_v01.fbx"
+ addUserKnob {22 P19 l "<font> " T "node = nuke.thisNode() \nline ='T19'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T19 l "" -STARTLINE +DISABLED}
+ T19 DONE
+ addUserKnob {22 P20 l "<font>  " T "node = nuke.thisNode() \nline ='T20'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T20 l "" -STARTLINE}
+ T20 "Shot Duration: 1 to 123"
+ addUserKnob {22 P21 l "<font> " T "node = nuke.thisNode() \nline ='T21'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T21 l "" -STARTLINE +DISABLED}
+ T21 DONE
+ addUserKnob {22 P22 l "<font>  " T "node = nuke.thisNode() \nline ='T22'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T22 l "" -STARTLINE}
+ T22 "Misasma published: yes"
+ addUserKnob {22 P23 l "<font> " T "node = nuke.thisNode() \nline ='T23'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T23 l "" -STARTLINE +DISABLED}
+ T23 DONE
+ addUserKnob {22 P24 l "<font>  " T "node = nuke.thisNode() \nline ='T24'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T24 l "" -STARTLINE}
+ T24 "Publish Version: Obj Track"
+ addUserKnob {22 P25 l "<font> " T "node = nuke.thisNode() \nline ='T25'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T25 l "" -STARTLINE +DISABLED}
+ T25 DONE
+ addUserKnob {22 P26 l "<font>  " T "node = nuke.thisNode() \nline ='T26'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T26 l "" -STARTLINE}
+ T26 "Cam track/Obj track / Roto anim: ObjTrack"
+ addUserKnob {22 P27 l "<font> " T "node = nuke.thisNode() \nline ='T27'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T27 l "" -STARTLINE +DISABLED}
+ T27 DONE
+ addUserKnob {22 P28 l "<font> " T "node = nuke.thisNode() \nline ='T28'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T28 l "" -STARTLINE +DISABLED}
+ T28 DONE
+ addUserKnob {22 P29 l "<font> " T "node = nuke.thisNode() \nline ='T29'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T29 l "" -STARTLINE +DISABLED}
+ T29 DONE
+ addUserKnob {22 P30 l "<font> " T "node = nuke.thisNode() \nline ='T30'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T30 l "" -STARTLINE +DISABLED}
+ T30 DONE
+ addUserKnob {22 P31 l "<font> " T "node = nuke.thisNode() \nline ='T31'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T31 l "" -STARTLINE +DISABLED}
+ T31 DONE
+ addUserKnob {22 P32 l "<font> " T "node = nuke.thisNode() \nline ='T32'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T32 l "" -STARTLINE +DISABLED}
+ T32 DONE
+ addUserKnob {22 P33 l "<font> " T "node = nuke.thisNode() \nline ='T33'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T33 l "" -STARTLINE +DISABLED}
+ T33 DONE
+ addUserKnob {22 P34 l "<font> " T "node = nuke.thisNode() \nline ='T34'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T34 l "" -STARTLINE +DISABLED}
+ T34 DONE
+ addUserKnob {22 P35 l "<font> " T "node = nuke.thisNode() \nline ='T35'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T35 l "" -STARTLINE +DISABLED}
+ T35 DONE
+ addUserKnob {22 P36 l "<font> " T "node = nuke.thisNode() \nline ='T36'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T36 l "" -STARTLINE +DISABLED}
+ T36 DONE
+ addUserKnob {22 P37 l "<font> " T "node = nuke.thisNode() \nline ='T37'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T37 l "" -STARTLINE +DISABLED}
+ T37 DONE
+ addUserKnob {22 P38 l "<font> " T "node = nuke.thisNode() \nline ='T38'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T38 l "" -STARTLINE +DISABLED}
+ T38 DONE
+ addUserKnob {22 P39 l "<font> " T "node = nuke.thisNode() \nline ='T39'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T39 l "" -STARTLINE +DISABLED}
+ T39 DONE
+ addUserKnob {22 P40 l "<font> " T "node = nuke.thisNode() \nline ='T40'\nt = node\[line].value()\nif \"DONE\" in t:\n   node\[line].setEnabled(True)\n   t = t.replace(\"DONE \",\"\")\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')\nelse:\n   node\[line].setEnabled(False)\n   t = \"DONE \"+t\n   node\[line].setValue(t)\n   nuke.thisKnob().setLabel('<font> ')" +STARTLINE}
+ addUserKnob {1 T40 l "" -STARTLINE +DISABLED}
+ T40 DONE
+}

@@ -1,0 +1,737 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+Group {
+ name SPLIT_N_JOIN_3D
+ tile_color 0xff0000ff
+ selected true
+ xpos -6984
+ ypos 2553
+ addUserKnob {20 User l "3D Passes"}
+ addUserKnob {41 in_1 l "1 st Layer" T Shuffle53.in}
+ addUserKnob {26 ""}
+ addUserKnob {41 in l Layer T Shuffle54.in}
+ addUserKnob {41 operation -STARTLINE T Merge26.operation}
+ addUserKnob {80 Merge26_disable l disable -STARTLINE}
+ Merge26_disable true
+ addUserKnob {41 mix T Merge26.mix}
+ addUserKnob {41 in_2 l Layer T Shuffle55.in}
+ addUserKnob {41 operation_1 l operation -STARTLINE T Merge27.operation}
+ addUserKnob {80 Merge27_disable l disable -STARTLINE}
+ Merge27_disable true
+ addUserKnob {8 Merge27_mix l mix}
+ Merge27_mix 1
+ addUserKnob {41 in_3 l Layer T Shuffle56.in}
+ addUserKnob {41 operation_2 l operation -STARTLINE T Merge28.operation}
+ addUserKnob {80 Merge28_disable l disable -STARTLINE}
+ Merge28_disable true
+ addUserKnob {8 Merge28_mix l mix}
+ Merge28_mix 1
+ addUserKnob {41 in_4 l Layer T Shuffle57.in}
+ addUserKnob {41 operation_3 l operation -STARTLINE T Merge29.operation}
+ addUserKnob {80 Merge29_disable l disable -STARTLINE}
+ Merge29_disable true
+ addUserKnob {8 Merge29_mix l mix}
+ Merge29_mix 1
+ addUserKnob {41 in_5 l Layer T Shuffle58.in}
+ addUserKnob {41 operation_4 l operation -STARTLINE T Merge30.operation}
+ addUserKnob {80 Merge30_disable l disable -STARTLINE}
+ Merge30_disable true
+ addUserKnob {8 Merge30_mix l mix}
+ Merge30_mix 1
+ addUserKnob {41 in_6 l Layer T Shuffle59.in}
+ addUserKnob {41 operation_5 l operation -STARTLINE T Merge31.operation}
+ addUserKnob {80 Merge31_disable l disable -STARTLINE}
+ Merge31_disable true
+ addUserKnob {8 Merge31_mix l mix}
+ Merge31_mix 1
+ addUserKnob {41 in_7 l Layer T Shuffle60.in}
+ addUserKnob {41 operation_6 l operation -STARTLINE T Merge32.operation}
+ addUserKnob {80 Merge32_disable l disable -STARTLINE}
+ Merge32_disable true
+ addUserKnob {8 Merge32_mix l mix}
+ Merge32_mix 1
+ addUserKnob {41 in_8 l Layer T Shuffle61.in}
+ addUserKnob {41 operation_7 l operation -STARTLINE T Merge33.operation}
+ addUserKnob {80 Merge33_disable l disable -STARTLINE}
+ Merge33_disable true
+ addUserKnob {8 Merge33_mix l mix}
+ Merge33_mix 1
+ addUserKnob {41 in_9 l Layer T Shuffle62.in}
+ addUserKnob {41 operation_8 l operation -STARTLINE T Merge34.operation}
+ addUserKnob {80 Merge34_disable l disable -STARTLINE}
+ Merge34_disable true
+ addUserKnob {8 Merge34_mix l mix}
+ Merge34_mix 1
+ addUserKnob {41 in_10 l Layer T Shuffle63.in}
+ addUserKnob {41 operation_9 l operation -STARTLINE T Merge35.operation}
+ addUserKnob {80 Merge35_disable l disable -STARTLINE}
+ Merge35_disable true
+ addUserKnob {8 Merge35_mix l mix}
+ Merge35_mix 1
+ addUserKnob {41 in_11 l Layer T Shuffle64.in}
+ addUserKnob {41 operation_10 l operation -STARTLINE T Merge36.operation}
+ addUserKnob {80 Merge36_disable l disable -STARTLINE}
+ Merge36_disable true
+ addUserKnob {8 Merge36_mix l mix}
+ Merge36_mix 1
+ addUserKnob {41 in_12 l Layer T Shuffle65.in}
+ addUserKnob {41 operation_11 l operation -STARTLINE T Merge37.operation}
+ addUserKnob {80 Merge37_disable l disable -STARTLINE}
+ Merge37_disable true
+ addUserKnob {8 Merge37_mix l mix}
+ Merge37_mix 1
+ addUserKnob {41 in_13 l Layer T Shuffle1.in}
+ addUserKnob {41 operation_12 l operation -STARTLINE T Merge1.operation}
+ addUserKnob {80 Merge1_disable l disable -STARTLINE}
+ Merge1_disable true
+ addUserKnob {8 Merge1_mix l mix}
+ Merge1_mix 1
+ addUserKnob {41 in_14 l Layer T Shuffle2.in}
+ addUserKnob {41 operation_13 l operation -STARTLINE T Merge2.operation}
+ addUserKnob {80 Merge2_disable l disable -STARTLINE}
+ Merge2_disable true
+ addUserKnob {8 Merge2_mix l mix}
+ Merge2_mix 1
+ addUserKnob {41 in_15 l Layer T Shuffle3.in}
+ addUserKnob {41 operation_14 l operation -STARTLINE T Merge3.operation}
+ addUserKnob {80 Merge3_disable l disable -STARTLINE}
+ Merge3_disable true
+ addUserKnob {8 Merge3_mix l mix}
+ Merge3_mix 1
+ addUserKnob {41 in_16 l Layer T Shuffle4.in}
+ addUserKnob {41 operation_15 l operation -STARTLINE T Merge4.operation}
+ addUserKnob {80 Merge4_disable l disable -STARTLINE}
+ Merge4_disable true
+ addUserKnob {8 Merge4_mix l mix}
+ Merge4_mix 1
+ addUserKnob {41 in_17 l Layer T Shuffle5.in}
+ addUserKnob {41 operation_16 l operation -STARTLINE T Merge5.operation}
+ addUserKnob {80 Merge5_disable l disable -STARTLINE}
+ Merge5_disable true
+ addUserKnob {8 Merge5_mix l mix}
+ Merge5_mix 1
+ addUserKnob {41 in_18 l Layer T Shuffle6.in}
+ addUserKnob {41 operation_17 l operation -STARTLINE T Merge6.operation}
+ addUserKnob {80 Merge6_disable l disable -STARTLINE}
+ Merge6_disable true
+ addUserKnob {8 Merge6_mix l mix}
+ Merge6_mix 1
+ addUserKnob {41 in_19 l Layer T Shuffle7.in}
+ addUserKnob {41 operation_18 l operation -STARTLINE T Merge7.operation}
+ addUserKnob {80 Merge7_disable l disable -STARTLINE}
+ Merge7_disable true
+ addUserKnob {8 Merge7_mix l mix}
+ Merge7_mix 1
+ addUserKnob {41 in_20 l Layer T Shuffle8.in}
+ addUserKnob {41 operation_19 l operation -STARTLINE T Merge8.operation}
+ addUserKnob {80 Merge8_disable l disable -STARTLINE}
+ Merge8_disable true
+ addUserKnob {8 Merge8_mix l mix}
+ Merge8_mix 1
+ addUserKnob {41 in_21 l Layer T Shuffle9.in}
+ addUserKnob {41 operation_20 l operation -STARTLINE T Merge9.operation}
+ addUserKnob {80 Merge9_disable l disable -STARTLINE}
+ Merge9_disable true
+ addUserKnob {8 Merge9_mix l mix}
+ Merge9_mix 1
+ addUserKnob {41 in_22 l Layer T Shuffle10.in}
+ addUserKnob {41 operation_21 l operation -STARTLINE T Merge10.operation}
+ addUserKnob {80 Merge10_disable l disable -STARTLINE}
+ Merge10_disable true
+ addUserKnob {8 Merge10_mix l mix}
+ Merge10_mix 1
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos -590
+  ypos 255
+ }
+ Dot {
+  name Dot4
+  xpos -556
+  ypos 450
+ }
+set Nb3469e0 [stack 0]
+ Dot {
+  name Dot6
+  xpos -446
+  ypos 450
+ }
+set Nb2f6080 [stack 0]
+ Dot {
+  name Dot7
+  xpos -336
+  ypos 450
+ }
+set Nb2faaa0 [stack 0]
+ Dot {
+  name Dot14
+  xpos -226
+  ypos 450
+ }
+set Nafeb6c0 [stack 0]
+ Dot {
+  name Dot15
+  xpos -116
+  ypos 450
+ }
+set Nb2d2a20 [stack 0]
+ Dot {
+  name Dot32
+  xpos -6
+  ypos 450
+ }
+set Nb25e8a0 [stack 0]
+ Dot {
+  name Dot33
+  xpos 104
+  ypos 450
+ }
+set Nb2fb200 [stack 0]
+ Dot {
+  name Dot34
+  xpos 214
+  ypos 450
+ }
+set Nb24c5c0 [stack 0]
+ Dot {
+  name Dot35
+  xpos 324
+  ypos 450
+ }
+set N919e260 [stack 0]
+ Dot {
+  name Dot36
+  xpos 434
+  ypos 450
+ }
+set Nb30b770 [stack 0]
+ Dot {
+  name Dot37
+  xpos 544
+  ypos 450
+ }
+set Nb2310f0 [stack 0]
+ Dot {
+  name Dot38
+  xpos 654
+  ypos 450
+ }
+set Nb1a9b30 [stack 0]
+ Dot {
+  name Dot39
+  xpos 764
+  ypos 450
+ }
+set Nb306d90 [stack 0]
+ Dot {
+  name Dot1
+  xpos 874
+  ypos 450
+ }
+set Nb198c40 [stack 0]
+ Dot {
+  name Dot2
+  xpos 984
+  ypos 450
+ }
+set Nb2d1130 [stack 0]
+ Dot {
+  name Dot3
+  xpos 1094
+  ypos 450
+ }
+set Nb2f6760 [stack 0]
+ Dot {
+  name Dot8
+  xpos 1204
+  ypos 450
+ }
+set Nb1c33b0 [stack 0]
+ Dot {
+  name Dot9
+  xpos 1314
+  ypos 450
+ }
+set Nb2a9550 [stack 0]
+ Dot {
+  name Dot10
+  xpos 1424
+  ypos 450
+ }
+set Nb212530 [stack 0]
+ Dot {
+  name Dot11
+  xpos 1534
+  ypos 450
+ }
+set N91cb770 [stack 0]
+ Dot {
+  name Dot12
+  xpos 1644
+  ypos 450
+ }
+set Nafec360 [stack 0]
+ Dot {
+  name Dot13
+  xpos 1754
+  ypos 450
+ }
+set Nb1e8ef0 [stack 0]
+ Dot {
+  name Dot16
+  xpos 1864
+  ypos 450
+ }
+set N6835680 [stack 0]
+ Dot {
+  name Dot40
+  xpos 2194
+  ypos 450
+ }
+push $N6835680
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle10
+  xpos 1830
+  ypos 567
+  postage_stamp true
+ }
+push $Nb1e8ef0
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle9
+  xpos 1720
+  ypos 567
+  postage_stamp true
+ }
+push $Nafec360
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle8
+  xpos 1610
+  ypos 567
+  postage_stamp true
+ }
+push $N91cb770
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle7
+  xpos 1500
+  ypos 567
+  postage_stamp true
+ }
+push $Nb212530
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle6
+  xpos 1390
+  ypos 567
+  postage_stamp true
+ }
+push $Nb2a9550
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle5
+  xpos 1280
+  ypos 567
+  postage_stamp true
+ }
+push $Nb1c33b0
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle4
+  xpos 1170
+  ypos 567
+  postage_stamp true
+ }
+push $Nb2f6760
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle3
+  xpos 1060
+  ypos 567
+  postage_stamp true
+ }
+push $Nb2d1130
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle2
+  xpos 950
+  ypos 567
+  postage_stamp true
+ }
+push $Nb198c40
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle1
+  xpos 840
+  ypos 567
+  postage_stamp true
+ }
+push $Nb306d90
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle65
+  xpos 730
+  ypos 567
+  postage_stamp true
+ }
+push $Nb1a9b30
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle64
+  xpos 620
+  ypos 567
+  postage_stamp true
+ }
+push $Nb2310f0
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle63
+  xpos 510
+  ypos 567
+  postage_stamp true
+ }
+push $Nb30b770
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle62
+  xpos 400
+  ypos 567
+  postage_stamp true
+ }
+push $N919e260
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle61
+  xpos 290
+  ypos 567
+  postage_stamp true
+ }
+push $Nb24c5c0
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle60
+  xpos 180
+  ypos 567
+  postage_stamp true
+ }
+push $Nb2fb200
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle59
+  xpos 70
+  ypos 567
+  postage_stamp true
+ }
+push $Nb25e8a0
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle58
+  xpos -40
+  ypos 567
+  postage_stamp true
+ }
+push $Nb2d2a20
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle57
+  xpos -150
+  ypos 567
+  postage_stamp true
+ }
+push $Nafeb6c0
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle56
+  xpos -260
+  ypos 567
+  postage_stamp true
+ }
+push $Nb2faaa0
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle55
+  xpos -370
+  ypos 567
+  postage_stamp true
+ }
+push $Nb2f6080
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle54
+  xpos -480
+  ypos 567
+  postage_stamp true
+ }
+push $Nb3469e0
+ Shuffle {
+  in none
+  in2 alpha
+  alpha red2
+  name Shuffle53
+  xpos -590
+  ypos 567
+  postage_stamp true
+ }
+ Dot {
+  name Dot5
+  xpos -556
+  ypos 1050
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  name Merge26
+  xpos -480
+  ypos 1047
+  disable {{parent.Merge26_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge27_mix}}
+  name Merge27
+  xpos -370
+  ypos 1047
+  disable {{parent.Merge27_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge28_mix}}
+  name Merge28
+  xpos -260
+  ypos 1047
+  disable {{parent.Merge28_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge29_mix}}
+  name Merge29
+  xpos -150
+  ypos 1047
+  disable {{parent.Merge29_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge30_mix}}
+  name Merge30
+  xpos -40
+  ypos 1047
+  disable {{parent.Merge30_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge31_mix}}
+  name Merge31
+  xpos 70
+  ypos 1047
+  disable {{parent.Merge31_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge32_mix}}
+  name Merge32
+  xpos 180
+  ypos 1047
+  disable {{parent.Merge32_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge33_mix}}
+  name Merge33
+  xpos 290
+  ypos 1047
+  disable {{parent.Merge33_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge34_mix}}
+  name Merge34
+  xpos 400
+  ypos 1047
+  disable {{parent.Merge34_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge35_mix}}
+  name Merge35
+  xpos 510
+  ypos 1047
+  disable {{parent.Merge35_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge36_mix}}
+  name Merge36
+  xpos 620
+  ypos 1047
+  disable {{parent.Merge36_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge37_mix}}
+  name Merge37
+  xpos 730
+  ypos 1047
+  disable {{parent.Merge37_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge1_mix}}
+  name Merge1
+  xpos 840
+  ypos 1047
+  disable {{parent.Merge1_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge2_mix}}
+  name Merge2
+  xpos 950
+  ypos 1047
+  disable {{parent.Merge2_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge3_mix}}
+  name Merge3
+  xpos 1060
+  ypos 1047
+  disable {{parent.Merge3_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge4_mix}}
+  name Merge4
+  xpos 1170
+  ypos 1047
+  disable {{parent.Merge4_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge5_mix}}
+  name Merge5
+  xpos 1280
+  ypos 1047
+  disable {{parent.Merge5_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge6_mix}}
+  name Merge6
+  xpos 1390
+  ypos 1047
+  disable {{parent.Merge6_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge7_mix}}
+  name Merge7
+  xpos 1500
+  ypos 1047
+  disable {{parent.Merge7_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge8_mix}}
+  name Merge8
+  xpos 1610
+  ypos 1047
+  disable {{parent.Merge8_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge9_mix}}
+  name Merge9
+  xpos 1720
+  ypos 1047
+  disable {{parent.Merge9_disable}}
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  mix {{parent.Merge10_mix}}
+  name Merge10
+  xpos 1830
+  ypos 1047
+  disable {{parent.Merge10_disable}}
+ }
+ ShuffleCopy {
+  inputs 2
+  name ShuffleCopy2
+  xpos 2160
+  ypos 1047
+ }
+ Output {
+  name Output1
+  xpos 2160
+  ypos 1143
+ }
+end_group

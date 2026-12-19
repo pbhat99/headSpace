@@ -1,0 +1,12 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+Switch {
+ which 0.125
+ name Switch13
+ knobChanged "if nuke.thisKnob().name() == 'which':\n    node = nuke.thisNode()\n    colors = \[582156543,3003121919]\n    try:\n        node.knob('tile_color').setValue(colors\[int(node.knob('which').value())])\n    except:\n        pass"
+ tile_color 0x22b300ff
+ selected true
+ xpos 6890
+ ypos -1141
+}

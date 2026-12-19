@@ -1,0 +1,28 @@
+set cut_paste_input [stack 0]
+version 10.0 v6
+push $cut_paste_input
+NoOp {
+ name PostageStamp
+ label Read22
+ note_font "DejaVu Sans Bold Bold Bold Bold Bold Bold Bold"
+ selected true
+ xpos 5447
+ ypos 4301
+ hide_input true
+ addUserKnob {20 PB_PostageStamp}
+ addUserKnob {22 jump l "<font size=\"3\" color=\"orange\">   jump to source  </font>" -STARTLINE T "nuke.zoom(2, \[nuke.thisNode().input(0).xpos(), nuke.thisNode().input(0).ypos()])"}
+ addUserKnob {22 open l "<font size=\"3\" color=\"orange\">  open source properties  </font>" -STARTLINE T nuke.show(nuke.thisNode().input(0))}
+ addUserKnob {26 ""}
+ addUserKnob {1 input_node l "" +STARTLINE}
+ input_node Read22
+ addUserKnob {22 conect l <--connect -STARTLINE T "nm = nuke.thisNode().knob('input_node').getValue()\nprint nm\nnuke.thisNode().setInput(0 , nuke.toNode(nm))\nnuke.thisNode().knob('label').setValue(nuke.thisNode().knob(\"input_node\").value())"}
+ addUserKnob {26 ""}
+ addUserKnob {68 list l "Node List" M {Camera1 SMO_sh038_shotCam1 SMO_sh038_shotCam}}
+ list SMO_sh038_shotCam1
+ addUserKnob {22 connectRead l "<--Set Input" -STARTLINE T "readDict = \{\}\nfor n in nuke.allNodes():\n\tif n.Class() in \[\"Read\", \"Camera2\", \"ReadGeo\"]:\n\t\treadDict\[n.name()] = n\n\nnuke.thisNode().connectInput(0, readDict\[nuke.thisNode().knob(\"list\").value()])\nnuke.thisNode().knob('label').setValue(nuke.thisNode().knob(\"list\").value())\nnuke.thisNode().knob('note_font').setValue(\"DejaVu Sans Bold\")"}
+ addUserKnob {22 ListReads l "Update Reads" T "reads = \[]\nreadDict = \{\}\nfor n in nuke.allNodes():\n\tif n.Class() in \[\"Read\", \"ReadGeo\", \"Checkerboard\"]:\n\t\treads.append(n.name())\n\t\treadDict\[n.name()] = n\nnuke.thisNode().knob('list').setValues(reads)" +STARTLINE}
+ addUserKnob {22 ListCams l "Update Camera" -STARTLINE T "cams = \[]\ncamDict = \{\}\nfor n in nuke.allNodes():\n\tif n.Class() in \[\"Camera2\"]:\n\t\tcams.append(n.name())\n\t\tcamDict\[n.name()] = n\nnuke.thisNode().knob('list').setValues(cams)"}
+ addUserKnob {26 ""}
+ addUserKnob {6 postage_stamp l "postage stamp" +STARTLINE}
+ postage_stamp true
+}

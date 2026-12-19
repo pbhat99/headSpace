@@ -1,0 +1,182 @@
+#! /mill3d/server/apps/FOUNDRY/linux-x86-64/Nuke10.0v6/libnuke-10.0.6.so -nx
+version 10.0 v6
+Group {
+ name Cast_Shadow
+ label "\n"
+ note_font Verdana
+ mapsize {0.15 0.15}
+ addUserKnob {20 User l "Cast Shadow"}
+ addUserKnob {12 floorPos l "Floor Position"}
+ floorPos {972 -4}
+ addUserKnob {12 dirLength l "Direction / Length"}
+ dirLength {1446 150}
+ addUserKnob {7 blurSize l "Falloff Blur Size" R 0 100}
+ blurSize 16.5
+ addUserKnob {7 fallOp l "Falloff Opacity"}
+ fallOp 1
+ addUserKnob {7 fallMult l "Falloff Intensity" R 0 10}
+ fallMult 0.6
+ addUserKnob {7 overOp l "Overall Opacity"}
+ overOp 1
+ addUserKnob {7 skew R -10 10}
+ addUserKnob {7 persp l Perspective R 0 5}
+ persp 1
+ addUserKnob {6 fxOnly l "Effect Only" +STARTLINE}
+ addUserKnob {20 directions l Directions}
+ addUserKnob {26 Direction l Directions T "Floor Position: Set where the groundplane is.\nDirection/Length:  Adjust shadow. (Adjusts from around centerpoint \[0,0])\nFalloff Blur Size: Blurs shadow over distance.\nFalloff Opacity: Dials falloff.\nFalloff Intensity: Dials intensity of falloff.\nOverall Opacity: Dials opacity of shadow itself\nEffect Only: Turns FG off or on."}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 871
+  ypos -876
+ }
+ Dot {
+  name Dot1
+  xpos 905
+  ypos -764
+ }
+ Dot {
+  name Dot3
+  xpos 1054
+  ypos -764
+ }
+ Dot {
+  name Dot4
+  xpos 1206
+  ypos -764
+ }
+ Ramp {
+  inputs 0
+  replace true
+  p0 {960 0}
+  p1 {960 1080}
+  type smooth
+  name Ramp1
+  xpos 1172
+  ypos -718
+ }
+ Multiply {
+  channels rgba
+  value {{fallMult i}}
+  name Multiply1
+  xpos 1172
+  ypos -681
+ }
+ Invert {
+  channels rgba
+  name Invert1
+  xpos 1172
+  ypos -656
+ }
+ CornerPin2D {
+  to1 {{"0 - (960-floorPos)"} {"floorPos + (skew*100)"}}
+  to2 {{"1920 - (960-floorPos)"} {"floorPos - (skew * 100)"}}
+  to3 {{"(1920-(960 - 960*persp)) - (960-floorPos) + dirLength"} {"1080 + floorPos + (dirLength - 1080) - (skew*100)"}}
+  to4 {{"(0+(960 - 960*persp)) - (960-floorPos) + dirLength"} {"1080 + floorPos + (dirLength - 1080) + (skew*100)"}}
+  invert false
+  black_outside false
+  from1 {{"0 - (960-floorPos)"} {"floorPos + (skew*100)"}}
+  from2 {{"1920 - (960-floorPos)"} {"floorPos - (skew * 100)"}}
+  from3 {{"1920 - (960-floorPos)"} {"1080 + floorPos"}}
+  from4 {{"0 - (960-floorPos)"} {"1080 + floorPos"}}
+  name CornerPin2D2
+  xpos 1172
+  ypos -630
+ }
+ set C86daa50 [stack 0]
+set N86daa50 [stack 0]
+ Invert {
+  channels rgba
+  name Invert2
+  xpos 1172
+  ypos -580
+ }
+ Dot {
+  name Dot2
+  xpos 1206
+  ypos -547
+ }
+push $N86daa50
+clone $C86daa50 {
+  inputs 0
+  xpos 1020
+  ypos -706
+  selected false
+ }
+ Shuffle {
+  red black
+  green black
+  blue black
+  name Shuffle1
+  xpos 1020
+  ypos -673
+ }
+ Merge2 {
+  inputs 2
+  operation mask
+  mix {{fallOp i}}
+  name Merge2
+  label "\[expr \[value mix] * 100]%"
+  xpos 1020
+  ypos -636
+ }
+ Copy {
+  inputs 2
+  from0 rgba.red
+  to0 depth.Z
+  name Copy1
+  xpos 1020
+  ypos -557
+ }
+ ZBlur {
+  channels rgba
+  math far=1
+  dof 0.4
+  size {{blurSize i}}
+  max_size {{size/3 i}}
+  name ZBlur1
+  xpos 1020
+  ypos -419
+ }
+set N873aab0 [stack 0]
+ Dot {
+  name Dot5
+  xpos 1054
+  ypos -313
+ }
+push $N873aab0
+push 0
+ Merge2 {
+  inputs 2
+  operation under
+  mix {{overOp i}}
+  name Merge1
+  label "\[expr \[value mix] * 100]%"
+  xpos 871
+  ypos -425
+ }
+ Switch {
+  inputs 2
+  which {{fxOnly i}}
+  name Switch1
+  xpos 871
+  ypos -317
+ }
+set N875dd30 [stack 0]
+ Output {
+  name Output1
+  xpos 871
+  ypos -144
+ }
+push $N875dd30
+ Viewer {
+  frame_range 1-89
+  frame_range_lock true
+  input_process false
+  name Viewer1
+  selected true
+  xpos 765
+  ypos 84
+ }
+end_group

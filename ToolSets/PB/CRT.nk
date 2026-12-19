@@ -1,0 +1,113 @@
+set cut_paste_input [stack 0]
+version 11.2 v6
+push $cut_paste_input
+Group {
+name CRT
+note_font Fixedsys
+selected true
+xpos -1817
+ypos 6045
+lock_connections true
+addUserKnob {20 settings l Settings}
+addUserKnob {6 brightness_compensation l "brightness compensation" t "maintains brightness of original when subpixels blend.\n\ncan result in values over 1" +STARTLINE}
+brightness_compensation true
+addUserKnob {7 strength}
+strength 0.5
+addUserKnob {26 ""}
+addUserKnob {6 downres_check l "downres check" t "reformats back to original for comparison.\n\nTurn off for rendering." +STARTLINE}
+}
+Input {
+inputs 0
+name Input1
+xpos 819
+ypos -492
+}
+Dot {
+name Dot3
+xpos 853
+ypos -413
+}
+Reformat {
+type scale
+box_width {{width*3}}
+box_height {{height*3}}
+box_fixed true
+scale 3
+resize distort
+filter Impulse
+black_outside true
+name Formatx3
+xpos 819
+ypos -382
+}
+set N9dca9cd0 [stack 0]
+Expression {
+channel0 {rgba.red -rgba.green -rgba.blue none}
+expr0 fmod((x/2),1.5)==0?fmod(y,1)==0?1:0:0
+channel1 {-rgba.red rgba.green -rgba.blue none}
+expr1 fmod((x/2),1.5)==0.5?fmod(y,1)==0?1:0:0
+channel2 {-rgba.red -rgba.green rgba.blue none}
+expr2 fmod((x/2),1.5)==1?fmod(y,1)==0?1:0:0
+name CRT_Expression
+xpos 958
+ypos -406
+postage_stamp true
+}
+Grade {
+multiply 3
+mix {{parent.brightness_compensation}}
+name gain_correction
+xpos 958
+ypos -257
+}
+push $N9dca9cd0
+Dot {
+name Dot4
+xpos 853
+ypos -112
+}
+Merge2 {
+inputs 2
+operation multiply
+mix {{parent.strength}}
+name Merge8
+xpos 958
+ypos -115
+}
+set N483ad770 [stack 0]
+Dot {
+name Dot2
+xpos 1123
+ypos -112
+}
+Reformat {
+type "to box"
+box_width {{parent.Input1.width}}
+box_height {{parent.Input1.height}}
+scale {{1/3}}
+resize distort
+center false
+name downres_check
+xpos 1089
+ypos -74
+}
+Dot {
+name Dot1
+xpos 1123
+ypos -24
+}
+push $N483ad770
+Switch {
+inputs 2
+which {{parent.downres_check}}
+name Switch1
+xpos 958
+ypos -28
+}
+Output {
+name Output1
+selected true
+xpos 958
+ypos 28
+}
+end_group

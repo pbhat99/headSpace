@@ -1,0 +1,10 @@
+{
+    "color_scheme": "sublime", 
+    "context_default": 0, 
+    "font": "DejaVu Sans Mono", 
+    "font_size": 9, 
+    "show_labels": 1, 
+    "tab_spaces": 2, 
+    "window_default_h": 555, 
+    "window_default_w": 999
+}
