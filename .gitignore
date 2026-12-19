@@ -1,0 +1,17 @@
+
+*.pyc
+*.autosave
+headSpace/stamps/includes/tab_stats.dat
+_old/
+
+
+# Windows
+Thumbs.db
+Desktop.ini
+*.lnk
+
+# OSX
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
