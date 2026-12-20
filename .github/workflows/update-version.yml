@@ -1,0 +1,76 @@
+name: Update Version Metadata
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "headSpace/version.json"
+  release:
+    types:
+      - published
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-version:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate headSpace/version.json
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+
+          def git(*args):
+              try:
+                  return subprocess.check_output(["git", *args], stderr=subprocess.DEVNULL).decode("utf-8").strip()
+              except Exception:
+                  return ""
+
+          event = os.environ.get("EVENT_NAME", "")
+          release_tag = os.environ.get("RELEASE_TAG", "")
+
+          if event == "release" and release_tag:
+              version = release_tag
+              channel = "release"
+          else:
+              version = git("describe", "--tags", "--abbrev=0") or "v0.2.5"
+              channel = "nightly"
+
+          commit = git("rev-parse", "--short", "HEAD")
+          last_updated = git("log", "-1", "--format=%cs")
+
+          data = {
+              "version": version,
+              "channel": channel,
+              "commit": commit,
+              "last_updated": last_updated,
+          }
+          with open("headSpace/version.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+              f.write("\n")
+          print("Wrote headSpace/version.json:", data)
+          PY
+
+      - name: Commit and push version.json if changed
+        run: |
+          if git diff --quiet headSpace/version.json; then
+            echo "version.json is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add headSpace/version.json
+          git commit -m "chore: update version.json [skip ci]"
+          git push origin HEAD:main

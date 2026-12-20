@@ -1,0 +1,70 @@
+Group {
+ name RetimeMatcher1
+ onCreate "n = nuke.thisNode(); n\['ROI'].setValue(\[0, 0, n.width(), n.height()])"
+ disable_group_view true
+ lock_connections true
+ addUserKnob {20 User l "Retime Matcher"}
+ addUserKnob {7 lookup l Lookup}
+ lookup {{curve x1001 1001}}
+ addUserKnob {22 clear_btn l "Clear Keys" -STARTLINE T "import sys\nif 'd:/zb_compNuke_Pipeline/zb_Internal_Tools/retimeMatcher' not in sys.path:\n    sys.path.append('d:/zb_compNuke_Pipeline/zb_Internal_Tools/retimeMatcher')\nimport retime_matcher\nimport importlib\nimportlib.reload(retime_matcher)\nretime_matcher.clear_calculated()"}
+ addUserKnob {18 tolerance l Tolerance}
+ addUserKnob {6 tolerance_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {4 search_mode l Search M {Bisection Linear ""}}
+ search_mode Linear
+ addUserKnob {41 operation l "Merge Op:" -STARTLINE T Merge1.operation}
+ addUserKnob {6 clamp l Clamp -STARTLINE}
+ addUserKnob {26 ""}
+ addUserKnob {15 ROI}
+ addUserKnob {22 resetROI l Reset -STARTLINE T "n = nuke.thisNode(); n\['ROI'].setValue(\[0, 0, n.width(), n.height()])"}
+ addUserKnob {26 ""}
+ addUserKnob {22 match_btn l "Analyze and Match Retime" T "import sys\nif 'd:/zb_compNuke_Pipeline/zb_Internal_Tools/retimeMatcher' not in sys.path:\n    sys.path.append('d:/zb_compNuke_Pipeline/zb_Internal_Tools/retimeMatcher')\nimport retime_matcher\nimport importlib\nimportlib.reload(retime_matcher)\nretime_matcher.match_retime()" +STARTLINE}
+ addUserKnob {22 export_btn l "Export TimeWarp" -STARTLINE T "import sys\nif 'd:/zb_compNuke_Pipeline/zb_Internal_Tools/retimeMatcher' not in sys.path:\n    sys.path.append('d:/zb_compNuke_Pipeline/zb_Internal_Tools/retimeMatcher')\nimport retime_matcher\nimport importlib\nimportlib.reload(retime_matcher)\nretime_matcher.export_timewarp()"}
+}
+ Input {
+  inputs 0
+  name InputFulLength
+  xpos 508
+  ypos -40
+ }
+ TimeWarp {
+  lookup {{parent.lookup}}
+  time ""
+  filter none
+  name TimeWarp1
+  xpos 508
+  ypos 10
+ }
+ Input {
+  inputs 0
+  name InputRetime
+  xpos 685
+  ypos -33
+  number 1
+ }
+ Merge2 {
+  inputs 2
+  operation difference
+  name Merge1
+  xpos 685
+  ypos 26
+ }
+ Clamp {
+  channels rgba
+  name Clamp1
+  xpos 685
+  ypos 66
+  disable {{1-parent.clamp}}
+ }
+ CurveTool {
+  ROI {{parent.ROI.x} {parent.ROI.y} {parent.ROI.r} {parent.ROI.t}}
+  intensitydata {{curve}}
+  name CurveTool1
+  xpos 685
+  ypos 110
+ }
+ Output {
+  name Output1
+  xpos 685
+  ypos 171
+ }
+end_group

@@ -7,6 +7,11 @@ CUSTOM_GIZMO_LOCATION = os.path.dirname(os.path.realpath(__file__))
 
 import nuke
 
+try:
+    import headspace_config as _hs_cfg
+except ImportError:
+    _hs_cfg = None
+
 class GizmoPathManager(object):
     def __init__(self, exclude=r'^\.', searchPaths=None):
         '''Used to add folders within the gizmo folder(s) to the gizmo path
@@ -47,7 +52,9 @@ class GizmoPathManager(object):
         '''
         self.reset()
         self._visited = set()
+        self._hs_config = _hs_cfg.load_config()[0] if _hs_cfg else None
         for gizPath in self.searchPaths:
+            self._base_canonical = self.canonical_path(gizPath)
             self._recursiveAddGizmoPaths(gizPath, self._crawlData,
                                          foldersOnly=True)
             
@@ -74,6 +81,13 @@ class GizmoPathManager(object):
                 continue
             subPath = os.path.join(canonical_path, subItem)
             if os.path.isdir(subPath):
+                if _hs_cfg:
+                    if subItem in _hs_cfg.EXCLUDED_GRIZMO_DIRS:
+                        continue
+                    rel_path = _hs_cfg.normalize_rel(os.path.relpath(subPath, self._base_canonical))
+                    if self._hs_config and not _hs_cfg.is_grizmo_enabled(self._hs_config, rel_path):
+                        continue
+                    _hs_cfg.write_lock(f'GRiZMOS/{rel_path}')
                 nuke.pluginAppendPath(subPath)
                 subData = {}
                 if nuke.GUI:

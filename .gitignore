@@ -3,6 +3,8 @@
 *.autosave
 headSpace/stamps/includes/tab_stats.dat
 _old/
+HeadspaceConfig.json
+Headspace.lock
 
 
 # Windows

@@ -1,0 +1,48 @@
+ Group {
+ inputs 0
+ name AOV_Alloy1
+ tile_color 0x222222
+ disable_group_view true
+ addUserKnob {20 AOV}
+ addUserKnob {2 file l Path}
+ addUserKnob {22 aovBuild l Build T "import aov_alloy\naov_alloy.build_aovs()" +STARTLINE}
+ addUserKnob {26 spacer00 l "" -STARTLINE T "         |          Version:"}
+ addUserKnob {22 verUp l UP -STARTLINE T "import aov_alloy\naov_alloy.version_change('up')"}
+ addUserKnob {22 verDown l Down -STARTLINE T "import aov_alloy\naov_alloy.version_change('down')"}
+ addUserKnob {6 bDrop l BD -STARTLINE}
+ bDrop true
+ addUserKnob {20 ReadSettingsAll l Read n 1}
+ ReadSettingsAll 0
+ addUserKnob {3 first l "Frame Range"}
+ addUserKnob {4 before l "" -STARTLINE M {hold loop bounce black "" "" "" "" ""}}
+ addUserKnob {3 last l "" -STARTLINE}
+ addUserKnob {4 after l "" -STARTLINE M {hold loop bounce black ""}}
+ addUserKnob {4 frame_mode l Frame M {expression "start at" offset "" "" "" ""}}
+ addUserKnob {1 frame l "" -STARTLINE}
+ addUserKnob {68 colorspace l "Input Transform" M {default "" "" "" "" "" ""}}
+ addUserKnob {6 raw l "Raw Data" -STARTLINE}
+ raw true
+ addUserKnob {4 on_error l "Missing Frames" M {error black checkerboard "nearest frame" ""}}
+ addUserKnob {22 reload l Reload -STARTLINE T "import aov_alloy\naov_alloy.reload_reads()"}
+ addUserKnob {26 spacer01 l "" -STARTLINE T "          |          "}
+ addUserKnob {22 update_settings l "Update / Apply" -STARTLINE T "import aov_alloy\naov_alloy.update_settings()"}
+ addUserKnob {20 endGroup n -1}
+ addUserKnob {20 Info}
+ addUserKnob {26 read_info l "" +STARTLINE T "controls and info will be visible after build"}
+ addUserKnob {20 AOVControls l "AOV Controls" n 1}
+ AOVControls 0
+ addUserKnob {26 selecttext l "" +STARTLINE T "Select : "}
+ addUserKnob {22 selectAll l All -STARTLINE T "import aov_alloy\naov_alloy.toggle_all(True)"}
+ addUserKnob {22 selectNone l None -STARTLINE T "import aov_alloy\naov_alloy.toggle_all(False)"}
+ addUserKnob {26 denoisetext l "" -STARTLINE T "  |  Denoise : "}
+ addUserKnob {22 denoiseAll l All -STARTLINE T "import aov_alloy\naov_alloy.toggle_denoise_all(True)"}
+ addUserKnob {22 denoiseNone l None -STARTLINE T "import aov_alloy\naov_alloy.toggle_denoise_all(False)"}
+ addUserKnob {20 endGroup_1 l endGroup n -1}
+}
+ Output {
+  inputs 0
+  name Output1
+  xpos 3920
+  ypos 203
+ }
+end_group
