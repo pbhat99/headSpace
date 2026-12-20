@@ -732,8 +732,39 @@ class HotboxButton(QtWidgets.QLabel):
 
         self.setAlignment(QtCore.Qt.AlignCenter)
 
+        # Apply base text color via palette (avoids per-hover stylesheet parsing)
+        palette = self.palette()
+        palette.setColor(QtGui.QPalette.WindowText, QtGui.QColor('#eeeeee'))
+        self.setPalette(palette)
+
+        self.selectedColor = getSelectionColor()
+        self.snipSize = 8.0
         self.selected = False
         self.setSelectionStatus()
+
+    def paintEvent(self, event):
+        cut = self.snipSize
+        rect = QtCore.QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        poly = QtGui.QPolygonF([
+            QtCore.QPointF(rect.left(), rect.top()),
+            QtCore.QPointF(rect.right() - cut, rect.top()),
+            QtCore.QPointF(rect.right(), rect.top() + cut),
+            QtCore.QPointF(rect.right(), rect.bottom()),
+            QtCore.QPointF(rect.left() + cut, rect.bottom()),
+            QtCore.QPointF(rect.left(), rect.bottom() - cut),
+        ])
+
+        bg = self.selectedColor if self.selected else self.bgColor
+        border = '#000000' if self.selected else self.borderColor
+
+        painter = QtGui.QPainter(self)
+        painter.setRenderHint(QtGui.QPainter.Antialiasing)
+        painter.setBrush(QtGui.QColor(bg))
+        painter.setPen(QtGui.QPen(QtGui.QColor(border), 1))
+        painter.drawPolygon(poly)
+        painter.end()
+
+        super(HotboxButton, self).paintEvent(event)
 
     def invokeButton(self):
         '''
@@ -758,23 +789,9 @@ class HotboxButton(QtWidgets.QLabel):
         '''
         Define the style of the button for different states
         '''
-
-        #if button becomes selected
-        if selected:
-            self.setStyleSheet("""
-                                border: 1px solid black;
-                                background:%s;
-                                color:#eeeeee;
-                                """%getSelectionColor())
-
-        #if button becomes unselected
-        else:
-            self.setStyleSheet("""
-                                border: 1px solid %s;
-                                background:%s;
-                                color:#eeeeee;
-                                """%(self.borderColor, self.bgColor))
-
+        if self.selected != selected:
+            self.selected = selected
+            self.update()
 
         if preferencesNode.knob('hotboxExecuteOnClose').value():
 
@@ -1418,7 +1435,7 @@ def resetMenuItems():
 
 #add knobs to preferences
 preferencesNode = nuke.toNode('preferences')
-homeFolder = os.getenv('HOME').replace('\\','/') + '/.nuke'
+homeFolder = (os.getenv('HOME') or os.path.expanduser('~')).replace('\\','/') + '/.nuke'
 moduleFolder = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/')
 bundledHotboxLocation = moduleFolder + '/W_hotbox_buttons'
 bundledIconLocation = moduleFolder + '/W_hotbox_icons'
@@ -1438,21 +1455,38 @@ hotboxIconPath = hotboxIconPathKnob.value().replace('\\','/')
 
 preferencesUpdated = False
 
+def _isStaleBundledPath(path, expectedSuffix):
+    norm = path.rstrip('/')
+    return bool(norm) and not os.path.isdir(norm) and norm.replace('\\', '/').lower().endswith(expectedSuffix.lower())
+
 legacyDefaultLocations = (homeFolder + '/W_hotbox', os.path.expanduser('~/.nuke/W_hotbox').replace('\\', '/'))
-if not hotboxLocationPath or (os.path.isdir(bundledHotboxLocation) and hotboxLocationPath.rstrip('/') in legacyDefaultLocations):
+if not hotboxLocationPath or (
+    os.path.isdir(bundledHotboxLocation)
+    and (
+        hotboxLocationPath.rstrip('/') in legacyDefaultLocations
+        or _isStaleBundledPath(hotboxLocationPath, '/W_hotbox/W_hotbox_buttons')
+    )
+):
     hotboxLocationPath = defaultHotboxLocation
     hotboxLocationPathKnob.setValue(hotboxLocationPath)
     preferencesUpdated = True
 
 legacyDefaultIconLocations = (homeFolder + '/icons/W_hotbox', os.path.expanduser('~/.nuke/icons/W_hotbox').replace('\\', '/'))
-if not hotboxIconPath or (os.path.isdir(bundledIconLocation) and hotboxIconPath.rstrip('/') in legacyDefaultIconLocations):
-    hotboxIconPathKnob.setValue(defaultIconLocation)
+if not hotboxIconPath or (
+    os.path.isdir(bundledIconLocation)
+    and (
+        hotboxIconPath.rstrip('/') in legacyDefaultIconLocations
+        or _isStaleBundledPath(hotboxIconPath, '/W_hotbox/W_hotbox_icons')
+    )
+):
+    hotboxIconPath = defaultIconLocation
+    hotboxIconPathKnob.setValue(hotboxIconPath)
     preferencesUpdated = True
 
 if preferencesUpdated:
     savePreferencesToFile()
 
-if hotboxLocationPath[-1] != '/':
+if hotboxLocationPath and hotboxLocationPath[-1] != '/':
     hotboxLocationPath += '/'
 
 for subFolder in ['', 'Single', 'Multiple', 'All', 'Rules', 'Single/No Selection', 'Templates']:

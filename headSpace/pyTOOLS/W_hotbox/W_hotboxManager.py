@@ -94,7 +94,7 @@ class HotboxManager(QtWidgets.QWidget):
 
         #parent to main nuke interface
         self.setParent(QtWidgets.QApplication.instance().activeWindow())
-        self.setWindowFlags(QtCore.Qt.Tool)
+        self.setWindowFlags(QtCore.Qt.Tool | QtCore.Qt.WindowStaysOnTopHint)
 
         self.setWindowTitle('W_hotbox Manager - %s'%path)
 
