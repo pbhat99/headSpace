@@ -20,6 +20,13 @@ JITTER_MODES = (
     'Strong',
 )
 
+FRAME_RANGE_MODES = (
+    'global',
+    'input',
+    'in-out',
+    'custom',
+)
+
 # Normalized cubic/quadratic Savitzky-Golay smoothing kernels
 _SG_KERNELS = {
     5: (-3.0, 12.0, 17.0, 12.0, -3.0),                          # sum = 35
@@ -30,14 +37,29 @@ _SG_KERNELS = {
 
 
 class doReduceKeyframesPanel(nukescripts.PythonPanel):
-    def __init__(self, first_frame, last_frame):
+    def __init__(self, targets, range_presets, default_mode='input'):
         nukescripts.PythonPanel.__init__(self, 'Reduce keyframes in selected animation?')
+        self.setMinimumSize(720, 190)
+
+        self._targets = list(targets)
+        self._range_presets = dict(range_presets)
+        self._updating_range = False
+
+        initial_range = self._format_range(default_mode)
+        self.tFrameRangeMode = nuke.Enumeration_Knob(
+            'tFrameRangeMode',
+            'Frame range',
+            list(FRAME_RANGE_MODES),
+        )
+        self.tFrameRangeMode.setValue(default_mode)
+        self.tFrameRangeMode.setTooltip('Select frame range preset (global, input, in-out, or custom).')
 
         self.tFrameRange = nuke.String_Knob(
             'tFrameRange',
-            'Frame Range',
-            '%s-%s' % (first_frame, last_frame),
+            '',
+            initial_range,
         )
+        self.tFrameRange.clearFlag(nuke.STARTLINE)
         self.tFrameRange.setTooltip('Frame range to simplify (e.g. 1-100).')
 
         self.tAlgorithm = nuke.Enumeration_Knob('tAlgorithm', 'Algorithm', list(ALGORITHMS))
@@ -50,13 +72,22 @@ class doReduceKeyframesPanel(nukescripts.PythonPanel):
         self.tReductionPercent = nuke.Double_Knob('tReductionPercent', 'Reduction (%)')
         self.tReductionPercent.setValue(75.0)
         self.tReductionPercent.setRange(0.0, 100.0)
+        self.tReductionPercent.setEnabled(False)
         self.tReductionPercent.setTooltip(
             'Percentage of keyframes to remove inside the frame range '
-            '(0% = keep all, 100% = endpoints only).'
+            '(0% = keep all, 100% = endpoints only).\n'
+            'Disabled while Auto is enabled; unchecking Auto autofills an estimate.'
         )
 
         self.pcText = nuke.Text_Knob('pcText', '', '%')
         self.pcText.clearFlag(nuke.STARTLINE)
+
+        self.tAutoReduction = nuke.Boolean_Knob('tAutoReduction', 'Auto', True)
+        self.tAutoReduction.clearFlag(nuke.STARTLINE)
+        self.tAutoReduction.setTooltip(
+            'Run per-curve automatic reduction (rounded to integer).\n'
+            'Uncheck to autofill an estimate and adjust manually.'
+        )
 
         self.tJitterMode = nuke.Enumeration_Knob('tJitterMode', 'Jitter Smoothing', list(JITTER_MODES))
         self.tJitterMode.setValue('Auto')
@@ -66,13 +97,63 @@ class doReduceKeyframesPanel(nukescripts.PythonPanel):
         )
 
         for knob in (
+            self.tFrameRangeMode,
             self.tFrameRange,
             self.tAlgorithm,
             self.tReductionPercent,
             self.pcText,
+            self.tAutoReduction,
             self.tJitterMode,
         ):
             self.addKnob(knob)
+
+    def _format_range(self, mode):
+        bounds = self._range_presets.get(mode)
+        if bounds is None:
+            bounds = self._range_presets.get('global', (1, 100))
+        return '%s-%s' % (bounds[0], bounds[1])
+
+    def _parse_current_range(self):
+        try:
+            fr = nuke.FrameRange(self.tFrameRange.value())
+            first, last = int(fr.first()), int(fr.last())
+            if first < last:
+                return first, last
+        except Exception:
+            pass
+        return self._range_presets.get('input', self._range_presets.get('global', (1, 100)))
+
+    def knobChanged(self, knob):
+        if self._updating_range:
+            return
+        if knob is self.tFrameRangeMode:
+            mode = self.tFrameRangeMode.value()
+            if mode in self._range_presets:
+                self._updating_range = True
+                try:
+                    self.tFrameRange.setValue(self._format_range(mode))
+                finally:
+                    self._updating_range = False
+        elif knob is self.tFrameRange:
+            mode = self.tFrameRangeMode.value()
+            if mode != 'custom' and self.tFrameRange.value().strip() != self._format_range(mode):
+                self._updating_range = True
+                try:
+                    self.tFrameRangeMode.setValue('custom')
+                finally:
+                    self._updating_range = False
+        elif knob is self.tAutoReduction:
+            auto_on = bool(self.tAutoReduction.value())
+            self.tReductionPercent.setEnabled(not auto_on)
+            if not auto_on:
+                first_frame, last_frame = self._parse_current_range()
+                est = estimate_auto_reduction_percent(
+                    self._targets,
+                    first_frame,
+                    last_frame,
+                    jitter_mode=self.tJitterMode.value(),
+                )
+                self.tReductionPercent.setValue(float(int(round(est))))
 
 
 def resolve_curve_targets(node, anim_names):
@@ -145,6 +226,113 @@ def get_keyframe_bounds(targets):
         return int(math.floor(min(first_frames))), int(math.ceil(max(last_frames)))
 
     return int(nuke.root().firstFrame()), int(nuke.root().lastFrame())
+
+
+def get_frame_range_presets(targets):
+    """Return dict of {'global': (f, l), 'input': (f, l), 'in-out': (f, l)}."""
+    global_range = (int(nuke.root().firstFrame()), int(nuke.root().lastFrame()))
+    input_range = get_keyframe_bounds(targets)
+
+    in_out_range = global_range
+    try:
+        viewer = nuke.activeViewer()
+        if viewer is not None:
+            viewer_node = viewer.node()
+            if viewer_node is not None and 'frame_range' in viewer_node.knobs():
+                fr = nuke.FrameRange(viewer_node['frame_range'].value())
+                first, last = int(fr.first()), int(fr.last())
+                if first <= last:
+                    in_out_range = (first, last)
+    except Exception:
+        pass
+
+    return {
+        'global': global_range,
+        'input': input_range,
+        'in-out': in_out_range,
+    }
+
+
+def estimate_auto_reduction_percent(targets, first_frame, last_frame, jitter_mode='Auto'):
+    """Estimate a safe starting reduction (%) across selected curve targets."""
+    if first_frame >= last_frame:
+        return 75.0
+
+    estimates = []
+    for knob, idx, _ in targets:
+        try:
+            if not knob.isAnimated(idx):
+                continue
+            curve = knob.animation(idx)
+            if curve is None:
+                continue
+            orig_keys = curve.keys()
+            keys_in_range = [k for k in orig_keys if first_frame <= k.x <= last_frame]
+            in_range_count = len(keys_in_range)
+            if in_range_count <= 2:
+                continue
+
+            orig_vals = {
+                frame: curve.evaluate(frame)
+                for frame in range(first_frame, last_frame + 1)
+            }
+            target_vals, sigma_est = _prepare_target_values(
+                orig_vals, first_frame, last_frame, jitter_mode
+            )
+            curve_height = max(target_vals.values()) - min(target_vals.values())
+            if curve_height == 0.0:
+                estimates.append(100.0 * (1.0 - (2.0 / float(in_range_count))))
+                continue
+
+            if jitter_mode == 'Off':
+                tol = 0.015 * curve_height
+            else:
+                tol = max(0.015 * curve_height, 1.5 * sigma_est)
+
+            temp_knob = nuke.Double_Knob('_auto_reduce_est')
+            temp_knob.setAnimated()
+            temp_knob.setValueAt(target_vals[first_frame], first_frame)
+            temp_knob.setValueAt(target_vals[last_frame], last_frame)
+            temp_curve = temp_knob.animation(0)
+            keyed_frames = {first_frame, last_frame}
+
+            extrema_frames, corner_frames = _compute_extrema_and_corners(
+                target_vals, orig_vals, first_frame, last_frame, sigma_est
+            )
+            max_keys = min(in_range_count, 200)
+
+            for candidate_list in (corner_frames, extrema_frames):
+                for frame in candidate_list:
+                    if len(keyed_frames) >= max_keys:
+                        break
+                    _, max_error = _find_worst_frame(
+                        target_vals, temp_curve, first_frame, last_frame, keyed_frames
+                    )
+                    if max_error <= tol:
+                        break
+                    if frame not in keyed_frames:
+                        temp_knob.setValueAt(target_vals[frame], frame)
+                        keyed_frames.add(frame)
+
+            while len(keyed_frames) < max_keys:
+                worst_frame, max_error = _find_worst_frame(
+                    target_vals, temp_curve, first_frame, last_frame, keyed_frames
+                )
+                if worst_frame is None or max_error <= tol:
+                    break
+                temp_knob.setValueAt(target_vals[worst_frame], worst_frame)
+                keyed_frames.add(worst_frame)
+
+            pct = 100.0 * (1.0 - (float(len(keyed_frames)) / float(in_range_count)))
+            estimates.append(min(max(pct, 0.0), 100.0))
+        except Exception:
+            continue
+
+    if not estimates:
+        return 75.0
+
+    # Conservative: use the lowest reduction across selected curves to preserve detail
+    return float(int(round(min(estimates))))
 
 
 def _median(values):
@@ -464,14 +652,19 @@ def doReduceKeyframes():
         nuke.message('No supported animation curves found to reduce.')
         return
 
-    default_first, default_last = get_keyframe_bounds(targets)
-    panel = doReduceKeyframesPanel(default_first, default_last)
+    range_presets = get_frame_range_presets(targets)
+    panel = doReduceKeyframesPanel(
+        targets,
+        range_presets,
+        default_mode='input',
+    )
 
     if not panel.showModalDialog():
         return
 
+    auto_reduction = bool(panel.tAutoReduction.value())
     reduction_percent = min(max(panel.tReductionPercent.value(), 0.0), 100.0)
-    if reduction_percent <= 0.0:
+    if not auto_reduction and reduction_percent <= 0.0:
         print('Reduction (%) is 0; no changes applied.')
         return
 
@@ -516,11 +709,25 @@ def doReduceKeyframes():
                 print('Skipping %s (already %d keyframes).' % (anim_name, orig_key_count))
                 continue
 
+            if auto_reduction:
+                curve_reduction = float(int(round(estimate_auto_reduction_percent(
+                    [(knob, idx, anim_name)],
+                    first_frame,
+                    last_frame,
+                    jitter_mode=jitter_mode,
+                ))))
+            else:
+                curve_reduction = reduction_percent
+
+            if curve_reduction <= 0.0:
+                print('Skipping %s (target reduction is 0%%).' % anim_name)
+                continue
+
             reduced_curve = _reduce_curve(
                 original_curve,
                 first_frame,
                 last_frame,
-                reduction_percent,
+                curve_reduction,
                 algorithm,
                 jitter_mode,
                 'temp_%s_%d' % (knob.name(), idx),
@@ -533,12 +740,14 @@ def doReduceKeyframes():
 
             final_key_count = len(knob.animation(idx).keys())
             achieved_reduction = 100.0 * (1.0 - (float(final_key_count) / float(orig_key_count)))
+            mode_tag = 'Auto=%d%%' % int(curve_reduction) if auto_reduction else 'Target=%.1f%%' % curve_reduction
             print(
-                '%s[%d] (%s, Jitter=%s): %d -> %d keys (%.1f%% reduced)'
+                '%s[%d] (%s, %s, Jitter=%s): %d -> %d keys (%.1f%% reduced)'
                 % (
                     knob.name(),
                     idx,
                     algorithm,
+                    mode_tag,
                     jitter_mode,
                     orig_key_count,
                     final_key_count,
