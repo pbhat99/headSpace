@@ -26,6 +26,7 @@ except ImportError:
     nukescripts = None
 
 import json
+import re
 
 import scanner
 from scanner import FileScanner
@@ -34,21 +35,50 @@ import queue
 import hashlib
 import tempfile
 
-def load_config_at_import():
+_NUM_RE = re.compile(r'(\d+)')
+
+
+def _exec(obj, *args):
+    return getattr(obj, "exec", obj.exec_)(*args)
+
+
+def _norm_path_key(path):
+    if not path:
+        return ""
+    return os.path.normpath(path).replace('\\', '/').lower()
+
+
+def _format_item_tooltip(item):
+    path = item.get("path", "")
+    if item.get("is_sequence"):
+        tip = f"Sequence: {path}\nFrames: {item.get('frames', '')}"
+        missing_count = int(item.get("missing_count") or 0)
+        if missing_count > 0:
+            sample = ", ".join(str(x) for x in (item.get("missing_frames") or []))
+            suffix = ", ..." if missing_count > len(item.get("missing_frames") or []) else ""
+            tip += f"\nMissing ({missing_count}): {sample}{suffix}"
+        return tip
+    return path
+
+
+def _load_kadatha_config(defaults=None):
+    config = dict(defaults) if defaults else {}
     config_path = os.path.expanduser("~/.nuke/Kadatha_config.json")
     old_path = os.path.join(os.path.dirname(__file__), "config.json")
-    found_path = None
-    if os.path.exists(config_path):
-        found_path = config_path
-    elif os.path.exists(old_path):
-        found_path = old_path
+    found_path = config_path if os.path.exists(config_path) else (old_path if os.path.exists(old_path) else None)
     if found_path:
         try:
-            with open(found_path, 'r') as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return {}
+            with open(found_path, 'r', encoding='utf-8') as f:
+                loaded = json.load(f)
+            if isinstance(loaded, dict):
+                config.update(loaded)
+        except Exception as e:
+            print(f"Error loading config from {found_path}: {e}")
+    return config
+
+
+def load_config_at_import():
+    return _load_kadatha_config()
 
 def resolve_executable_path_with_source(name, config=None):
     if not config:
@@ -129,7 +159,7 @@ resolve_ffmpeg_paths()
 def check_ffmpeg_available():
     return FFMPEG_PATH is not None
 
-def get_cache_paths(path):
+def get_cache_paths(path, single_frame=None, interval=None):
     temp_dir = tempfile.gettempdir()
     cache_dir = os.path.join(temp_dir, "Kadatha_Cache", "previews")
     if not os.path.exists(cache_dir):
@@ -137,7 +167,8 @@ def get_cache_paths(path):
             os.makedirs(cache_dir)
         except Exception:
             pass
-    h = hashlib.md5(path.encode('utf-8', errors='ignore')).hexdigest()
+    key = f"{path}|sf={single_frame}|iv={interval}" if (single_frame is not None or interval is not None) else path
+    h = hashlib.md5(key.encode('utf-8', errors='ignore')).hexdigest()
     single_path = os.path.join(cache_dir, f"{h}_single.png")
     strip_path = os.path.join(cache_dir, f"{h}_strip.png")
     return single_path, strip_path
@@ -152,9 +183,18 @@ def is_cache_valid(cache_path, source_mtime):
     except Exception:
         return False
 
-def get_video_frame_count(path):
+def get_video_info(path):
+    """Return dict with frames, width, height, fps, codec, pix_fmt from a single ffprobe call."""
+    info = {
+        "frames": 100,
+        "width": None,
+        "height": None,
+        "fps": None,
+        "codec": "",
+        "pix_fmt": "",
+    }
     if not FFPROBE_PATH:
-        return 100
+        return info
     try:
         startupinfo = None
         if os.name == 'nt':
@@ -164,40 +204,51 @@ def get_video_frame_count(path):
             FFPROBE_PATH,
             "-v", "error",
             "-select_streams", "v:0",
-            "-show_entries", "stream=nb_frames",
-            "-of", "default=nokey=1:noprint_wrappers=1",
-            path
+            "-show_entries", "stream=nb_frames,width,height,r_frame_rate,codec_name,pix_fmt:format=duration",
+            "-of", "json",
+            path,
         ]
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, startupinfo=startupinfo)
+        proc = subprocess.Popen(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            startupinfo=startupinfo,
+        )
         out, _ = proc.communicate()
-        val = out.decode(errors='ignore').strip()
-        if val and val.isdigit():
-            return int(val)
-        
-        # Fallback to duration and r_frame_rate
-        cmd = [
-            FFPROBE_PATH,
-            "-v", "error",
-            "-select_streams", "v:0",
-            "-show_entries", "format=duration:stream=r_frame_rate",
-            "-of", "default=nokey=1:noprint_wrappers=1",
-            path
-        ]
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, startupinfo=startupinfo)
-        out, _ = proc.communicate()
-        lines = [l.strip() for l in out.decode(errors='ignore').splitlines() if l.strip()]
-        if len(lines) >= 2:
-            duration = float(lines[0])
-            fps_str = lines[1]
+        data = json.loads(out.decode(errors='ignore') or "{}")
+        streams = data.get("streams") or []
+        stream = streams[0] if streams else {}
+        fmt = data.get("format") or {}
+
+        if stream.get("width") and stream.get("height"):
+            info["width"] = int(stream["width"])
+            info["height"] = int(stream["height"])
+        info["codec"] = str(stream.get("codec_name") or "")
+        info["pix_fmt"] = str(stream.get("pix_fmt") or "")
+
+        fps = None
+        fps_str = str(stream.get("r_frame_rate") or "")
+        if fps_str:
             if '/' in fps_str:
-                num, den = fps_str.split('/')
-                fps = float(num) / float(den)
+                num, den = fps_str.split('/', 1)
+                if float(den) != 0:
+                    fps = float(num) / float(den)
             else:
                 fps = float(fps_str)
-            return max(1, int(duration * fps))
+            if fps:
+                info["fps"] = round(fps, 3)
+
+        nb_frames = str(stream.get("nb_frames") or "").strip()
+        if nb_frames.isdigit():
+            info["frames"] = int(nb_frames)
+        elif fmt.get("duration") and fps:
+            info["frames"] = max(1, int(float(fmt["duration"]) * fps))
     except Exception as e:
         print(f"ffprobe error: {e}")
-    return 100 # Default fallback
+    return info
+
+def get_video_frame_count(path):
+    return get_video_info(path)["frames"]
 
 
 # Initialize Icons
@@ -258,10 +309,7 @@ class FileTableModel(QtCore.QAbstractTableModel):
                 return QtGui.QColor(255, 165, 0)
                 
         elif role == QtCore.Qt.ToolTipRole:
-            path = item.get("path", "")
-            if item.get("is_sequence"):
-                return f"Sequence: {path}\nFrames: {item.get('frames', '')}"
-            return path
+            return _format_item_tooltip(item)
                 
         return None
 
@@ -273,7 +321,7 @@ class FileTableModel(QtCore.QAbstractTableModel):
                 tooltips = [
                     "File or sequence name",
                     "Version number extracted from path",
-                    "Frame range (for sequences)",
+                    "Frame range (for sequences; '~' indicates missing frames)",
                     "File owner/user",
                     "Last modified date",
                     "File or sequence size"
@@ -426,10 +474,7 @@ class FileTreeModel(QtCore.QAbstractItemModel):
                 return QtGui.QColor(255, 165, 0)
                 
         elif role == QtCore.Qt.ToolTipRole:
-            path = item.get("path", "")
-            if item.get("is_sequence"):
-                return f"Sequence: {path}\nFrames: {item.get('frames', '')}"
-            return path
+            return _format_item_tooltip(item)
                 
         return None
 
@@ -441,7 +486,7 @@ class FileTreeModel(QtCore.QAbstractItemModel):
                 tooltips = [
                     "File or sequence name",
                     "Version number extracted from path",
-                    "Frame range (for sequences)",
+                    "Frame range (for sequences; '~' indicates missing frames)",
                     "File owner/user",
                     "Last modified date",
                     "File or sequence size"
@@ -473,16 +518,12 @@ class FileTreeModel(QtCore.QAbstractItemModel):
         mime_data.setUrls(urls)
         return mime_data
 
-    def update_data(self, new_data):
+    def update_data(self, new_data, root_path=""):
         self.beginResetModel()
         self.root_item = FileTreeItem(None, is_root=True)
         
         # Build tree structure from relpath
         nodes = {} # path -> FileTreeItem
-        
-        # Sort items by relpath length to ensure parents are created before children
-        # But scanner already returns folders generally. 
-        # For safety, we'll build nodes as we find them.
         
         for item in new_data:
             relpath = item.get("relpath", "")
@@ -507,8 +548,17 @@ class FileTreeModel(QtCore.QAbstractItemModel):
                     if i == len(parts) - 1:
                         new_node = FileTreeItem(item, parent=current_parent)
                     else:
-                        # Dummy folder node (should be replaced if found in scanner later)
-                        new_node = FileTreeItem({"name": part, "is_folder": True, "has_imported": is_imported}, parent=current_parent)
+                        dummy_path = os.path.normpath(os.path.join(root_path, path_accum)).replace("\\", "/") if root_path else ""
+                        new_node = FileTreeItem(
+                            {
+                                "name": part,
+                                "path": dummy_path,
+                                "relpath": path_accum,
+                                "is_folder": True,
+                                "has_imported": is_imported,
+                            },
+                            parent=current_parent,
+                        )
                     
                     current_parent.appendChild(new_node)
                     nodes[path_accum] = new_node
@@ -526,22 +576,10 @@ class FileGroupModel(FileTreeModel):
         
         for item in new_data:
             if item.get("is_folder"):
-                continue # Skip raw folders in grouped view for clarity? 
+                continue
             
-            # Use 'version_group' key provided by FileScanner
-            key = item.get("version_group")
-            if not key:
-                # If no version found by scanner, use full name
-                key = item.get("name", "Unknown")
-            else:
-                # key is currently a string representation like "(prefix, suffix)"
-                # Let's make it more friendly
-                import ast
-                try:
-                    p, s = ast.literal_eval(key)
-                    key = f"{p}...{s}"
-                except:
-                    pass
+            # Use 'version_group' string provided directly by FileScanner
+            key = item.get("version_group") or item.get("name", "Unknown")
             
             if key not in groups:
                 groups[key] = []
@@ -596,7 +634,7 @@ class ScanWorker(QtCore.QThread):
 
 
 class PreviewLabel(QtWidgets.QLabel):
-    """Custom label that supports sequence playback on mouse hover using sliced tiled filmstrips."""
+    """Custom label supporting hover playback and click-and-drag scrubbing on contact strips."""
     def __init__(self, parent=None):
         super(PreviewLabel, self).__init__(parent)
         self.setMouseTracking(True)
@@ -612,10 +650,12 @@ class PreviewLabel(QtWidgets.QLabel):
         self.cols = 1
         self.current_strip_frame = 0
         self.frame_width = 0
+        self._scrubbing = False
 
     def set_item(self, item, app):
         self.item = item
         self.parent_app = app
+        self._scrubbing = False
         self.stop_playback()
         self.strip_pixmap = None
         self.single_pixmap = None
@@ -629,7 +669,7 @@ class PreviewLabel(QtWidgets.QLabel):
             aspect = float(pixmap.width()) / float(pixmap.height()) if pixmap.height() > 0 else 1.5
             calc_width = int(aspect * 200)
             self.setFixedSize(QtCore.QSize(calc_width, 200))
-            self.setPixmap(pixmap.scaled(calc_width, 200, QtCore.Qt.IgnoreAspectRatio, QtCore.Qt.SmoothTransformation))
+            self.setPixmap(pixmap.scaled(calc_width, 200, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
         else:
             self.setPixmap(QtGui.QPixmap())
 
@@ -641,14 +681,73 @@ class PreviewLabel(QtWidgets.QLabel):
         else:
             self.frame_width = 0
 
+    def _has_strip(self):
+        return bool(self.strip_pixmap and not self.strip_pixmap.isNull() and self.cols > 1 and self.frame_width > 0)
+
+    def _show_strip_frame(self, index):
+        if not self._has_strip():
+            return
+        idx = max(0, min(self.cols - 1, int(index)))
+        self.current_strip_frame = idx
+        frame_pixmap = self.strip_pixmap.copy(
+            idx * self.frame_width,
+            0,
+            self.frame_width,
+            self.strip_pixmap.height(),
+        )
+        self.setPixmap(frame_pixmap.scaled(self.size(), QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
+
+    def _event_x(self, event):
+        if hasattr(event, 'position'):
+            return float(event.position().x())
+        return float(event.pos().x())
+
+    def _scrub_to_x(self, x):
+        if not self._has_strip():
+            return
+        width = max(1.0, float(self.width()))
+        ratio = max(0.0, min(1.0, x / width))
+        frame_idx = min(self.cols - 1, int(ratio * self.cols))
+        self._show_strip_frame(frame_idx)
+
     def enterEvent(self, event):
-        if self.strip_pixmap and not self.strip_pixmap.isNull() and self.cols > 1:
+        if self._has_strip() and not self._scrubbing:
             self.start_playback()
         super(PreviewLabel, self).enterEvent(event)
 
     def leaveEvent(self, event):
-        self.stop_playback()
+        if not self._scrubbing:
+            self.stop_playback()
         super(PreviewLabel, self).leaveEvent(event)
+
+    def mousePressEvent(self, event):
+        if event.button() == QtCore.Qt.LeftButton and self._has_strip():
+            self._scrubbing = True
+            self.playback_timer.stop()
+            self._scrub_to_x(self._event_x(event))
+            event.accept()
+            return
+        super(PreviewLabel, self).mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self._scrubbing and self._has_strip():
+            self._scrub_to_x(self._event_x(event))
+            event.accept()
+            return
+        super(PreviewLabel, self).mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if self._scrubbing and event.button() == QtCore.Qt.LeftButton:
+            self._scrubbing = False
+            y = int(event.position().y()) if hasattr(event, 'position') else int(event.pos().y())
+            if self.rect().contains(int(self._event_x(event)), y):
+                if self._has_strip():
+                    self.playback_timer.start()
+            else:
+                self.stop_playback()
+            event.accept()
+            return
+        super(PreviewLabel, self).mouseReleaseEvent(event)
 
     def start_playback(self):
         self.current_strip_frame = 0
@@ -657,17 +756,19 @@ class PreviewLabel(QtWidgets.QLabel):
     def stop_playback(self):
         self.playback_timer.stop()
         if self.single_pixmap:
-            self.setPixmap(self.single_pixmap.scaled(self.size(), QtCore.Qt.IgnoreAspectRatio, QtCore.Qt.SmoothTransformation))
+            self.setPixmap(self.single_pixmap.scaled(self.size(), QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
 
     def play_next_strip_frame(self):
-        if not self.strip_pixmap or self.frame_width <= 0:
+        if not self._has_strip():
             return
-            
-        self.current_strip_frame = (self.current_strip_frame + 1) % self.cols
-        
-        # Crop the current frame from the horizontal strip
-        frame_pixmap = self.strip_pixmap.copy(self.current_strip_frame * self.frame_width, 0, self.frame_width, self.strip_pixmap.height())
-        self.setPixmap(frame_pixmap.scaled(self.size(), QtCore.Qt.IgnoreAspectRatio, QtCore.Qt.SmoothTransformation))
+        self._show_strip_frame((self.current_strip_frame + 1) % self.cols)
+
+    def event(self, event):
+        if event.type() == QtCore.QEvent.ToolTip:
+            QtWidgets.QToolTip.hideText()
+            event.accept()
+            return True
+        return super(PreviewLabel, self).event(event)
 
 class FFmpegPreviewWorker(QtCore.QThread):
     """Background worker for preview generation using ffmpeg in a persistent thread with dual-stage caching."""
@@ -682,6 +783,19 @@ class FFmpegPreviewWorker(QtCore.QThread):
         self.lock = threading.Lock()
         self.current_process = None
 
+    def _terminate_current(self):
+        with self.lock:
+            proc = self.current_process
+        if proc is not None and proc.poll() is None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=0.4)
+            except Exception:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+
     def request_preview(self, path, is_seq=False, first_frame=0, last_frame=0, seq_path=None, source_mtime=0):
         # Clear queue of stale requests
         while not self.queue.empty():
@@ -691,24 +805,14 @@ class FFmpegPreviewWorker(QtCore.QThread):
                 break
                 
         # Terminate active ffmpeg process immediately for responsiveness
-        with self.lock:
-            if self.current_process:
-                try:
-                    self.current_process.terminate()
-                except Exception:
-                    pass
+        self._terminate_current()
         
         self.queue.put((path, is_seq, first_frame, last_frame, seq_path, source_mtime))
 
     def stop(self):
         self.active = False
         self.queue.put(None) # Wake up queue from blocking get()
-        with self.lock:
-            if self.current_process:
-                try:
-                    self.current_process.terminate()
-                except Exception:
-                    pass
+        self._terminate_current()
 
     def run(self):
         while self.active:
@@ -735,20 +839,24 @@ class FFmpegPreviewWorker(QtCore.QThread):
                 ext = os.path.splitext(norm_path)[1].lower()
                 is_video = ext in [".mov", ".mp4", ".mkv", ".avi", ".webm", ".m4v"]
                 
-                # Probing movie files before extracting preview
+                # Probing movie files once before extracting preview
+                total_frames = 0
+                fps_val = None
                 if is_video:
-                    self.progress.emit("Probing frame range...", 3)
-                    total_frames = get_video_frame_count(norm_path)
+                    self.progress.emit("Probing movie metadata...", 3)
+                    meta = get_video_info(norm_path)
+                    total_frames = meta["frames"]
+                    fps_val = meta.get("fps")
                     pad_width = max(4, len(str(total_frames)))
-                    range_str = f"{1:0{pad_width}d}-{total_frames:0{pad_width}d}"
-                    self.progress.emit(f"MovieInfo:{range_str}", 6)
+                    meta["range_str"] = f"{1:0{pad_width}d}-{total_frames:0{pad_width}d}"
+                    self.progress.emit(f"MovieMeta:{json.dumps(meta)}", 6)
                 
                 # Emit progress start
                 self.progress.emit("Generating single frame...", 8)
                 
-                # Cache checking based on original path/pattern
+                # Cache key includes original path plus preview settings
                 cache_key_path = seq_path if seq_path else path
-                single_cache, strip_cache = get_cache_paths(cache_key_path)
+                single_cache, strip_cache = get_cache_paths(cache_key_path, single_frame, interval)
                 
                 # ----------------- STAGE 1: Extract Single Frame (Frame N) -----------------
                 loaded_single = False
@@ -762,21 +870,30 @@ class FFmpegPreviewWorker(QtCore.QThread):
                 if not loaded_single:
                     # Not cached or invalid: extract and save to single_cache
                     if is_video:
-                        cmd = [
-                            FFMPEG_PATH,
-                            "-y",
-                            "-i", norm_path,
-                            "-vf", f"select=eq(n\,{single_frame_offset}),scale=-2:200",
-                            "-vframes", "1",
-                            single_cache
-                        ]
+                        if fps_val and fps_val > 0 and single_frame_offset > 0:
+                            seek_sec = max(0.0, float(single_frame_offset) / float(fps_val))
+                            cmd = [
+                                FFMPEG_PATH, "-nostdin", "-loglevel", "error", "-y",
+                                "-ss", f"{seek_sec:.4f}",
+                                "-i", norm_path,
+                                "-frames:v", "1",
+                                "-vf", "scale=-2:200:flags=fast_bilinear",
+                                single_cache
+                            ]
+                        else:
+                            cmd = [
+                                FFMPEG_PATH, "-nostdin", "-loglevel", "error", "-y",
+                                "-i", norm_path,
+                                "-vf", r"select=eq(n\,%d),scale=-2:200:flags=fast_bilinear" % single_frame_offset,
+                                "-frames:v", "1",
+                                single_cache
+                            ]
                     else:
                         cmd = [
-                            FFMPEG_PATH,
-                            "-y",
+                            FFMPEG_PATH, "-nostdin", "-loglevel", "error", "-y",
                             "-i", norm_path,
-                            "-vframes", "1",
-                            "-vf", "scale=-2:200",
+                            "-frames:v", "1",
+                            "-vf", "scale=-2:200:flags=fast_bilinear",
                             single_cache
                         ]
                         
@@ -790,6 +907,8 @@ class FFmpegPreviewWorker(QtCore.QThread):
                             break
                         self.current_process = subprocess.Popen(
                             cmd,
+                            stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL,
                             startupinfo=startupinfo
                         )
                         
@@ -797,14 +916,13 @@ class FFmpegPreviewWorker(QtCore.QThread):
                     with self.lock:
                         self.current_process = None
                         
-                    # Fallback for video frame eq(n, single_frame_offset) in case it failed
+                    # Fallback for video frame seek/select in case it failed
                     if is_video and not os.path.exists(single_cache):
                         cmd_fallback = [
-                            FFMPEG_PATH,
-                            "-y",
+                            FFMPEG_PATH, "-nostdin", "-loglevel", "error", "-y",
                             "-i", norm_path,
-                            "-vframes", "1",
-                            "-vf", "scale=-2:200",
+                            "-frames:v", "1",
+                            "-vf", "scale=-2:200:flags=fast_bilinear",
                             single_cache
                         ]
                         with self.lock:
@@ -812,6 +930,8 @@ class FFmpegPreviewWorker(QtCore.QThread):
                                 break
                             self.current_process = subprocess.Popen(
                                 cmd_fallback,
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL,
                                 startupinfo=startupinfo
                             )
                         self.current_process.wait()
@@ -834,17 +954,15 @@ class FFmpegPreviewWorker(QtCore.QThread):
                 if not self.active:
                     break
                     
-                # Calculate cols based on custom interval setting
+                # Calculate cols based on custom interval setting (cap both sequences & videos at 50)
                 cols = 0
                 if is_seq:
-                    num_frames = last_frame - first_frame + 1
-                    cols = (num_frames + (interval - 1)) // interval
+                    num_frames = max(0, (last_frame - first_frame) + 1)
+                    cols = min((num_frames + (interval - 1)) // interval, 50)
                 elif is_video:
-                    total_frames = get_video_frame_count(norm_path)
-                    cols = (total_frames + (interval - 1)) // interval
-                    cols = min(cols, 50) # limit to 50 columns to prevent giant frames
+                    cols = min((total_frames + (interval - 1)) // interval, 50)
                     
-                if cols > 0:
+                if cols > 1:
                     loaded_strip = False
                     q_strip = None
                     
@@ -861,23 +979,23 @@ class FFmpegPreviewWorker(QtCore.QThread):
                             startupinfo = subprocess.STARTUPINFO()
                             startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
                             
+                        vf_strip = r"select=not(mod(n\,%d)),scale=-2:100:flags=fast_bilinear,tile=%dx1" % (interval, cols)
                         if is_seq and seq_path:
                             norm_seq_path = os.path.normpath(seq_path).replace('\\', '/')
                             strip_cmd = [
-                                FFMPEG_PATH,
-                                "-y",
+                                FFMPEG_PATH, "-nostdin", "-loglevel", "error", "-y",
                                 "-start_number", str(first_frame),
                                 "-i", norm_seq_path,
-                                "-vf", f"select=not(mod(n\,{interval})),scale=-2:100,tile={cols}x1",
+                                "-vf", vf_strip,
+                                "-frames:v", "1",
                                 strip_cache
                             ]
                         elif is_video:
                             strip_cmd = [
-                                FFMPEG_PATH,
-                                "-y",
+                                FFMPEG_PATH, "-nostdin", "-loglevel", "error", "-y",
                                 "-i", norm_path,
-                                "-vf", f"select=not(mod(n\,{interval})),scale=-2:100,tile={cols}x1",
-                                "-vframes", str(cols * interval),
+                                "-vf", vf_strip,
+                                "-frames:v", "1",
                                 strip_cache
                             ]
                         else:
@@ -889,6 +1007,8 @@ class FFmpegPreviewWorker(QtCore.QThread):
                                     break
                                 self.current_process = subprocess.Popen(
                                     strip_cmd,
+                                    stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.DEVNULL,
                                     startupinfo=startupinfo
                                 )
                             self.current_process.wait()
@@ -942,15 +1062,14 @@ class TypeFilterProxyModel(QtCore.QSortFilterProxyModel):
             right_data = model.data(right, QtCore.Qt.DisplayRole)
             
             if isinstance(left_data, str) and isinstance(right_data, str):
-                import re
                 def pad_numbers(match):
                     return f"{int(match.group(1)):010d}"
                 
                 try:
-                    left_key = re.sub(r'(\d+)', pad_numbers, left_data.lower())
-                    right_key = re.sub(r'(\d+)', pad_numbers, right_data.lower())
+                    left_key = _NUM_RE.sub(pad_numbers, left_data.lower())
+                    right_key = _NUM_RE.sub(pad_numbers, right_data.lower())
                     return left_key < right_key
-                except:
+                except Exception:
                     pass
 
         return super(TypeFilterProxyModel, self).lessThan(left, right)
@@ -987,7 +1106,7 @@ class TypeFilterProxyModel(QtCore.QSortFilterProxyModel):
         if not item:
             return True # Dummy items are allowed to pass to check children
             
-        name = str(item.get("name", "")).lower()
+        searchable = str(item.get("relpath") or item.get("name", "")).lower()
         is_folder = item.get("is_folder", False)
         item_type = item.get("type", "")
         
@@ -1005,7 +1124,7 @@ class TypeFilterProxyModel(QtCore.QSortFilterProxyModel):
         
         # Check Exclusions (Global NOT)
         for neg in self.negative_terms:
-            if neg in name:
+            if neg in searchable:
                 return False
         
         # If no positive terms, we pass the text filter
@@ -1017,7 +1136,7 @@ class TypeFilterProxyModel(QtCore.QSortFilterProxyModel):
             # Check if this group matches (ALL terms in group must match)
             group_matches = True
             for term in and_group:
-                if term not in name:
+                if term not in searchable:
                     group_matches = False
                     break
             
@@ -1137,43 +1256,42 @@ class KadathaConfigDialog(QtWidgets.QDialog):
         self.regex_edit = QtWidgets.QLineEdit(str(self.config.get("version_regex", "")))
         form.addRow("Version Regex:", self.regex_edit)
         
-        # FFmpeg Directory Browse Option
+        # FFmpeg label with status tick right next to it
+        self._ffmpeg_dir = str(self.config.get("ffmpeg_dir", "")).strip()
+
+        ffmpeg_label_widget = QtWidgets.QWidget()
+        ffmpeg_label_hl = QtWidgets.QHBoxLayout(ffmpeg_label_widget)
+        ffmpeg_label_hl.setContentsMargins(0, 0, 0, 0)
+        ffmpeg_label_hl.setSpacing(4)
+        ffmpeg_label_hl.addWidget(QtWidgets.QLabel("ffmpeg"))
+        self.ffmpeg_status_icon = QtWidgets.QLabel()
+        self.ffmpeg_status_icon.setStyleSheet("font-size: 13px; font-weight: bold;")
+        ffmpeg_label_hl.addWidget(self.ffmpeg_status_icon)
+
+        # FFmpeg disabled source/path box + Browse button
         ffmpeg_widget = QtWidgets.QWidget()
         ffmpeg_hl = QtWidgets.QHBoxLayout(ffmpeg_widget)
         ffmpeg_hl.setContentsMargins(0, 0, 0, 0)
         ffmpeg_hl.setSpacing(5)
-        
-        self.ffmpeg_dir_edit = QtWidgets.QLineEdit(str(self.config.get("ffmpeg_dir", "")))
-        self.ffmpeg_dir_edit.setPlaceholderText("Path to FFmpeg directory (e.g. C:/ffmpeg/bin)")
-        self.ffmpeg_dir_edit.setToolTip("Custom path to FFmpeg binary folder (overrides default search)")
-        self.ffmpeg_dir_edit.setReadOnly(True) # LOCKED from manual editing!
-        
+
+        self.ffmpeg_dir_edit = QtWidgets.QLineEdit()
+        self.ffmpeg_dir_edit.setPlaceholderText("FFmpeg not found")
+        self.ffmpeg_dir_edit.setReadOnly(True)
+        self.ffmpeg_dir_edit.setEnabled(False)
+        self.ffmpeg_dir_edit.setAttribute(QtCore.Qt.WA_AlwaysShowToolTips, True)
+
         self.ffmpeg_browse_btn = QtWidgets.QPushButton("Browse...")
         self.ffmpeg_browse_btn.clicked.connect(self.browse_ffmpeg_dir)
         self.ffmpeg_browse_btn.setStyleSheet("padding: 4px 10px; background-color: #2b2b2b; border: 1px solid #00A3FF; border-radius: 4px;")
-        
+
+        self.ffmpeg_reset_btn = QtWidgets.QPushButton("Reset")
+        self.ffmpeg_reset_btn.setToolTip("Clear custom ffmpeg folder and fall back to env / system PATH")
+        self.ffmpeg_reset_btn.clicked.connect(self.reset_ffmpeg_dir)
+
         ffmpeg_hl.addWidget(self.ffmpeg_dir_edit)
         ffmpeg_hl.addWidget(self.ffmpeg_browse_btn)
-        form.addRow("FFmpeg Directory:", ffmpeg_widget)
-        
-        # Info/Source row with status indicator checkmark directly before it
-        ffmpeg_info_widget = QtWidgets.QWidget()
-        ffmpeg_info_hl = QtWidgets.QHBoxLayout(ffmpeg_info_widget)
-        ffmpeg_info_hl.setContentsMargins(0, 0, 0, 0)
-        ffmpeg_info_hl.setSpacing(4)
-        
-        # Indicator status label (Right Icon ✔ or ✘)
-        self.ffmpeg_status_icon = QtWidgets.QLabel()
-        self.ffmpeg_status_icon.setStyleSheet("font-size: 14px; font-weight: bold; margin-right: 4px;")
-        
-        self.ffmpeg_source_lbl = QtWidgets.QLabel()
-        self.ffmpeg_source_lbl.setStyleSheet("font-size: 10px; color: #888; font-style: italic;")
-        
-        ffmpeg_info_hl.addWidget(self.ffmpeg_status_icon)
-        ffmpeg_info_hl.addWidget(self.ffmpeg_source_lbl)
-        ffmpeg_info_hl.addStretch(1)
-        
-        form.addRow("", ffmpeg_info_widget)
+        ffmpeg_hl.addWidget(self.ffmpeg_reset_btn)
+        form.addRow(ffmpeg_label_widget, ffmpeg_widget)
         
         # Preview Frames & Interval Customization & Clear Cache Button
         frames_widget = QtWidgets.QWidget()
@@ -1219,36 +1337,45 @@ class KadathaConfigDialog(QtWidgets.QDialog):
         self.btn_box.rejected.connect(self.reject)
         
         # Add Reset button
-        self.reset_btn = self.btn_box.addButton("Factory Reset", QtWidgets.QDialogButtonBox.ResetRole)
-        self.reset_btn.setStyleSheet("color: #ff6666; font-weight: bold;")
+        self.reset_btn = self.btn_box.addButton("Reset", QtWidgets.QDialogButtonBox.ResetRole)
         self.reset_btn.setToolTip("Deletes all configurations and preferences for a fresh start. Irreversible!")
         self.reset_btn.clicked.connect(self.on_reset_clicked)
         
         layout.addWidget(self.btn_box)
 
     def update_ffmpeg_ui_status(self):
-        # Resolve path using the active line edit text in config dict context
         test_config = dict(self.config)
-        test_config["ffmpeg_dir"] = self.ffmpeg_dir_edit.text().strip()
-        
-        # Temporarily resolve paths using test_config
+        test_config["ffmpeg_dir"] = self._ffmpeg_dir
+
         temp_ffmpeg, temp_source = resolve_executable_path_with_source("ffmpeg", test_config)
-        
+
         if temp_ffmpeg and os.path.exists(temp_ffmpeg):
             self.ffmpeg_status_icon.setText("<font color='#00ff88'>✔</font>")
             self.ffmpeg_status_icon.setToolTip(f"FFmpeg is working!\nExecutable path: {temp_ffmpeg}")
-            
+
             if temp_source.startswith("env variable:"):
-                var_name = temp_source.split(":")[-1].strip()
-                self.ffmpeg_source_lbl.setText(f"Sourced from environment variable: <font color='#00A3FF'>{var_name}</font>")
+                var_name = temp_source.split(":", 1)[-1].strip()
+                var_val = os.environ.get(var_name, "")
+                self.ffmpeg_dir_edit.setText(f"env: {var_name}")
+                self.ffmpeg_dir_edit.setToolTip(f"{var_name} = {var_val}\nExecutable: {temp_ffmpeg}")
             elif temp_source == "system PATH":
-                self.ffmpeg_source_lbl.setText("Sourced from system <font color='#00A3FF'>PATH</font>")
+                path_hits = [
+                    p for p in os.environ.get("PATH", "").split(os.pathsep)
+                    if p and "ffmpeg" in p.lower()
+                ]
+                if not path_hits:
+                    path_hits = [os.path.dirname(temp_ffmpeg)]
+                path_summary = "\n".join(path_hits)
+                self.ffmpeg_dir_edit.setText("system PATH")
+                self.ffmpeg_dir_edit.setToolTip(f"Executable: {temp_ffmpeg}\nPATH: {path_summary}")
             else:
-                self.ffmpeg_source_lbl.setText("Sourced from user configuration")
+                self.ffmpeg_dir_edit.setText(self._ffmpeg_dir or temp_ffmpeg)
+                self.ffmpeg_dir_edit.setToolTip(f"config ffmpeg_dir = {self._ffmpeg_dir}\nExecutable: {temp_ffmpeg}")
         else:
             self.ffmpeg_status_icon.setText("<font color='#ff4444'>✘</font>")
             self.ffmpeg_status_icon.setToolTip("FFmpeg not found or not working at the specified location.")
-            self.ffmpeg_source_lbl.setText("<font color='#ff8888'>FFmpeg not found or not working</font>")
+            self.ffmpeg_dir_edit.setText("FFmpeg not found")
+            self.ffmpeg_dir_edit.setToolTip("FFmpeg not found or not working at the specified location.")
 
     def clear_preview_cache(self):
         import tempfile
@@ -1294,7 +1421,7 @@ class KadathaConfigDialog(QtWidgets.QDialog):
                 QtWidgets.QMessageBox.critical(self, "Error", f"Failed to clear cache: {e}")
 
     def browse_ffmpeg_dir(self):
-        curr_dir = self.ffmpeg_dir_edit.text().strip()
+        curr_dir = self._ffmpeg_dir
         if not curr_dir or not os.path.exists(curr_dir):
             curr_dir = os.path.expanduser("~")
         
@@ -1303,12 +1430,16 @@ class KadathaConfigDialog(QtWidgets.QDialog):
             QtWidgets.QFileDialog.ShowDirsOnly | QtWidgets.QFileDialog.DontResolveSymlinks
         )
         if selected_dir:
-            self.ffmpeg_dir_edit.setText(selected_dir.replace('\\', '/'))
+            self._ffmpeg_dir = selected_dir.replace('\\', '/')
             self.update_ffmpeg_ui_status() # Re-verify path instantly!
 
+    def reset_ffmpeg_dir(self):
+        self._ffmpeg_dir = ""
+        self.update_ffmpeg_ui_status()
+
     def on_reset_clicked(self):
-        msg = "Are you sure you want to perform a factory reset?\n\nThis will permanently delete:\n- Configuration (JSON)\n- Preferences (Favorites, History, Search History, Layouts)\n\nThe tool will immediately revert to factory defaults."
-        res = QtWidgets.QMessageBox.warning(self, "Factory Reset Confirmation", msg, 
+        msg = "Are you sure you want to reset?\n\nThis will permanently delete:\n- Configuration (JSON)\n- Preferences (Favorites, History, Search History, Layouts)\n\nThe tool will immediately revert to defaults."
+        res = QtWidgets.QMessageBox.warning(self, "Reset Confirmation", msg, 
                                            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No)
         if res == QtWidgets.QMessageBox.Yes:
             self.done(100)
@@ -1327,7 +1458,7 @@ class KadathaConfigDialog(QtWidgets.QDialog):
             "favorites_limit": self.fav_limit_spin.value(),
             "version_regex": self.regex_edit.text(),
             "enable_delete_rename": self.enable_edit_cb.isChecked(),
-            "ffmpeg_dir": self.ffmpeg_dir_edit.text().strip(),
+            "ffmpeg_dir": self._ffmpeg_dir,
             "preview_single_frame": self.single_frame_spin.value(),
             "preview_interval": self.interval_spin.value()
         }
@@ -1415,8 +1546,11 @@ class Kadatha(QtWidgets.QWidget):
         else:
             self.current_path = os.path.expanduser("~")
         
+        # Initialize UI
+        self._initializing_ui = True
         print("Initializing Kadatha Panel...")
         self.setup_ui()
+        self._initializing_ui = False
         
     def get_settings_obj(self):
         nuke_dir = os.path.expanduser("~/.nuke")
@@ -1448,10 +1582,19 @@ class Kadatha(QtWidgets.QWidget):
         self.saved_group_widths = settings.value("group_widths")
         self.saved_view_index = settings.value("view_index", 0)
         self.saved_last_path = settings.value("last_path")
-        self.saved_preview_visible = settings.value("preview_visible", "true") == "true"
-        self.saved_sidebar_visible = settings.value("sidebar_visible", "true") == "true"
-        self.saved_bundle_sequences = settings.value("bundle_sequences", "true") == "true"
-        self.saved_sort_used_first = settings.value("sort_used_first", "true") == "true"
+        def _to_bool(val, default=True):
+            if val is None:
+                return default
+            if isinstance(val, bool):
+                return val
+            if isinstance(val, (int, float)):
+                return bool(val)
+            return str(val).strip().lower() in ("true", "1", "yes", "on")
+
+        self.saved_preview_visible = _to_bool(settings.value("preview_visible", "true"), True)
+        self.saved_sidebar_visible = _to_bool(settings.value("sidebar_visible", "true"), True)
+        self.saved_bundle_sequences = _to_bool(settings.value("bundle_sequences", "true"), True)
+        self.saved_sort_used_first = _to_bool(settings.value("sort_used_first", "true"), True)
         
         history = settings.value("history", [])
         if isinstance(history, str):
@@ -1465,11 +1608,12 @@ class Kadatha(QtWidgets.QWidget):
             self.search_history = [search_history] if search_history else []
         else:
             self.search_history = list(search_history) if search_history else []
-        self.search_history = self.search_history[:15] # Limit search history to 15
+        history_limit = max(1, int(self.config.get("history_limit", 15)))
+        self.search_history = self.search_history[:history_limit]
 
     def save_user_settings(self):
         # Prevent saving during initialization if widgets aren't ready
-        if not hasattr(self, 'splitter') or not hasattr(self, 'view_stack'):
+        if getattr(self, '_initializing_ui', False) or not hasattr(self, 'splitter') or not hasattr(self, 'view_stack'):
             return
             
         settings = self.get_settings_obj()
@@ -1506,18 +1650,30 @@ class Kadatha(QtWidgets.QWidget):
         
         settings.sync()
             
-    def hideEvent(self, event):
-        self.save_user_settings()
+    def _stop_background_workers(self, shutdown_scanner=False):
+        if hasattr(self, 'scan_worker') and self.scan_worker and self.scan_worker.isRunning():
+            if hasattr(self, 'scanner') and self.scanner:
+                self.scanner.stop()
+            self.scan_worker.wait(2000)
+        if shutdown_scanner and hasattr(self, 'scanner') and self.scanner:
+            self.scanner.shutdown()
         if hasattr(self, 'ffmpeg_worker') and self.ffmpeg_worker and self.ffmpeg_worker.isRunning():
             self.ffmpeg_worker.stop()
-            self.ffmpeg_worker.wait()
+            self.ffmpeg_worker.wait(2000)
+
+    def _replace_scanner(self):
+        if hasattr(self, 'scanner') and self.scanner:
+            self.scanner.shutdown()
+        self.scanner = FileScanner(self.config)
+
+    def hideEvent(self, event):
+        self.save_user_settings()
+        self._stop_background_workers(shutdown_scanner=False)
         super(Kadatha, self).hideEvent(event)
         
     def closeEvent(self, event):
         self.save_user_settings()
-        if hasattr(self, 'ffmpeg_worker') and self.ffmpeg_worker and self.ffmpeg_worker.isRunning():
-            self.ffmpeg_worker.stop()
-            self.ffmpeg_worker.wait()
+        self._stop_background_workers(shutdown_scanner=True)
         super(Kadatha, self).closeEvent(event)
             
     def rebuild_favorites_ui(self):
@@ -1545,7 +1701,7 @@ class Kadatha(QtWidgets.QWidget):
     def remove_favorite_menu(self, pos, btn, path):
         menu = QtWidgets.QMenu(self)
         remove_action = menu.addAction("Remove from Favorites")
-        action = menu.exec_(btn.mapToGlobal(pos))
+        action = _exec(menu, btn.mapToGlobal(pos))
         if action == remove_action:
             if path in self.favorites:
                 self.favorites.remove(path)
@@ -1572,7 +1728,7 @@ class Kadatha(QtWidgets.QWidget):
         explorer_action = menu.addAction("Open in Explorer")
         copy_path_action = menu.addAction("Copy Path")
             
-        action = menu.exec_(self.tree_view.viewport().mapToGlobal(pos))
+        action = _exec(menu, self.tree_view.viewport().mapToGlobal(pos))
         if action == fav_action:
             if path in self.favorites:
                 self.favorites.remove(path)
@@ -1590,10 +1746,6 @@ class Kadatha(QtWidgets.QWidget):
         return os.path.expanduser("~/.nuke/Kadatha_config.json")
 
     def load_config(self):
-        config_path = self.get_config_path()
-        # Fallback for migration if new config doesn't exist yet
-        old_path = os.path.join(os.path.dirname(__file__), "config.json")
-        
         default_config = {
             "extensions": [".mov", ".mp4", ".mkv", ".exr", ".jpg", ".jpeg", ".png", 
                            ".dpx", ".tiff", ".tif", ".wav", ".mp3", ".abc", ".fbx", ".obj"],
@@ -1610,33 +1762,19 @@ class Kadatha(QtWidgets.QWidget):
             "preview_single_frame": 2,
             "preview_interval": 10
         }
-        
-        # Try new path first, then old path
-        found_path = None
-        if os.path.exists(config_path):
-            found_path = config_path
-        elif os.path.exists(old_path):
-            found_path = old_path
-            
-        if found_path:
-            try:
-                with open(found_path, 'r') as f:
-                    loaded_config = json.load(f)
-                    for key, value in loaded_config.items():
-                        default_config[key] = value
-            except Exception as e:
-                print(f"Error loading config from {found_path}: {e}")
-        
-        return default_config
+        return _load_kadatha_config(default_config)
         
     def setup_ui(self):
         self.setWindowTitle("Kadatha")
+        self.setContentsMargins(0, 0, 0, 0)
         layout = QtWidgets.QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(4)
+        layout.setSpacing(0)
         
         # --- Top Bar ---
         top_bar = QtWidgets.QHBoxLayout()
+        top_bar.setContentsMargins(0, 0, 0, 0)
+        top_bar.setSpacing(2)
 
         self.up_btn = QtWidgets.QPushButton("Up")
         self.up_btn.setToolTip("Go up one directory")
@@ -1672,13 +1810,15 @@ class Kadatha(QtWidgets.QWidget):
         
         self.refresh_btn = QtWidgets.QPushButton("Refresh")
         self.refresh_btn.setToolTip("Force scan current directory")
-        self.refresh_btn.clicked.connect(self.refresh)
+        self.refresh_btn.clicked.connect(self.on_refresh_or_stop_clicked)
         top_bar.addWidget(self.refresh_btn)
         
         layout.addLayout(top_bar)
         
         # --- Filter Bar ---
         filter_bar = QtWidgets.QHBoxLayout()
+        filter_bar.setContentsMargins(0, 0, 0, 0)
+        filter_bar.setSpacing(2)
         
         self.sidebar_btn = QtWidgets.QPushButton("Sidebar")
         self.sidebar_btn.setCheckable(True)
@@ -1707,7 +1847,12 @@ class Kadatha(QtWidgets.QWidget):
         self.search_edit.addItems(self.search_history)
         self.search_edit.setEditText("")
         
-        self.search_edit.lineEdit().textChanged.connect(self.update_filters)
+        self._search_debounce_timer = QtCore.QTimer(self)
+        self._search_debounce_timer.setSingleShot(True)
+        self._search_debounce_timer.setInterval(150)
+        self._search_debounce_timer.timeout.connect(self.update_filters)
+
+        self.search_edit.lineEdit().textChanged.connect(self._schedule_filter_update)
         self.search_edit.lineEdit().returnPressed.connect(self.store_search_history)
         self.search_edit.activated.connect(self.update_filters)
         filter_bar.addWidget(self.search_edit, 1) # stretch parameter to fill available space
@@ -1750,19 +1895,20 @@ class Kadatha(QtWidgets.QWidget):
         # --- Favorites Area ---
         self.fav_container = QtWidgets.QWidget()
         self.favorites_bar = QtWidgets.QHBoxLayout(self.fav_container)
-        self.favorites_bar.setContentsMargins(4, 2, 4, 2)
-        self.favorites_bar.setSpacing(4)
+        self.favorites_bar.setContentsMargins(0, 0, 0, 0)
+        self.favorites_bar.setSpacing(2)
         self.rebuild_favorites_ui()
         layout.addWidget(self.fav_container)
         
         # --- Splitter ---
         self.splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
+        self.splitter.setHandleWidth(2)
         
         # Left: Directory Tree & Preview
         self.left_panel = QtWidgets.QWidget()
         self.left_layout = QtWidgets.QVBoxLayout(self.left_panel)
         self.left_layout.setContentsMargins(0, 0, 0, 0)
-        self.left_layout.setSpacing(4)
+        self.left_layout.setSpacing(0)
         
         self.tree_model = QtWidgets.QFileSystemModel()
         self.tree_model.setFilter(QtCore.QDir.NoDotAndDotDot | QtCore.QDir.AllDirs)
@@ -1790,10 +1936,10 @@ class Kadatha(QtWidgets.QWidget):
         # --- Preview Window ---
         self.preview_container = QtWidgets.QFrame()
         self.preview_container.setFrameShape(QtWidgets.QFrame.StyledPanel)
-        self.preview_container.setStyleSheet("background-color: #222; border-radius: 4px; border: 1px solid #333;")
+        self.preview_container.setStyleSheet("background-color: #222; border-radius: 0px; border: 1px solid #333;")
         self.preview_layout = QtWidgets.QVBoxLayout(self.preview_container)
-        self.preview_layout.setContentsMargins(6, 6, 6, 6)
-        self.preview_layout.setSpacing(3)
+        self.preview_layout.setContentsMargins(0, 0, 0, 0)
+        self.preview_layout.setSpacing(2)
         
         preview_header = QtWidgets.QLabel("") # Removed header text
         preview_header.setFixedSize(QtCore.QSize(0, 0)) # Effectively hide
@@ -1812,7 +1958,7 @@ class Kadatha(QtWidgets.QWidget):
         
         # Vertical Splitter to allow vertical resizing within left sidebar
         self.left_splitter = QtWidgets.QSplitter(QtCore.Qt.Vertical)
-        self.left_splitter.setHandleWidth(4)
+        self.left_splitter.setHandleWidth(2)
         self.left_splitter.setStyleSheet("QSplitter::handle { background-color: #333; }")
         self.left_splitter.addWidget(self.tree_view)
         self.left_splitter.addWidget(self.preview_container)
@@ -1912,6 +2058,7 @@ class Kadatha(QtWidgets.QWidget):
         self.sidebar_btn.clicked.connect(lambda: self.save_user_settings())
         
         # Setup Initial State from Settings
+        v_idx = 0
         try:
             v_idx = int(self.saved_view_index) if self.saved_view_index is not None else 0
             self.view_stack.setCurrentIndex(v_idx)
@@ -1927,13 +2074,17 @@ class Kadatha(QtWidgets.QWidget):
                 self.left_splitter.setSizes([int(s) for s in saved_left_sizes])
             else:
                 self.left_splitter.setSizes([400, 300])
-                
-            self.preview_btn.setChecked(bool(self.saved_preview_visible))
-            self.preview_container.setVisible(bool(self.saved_preview_visible))
-            self.sidebar_btn.setChecked(bool(self.saved_sidebar_visible))
-            self.tree_view.setVisible(bool(self.saved_sidebar_visible))
-        except:
+        except Exception:
             self.splitter.setSizes([250, 600])
+            self.left_splitter.setSizes([400, 300])
+
+        preview_vis = bool(self.saved_preview_visible)
+        sidebar_vis = bool(self.saved_sidebar_visible)
+        self.preview_btn.setChecked(preview_vis)
+        self.preview_container.setVisible(preview_vis)
+        self.sidebar_btn.setChecked(sidebar_vis)
+        self.tree_view.setVisible(sidebar_vis)
+        self.left_panel.setVisible(preview_vis or sidebar_vis)
 
         self.splitter.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         layout.addWidget(self.splitter, 1)
@@ -1972,9 +2123,11 @@ class Kadatha(QtWidgets.QWidget):
         
         # --- Bottom Area ---
         bottom_area = QtWidgets.QHBoxLayout()
+        bottom_area.setContentsMargins(0, 0, 0, 0)
+        bottom_area.setSpacing(2)
         
         self.status_label = QtWidgets.QLabel("Ready")
-        self.status_label.setStyleSheet("color: #888; font-size: 10px; padding: 2px 4px;")
+        self.status_label.setStyleSheet("color: #888; font-size: 10px; padding: 0px 2px;")
         self.status_label.setToolTip("Current operation status and item count")
         self.status_label.setFixedHeight(18)
         bottom_area.addWidget(self.status_label, 1)
@@ -2050,15 +2203,20 @@ class Kadatha(QtWidgets.QWidget):
         
     def open_config(self):
         dialog = KadathaConfigDialog(self.config, self)
-        res = dialog.exec_()
+        res = _exec(dialog)
         
         if res == QtWidgets.QDialog.Accepted:
             new_config = dialog.get_config()
+            new_config["bundle_sequences"] = self.filter_sequences_cb.isChecked()
             self.config = new_config
             resolve_ffmpeg_paths(self.config)
             self.ffmpeg_available = check_ffmpeg_available()
             self.manage_ffmpeg_worker_state()
-            self.scanner = FileScanner(self.config) # Update scanner with new config
+            self._replace_scanner()
+            if hasattr(self, 'depth_spin'):
+                self.depth_spin.blockSignals(True)
+                self.depth_spin.setValue(self.config.get("max_depth", 0))
+                self.depth_spin.blockSignals(False)
             
             # Save to file in .nuke
             config_path = self.get_config_path()
@@ -2083,7 +2241,7 @@ class Kadatha(QtWidgets.QWidget):
         # 1. Gather all file paths
         nuke_dir = os.path.expanduser("~/.nuke")
         config_path = self.get_config_path()
-        settings_path = os.path.join(nuke_dir, "filebrowser.ini")
+        settings_path = os.path.join(nuke_dir, "Kadatha_Settings.ini")
         
         # 2. Delete the actual files
         for p in [config_path, settings_path]:
@@ -2103,12 +2261,24 @@ class Kadatha(QtWidgets.QWidget):
         resolve_ffmpeg_paths(self.config)
         self.ffmpeg_available = check_ffmpeg_available()
         self.manage_ffmpeg_worker_state()
-        self.scanner = FileScanner(self.config)
+        self._replace_scanner()
         
         # 4. Update UI to match empty state
         self.rebuild_favorites_ui()
         self.path_edit.clear()
         self.path_edit.setEditText(self.current_path)
+        if hasattr(self, 'depth_spin'):
+            self.depth_spin.blockSignals(True)
+            self.depth_spin.setValue(self.config.get("max_depth", 0))
+            self.depth_spin.blockSignals(False)
+        if hasattr(self, 'filter_sequences_cb'):
+            self.filter_sequences_cb.blockSignals(True)
+            self.filter_sequences_cb.setChecked(self.config.get("bundle_sequences", True))
+            self.filter_sequences_cb.blockSignals(False)
+        if hasattr(self, 'sort_used_first_cb'):
+            self.sort_used_first_cb.blockSignals(True)
+            self.sort_used_first_cb.setChecked(True)
+            self.sort_used_first_cb.blockSignals(False)
         
         # Reset layout if possible (optional but good for 'fresh start')
         self.splitter.setSizes([250, 600])
@@ -2117,7 +2287,7 @@ class Kadatha(QtWidgets.QWidget):
         # Trigger scan
         self.refresh()
         
-        QtWidgets.QMessageBox.information(self, "Reset Success", "Kadatha has been reset to factory defaults.")
+        QtWidgets.QMessageBox.information(self, "Reset Success", "Kadatha has been reset to defaults.")
         
     def go_up(self):
         parent_dir = os.path.dirname(self.current_path)
@@ -2231,6 +2401,19 @@ class Kadatha(QtWidgets.QWidget):
         self.preview_container.setVisible(visible)
         # Only hide the whole left panel if both are hidden
         self.left_panel.setVisible(visible or self.sidebar_btn.isChecked())
+
+        if visible and hasattr(self, 'left_splitter'):
+            sizes = self.left_splitter.sizes()
+            if len(sizes) >= 2 and sizes[1] < 240:
+                if not self.sidebar_btn.isChecked():
+                    total = max(sum(sizes), self.left_splitter.height(), 240)
+                    self.left_splitter.setSizes([0, total])
+                else:
+                    total = sum(sizes)
+                    if total < 260:
+                        total = max(self.left_splitter.height(), 500)
+                    preview_h = min(250, max(240, total // 2)) if total >= 260 else 240
+                    self.left_splitter.setSizes([max(0, total - preview_h), preview_h])
         
         self.manage_ffmpeg_worker_state()
         
@@ -2319,6 +2502,9 @@ class Kadatha(QtWidgets.QWidget):
             frames = item.get("frames", "")
             if frames:
                 details.append(f"Frames: {frames}")
+            missing_count = int(item.get("missing_count") or 0)
+            if missing_count > 0:
+                details.append(f"Missing: {missing_count}")
         elif is_folder:
             details.append("Folder")
         elif is_video:
@@ -2326,6 +2512,14 @@ class Kadatha(QtWidgets.QWidget):
             frames = item.get("frames", "")
             if frames:
                 details.append(f"Frames: {frames}")
+            if item.get("resolution"):
+                details.append(item["resolution"])
+            if item.get("fps"):
+                details.append(f"{item['fps']} fps")
+            if item.get("codec"):
+                details.append(item["codec"])
+            if item.get("pix_fmt"):
+                details.append(item["pix_fmt"])
         else:
             details.append("File")
             
@@ -2377,6 +2571,7 @@ class Kadatha(QtWidgets.QWidget):
                 pass
         
         # Start the background preview job
+        self._expected_preview_path = img_path
         self.start_preview_job(img_path, item)
 
     def start_preview_job(self, path, item=None):
@@ -2414,6 +2609,8 @@ class Kadatha(QtWidgets.QWidget):
                 self.preview_img.setPixmap(FILE_ICON.pixmap(64, 64))
 
     def on_ffmpeg_preview_finished(self, q_img, path, is_strip, cols):
+        if getattr(self, '_expected_preview_path', None) and path != self._expected_preview_path:
+            return
         if q_img and not q_img.isNull():
             pixmap = QtGui.QPixmap.fromImage(q_img)
             if is_strip:
@@ -2430,6 +2627,25 @@ class Kadatha(QtWidgets.QWidget):
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(percentage)
         
+        if status_msg.startswith("MovieMeta:"):
+            try:
+                meta = json.loads(status_msg.split(":", 1)[1])
+            except Exception:
+                meta = {}
+            if hasattr(self, '_current_preview_item') and self._current_preview_item:
+                if meta.get("range_str"):
+                    self._current_preview_item["frames"] = meta["range_str"]
+                if meta.get("width") and meta.get("height"):
+                    self._current_preview_item["resolution"] = f"{meta['width']}x{meta['height']}"
+                if meta.get("fps"):
+                    self._current_preview_item["fps"] = meta["fps"]
+                if meta.get("codec"):
+                    self._current_preview_item["codec"] = meta["codec"]
+                if meta.get("pix_fmt"):
+                    self._current_preview_item["pix_fmt"] = meta["pix_fmt"]
+                self.update_preview_info_text(self._current_preview_item)
+            self.status_label.setText("Movie metadata retrieved.")
+            return
         if status_msg.startswith("MovieInfo:"):
             frame_range = status_msg.split(":", 1)[1]
             if hasattr(self, '_current_preview_item') and self._current_preview_item:
@@ -2510,7 +2726,7 @@ class Kadatha(QtWidgets.QWidget):
                     fval = nuke.filename(node)
                     if fval:
                         norm = os.path.normpath(fval).replace('\\', '/').lower()
-                        imported[norm] = node.name()
+                        imported[norm] = node.fullName()
                 except Exception:
                     pass
         return imported
@@ -2528,16 +2744,15 @@ class Kadatha(QtWidgets.QWidget):
             
         # For base folder path checks, we need a list of all used paths
         all_used_paths = list(imported_files.keys())
+        fav_keys = {_norm_path_key(fp) for fp in self.favorites}
             
         # Update flags for all items in current view
         for item in self.cached_results:
             path = item.get("path")
             if path:
-                item["is_favorite"] = path in self.favorites
+                norm_path = _norm_path_key(path)
+                item["is_favorite"] = norm_path in fav_keys
                 item["imported_node_name"] = None
-                
-                # Normalize current item path
-                norm_path = os.path.normpath(path).replace('\\', '/').lower()
                 
                 # 1. Check for Direct Match
                 if norm_path in imported_files:
@@ -2561,16 +2776,30 @@ class Kadatha(QtWidgets.QWidget):
         if idx == 0: # List
             self.list_model.update_data(self.cached_results)
         elif idx == 1: # Tree
-            self.tree_main_model.update_data(self.cached_results)
+            self.tree_main_model.update_data(self.cached_results, root_path=self.current_path)
         else: # Group
             self.group_model.update_data(self.cached_results)
             
     def sequence_toggle_changed(self, state):
-        self.scanner.bundle_sequences = self.filter_sequences_cb.isChecked()
+        self.config["bundle_sequences"] = self.filter_sequences_cb.isChecked()
+        self.scanner.bundle_sequences = self.config["bundle_sequences"]
         self.update_filters()
         self.refresh()
 
+    def _schedule_filter_update(self, text=""):
+        if not text:
+            if hasattr(self, '_search_debounce_timer'):
+                self._search_debounce_timer.stop()
+            self.update_filters()
+            return
+        if hasattr(self, '_search_debounce_timer'):
+            self._search_debounce_timer.start(150)
+        else:
+            self.update_filters()
+
     def update_filters(self, *args):
+        if hasattr(self, '_search_debounce_timer') and self._search_debounce_timer.isActive():
+            self._search_debounce_timer.stop()
         search_text = self.search_edit.currentText()
         show_files = self.filter_files_cb.isChecked()
         show_folders = self.filter_folders_cb.isChecked()
@@ -2624,6 +2853,8 @@ class Kadatha(QtWidgets.QWidget):
             self.sort_used_first_cb.setStyleSheet("")
 
     def store_search_history(self):
+        if hasattr(self, '_search_debounce_timer') and self._search_debounce_timer.isActive():
+            self.update_filters()
         text = self.search_edit.currentText().strip()
         if not text:
             return
@@ -2631,13 +2862,21 @@ class Kadatha(QtWidgets.QWidget):
         if text in self.search_history:
             self.search_history.remove(text)
         self.search_history.insert(0, text)
-        self.search_history = self.search_history[:25]
+        history_limit = max(1, int(self.config.get("history_limit", 15)))
+        self.search_history = self.search_history[:history_limit]
         
+        line_edit = self.search_edit.lineEdit()
         self.search_edit.blockSignals(True)
-        self.search_edit.clear()
-        self.search_edit.addItems(self.search_history)
-        self.search_edit.setEditText(text)
-        self.search_edit.blockSignals(False)
+        if line_edit:
+            line_edit.blockSignals(True)
+        try:
+            self.search_edit.clear()
+            self.search_edit.addItems(self.search_history)
+            self.search_edit.setEditText(text)
+        finally:
+            if line_edit:
+                line_edit.blockSignals(False)
+            self.search_edit.blockSignals(False)
         self.save_user_settings()
         
     def set_path(self, path):
@@ -2680,6 +2919,26 @@ class Kadatha(QtWidgets.QWidget):
         
         self.refresh()
         
+    def on_refresh_or_stop_clicked(self):
+        if self.scan_worker and self.scan_worker.isRunning():
+            self.scanner.stop()
+            self.refresh_btn.setEnabled(False)
+            self.status_label.setText("Stopping scan...")
+        else:
+            self.refresh()
+
+    def _set_scan_button_state(self, scanning):
+        if not hasattr(self, 'refresh_btn'):
+            return
+        if scanning:
+            self.refresh_btn.setText("Stop")
+            self.refresh_btn.setToolTip("Stop ongoing scan")
+            self.refresh_btn.setEnabled(True)
+        else:
+            self.refresh_btn.setText("Refresh")
+            self.refresh_btn.setToolTip("Force scan current directory")
+            self.refresh_btn.setEnabled(True)
+
     def refresh(self):
         if self.scan_worker and self.scan_worker.isRunning():
             self.scanner.stop()
@@ -2694,9 +2953,12 @@ class Kadatha(QtWidgets.QWidget):
             self.tree_model.setRootPath("")
             self.tree_model.setRootPath(self.current_path)
             
-        # Recreate scanner to ensure fresh thread pool and settings
-        self.scanner = FileScanner(self.config)
+        # Sync bundle_sequences from checkbox before rebuilding scanner
+        if hasattr(self, 'filter_sequences_cb'):
+            self.config["bundle_sequences"] = self.filter_sequences_cb.isChecked()
+        self._replace_scanner()
         
+        self._set_scan_button_state(True)
         self.status_label.setText("Flushing cache & Scanning...")
         self.progress_bar.setRange(0, 0) # Indeterminate until first progress update
         self.progress_bar.show()
@@ -2715,16 +2977,16 @@ class Kadatha(QtWidgets.QWidget):
         worker.start()
         
     def on_scan_finished(self, results):
+        cancelled = bool(self.scanner and self.scanner.cancel_event.is_set())
+        self._set_scan_button_state(False)
         self.cached_results = results
-        
-        # Show loading until it finishes highlighting used files
-        self.status_label.setText("Highlighting used files...")
-        self.progress_bar.setRange(0, 0) # Indeterminate during highlighting
-        QtWidgets.QApplication.processEvents()
         
         self.update_active_view_data()
         
-        self.status_label.setText(f"Found {len(results)} items in {self.current_path}")
+        if cancelled:
+            self.status_label.setText(f"Scan stopped ({len(results)} items found)")
+        else:
+            self.status_label.setText(f"Found {len(results)} items in {self.current_path}")
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(100)
         # Small delay before hiding progress bar
@@ -2795,7 +3057,7 @@ class Kadatha(QtWidgets.QWidget):
                 rename_action = menu.addAction("Rename Item")
             delete_action = menu.addAction(f"Delete {len(indexes)} Selected Item(s)")
         
-        action = menu.exec_(view.viewport().mapToGlobal(pos))
+        action = _exec(menu, view.viewport().mapToGlobal(pos))
         
         if action == load_action:
             total = len(indexes)
@@ -2860,10 +3122,26 @@ class Kadatha(QtWidgets.QWidget):
                 node_name = item.get("imported_node_name")
                 node = nuke.toNode(node_name)
                 if node:
-                    for n in nuke.allNodes(recurseGroups=True):
-                        n.setSelected(False)
-                    node.setSelected(True)
-                    nuke.zoom(1.0, [float(node.xpos()), float(node.ypos())])
+                    full_name = node.fullName()
+                    if '.' in full_name:
+                        parent_name = full_name.rsplit('.', 1)[0]
+                        parent_node = nuke.toNode(parent_name)
+                        if parent_node is not None and hasattr(nuke, 'showDag'):
+                            nuke.showDag(parent_node)
+                    else:
+                        parent_node = nuke.root()
+
+                    if parent_node is not None:
+                        with parent_node:
+                            for n in nuke.allNodes(recurseGroups=True):
+                                n.setSelected(False)
+                            node.setSelected(True)
+                            w = node.screenWidth() or 80
+                            h = node.screenHeight() or 20
+                            nuke.zoom(
+                                1.0,
+                                [float(node.xpos() + (w / 2.0)), float(node.ypos() + (h / 2.0))],
+                            )
 
         elif action == copy_path_action:
             paths = []
@@ -2919,7 +3197,7 @@ class Kadatha(QtWidgets.QWidget):
             autofill_name = os.path.splitext(os.path.basename(old_path))[0]
             
         dialog = RenameDialog(autofill_name, is_sequence, self)
-        if dialog.exec_() != QtWidgets.QDialog.Accepted:
+        if _exec(dialog) != QtWidgets.QDialog.Accepted:
             return
             
         new_name = dialog.get_text()
@@ -3029,8 +3307,22 @@ class Kadatha(QtWidgets.QWidget):
                 grandparent = os.path.dirname(parent_dir)
                 new_parent_dir = os.path.join(grandparent, folder_new_name)
                 if parent_dir != new_parent_dir:
-                    os.rename(parent_dir, new_parent_dir)
-                    self.status_label.setText(self.status_label.text() + f" and folder to '{folder_new_name}'")
+                    remaining = os.listdir(parent_dir)
+                    # Guard: only rename parent folder if it doesn't hold other unrelated shots/files
+                    if is_sequence:
+                        has_unrelated = any(
+                            not (f.startswith(new_prefix) and f.endswith(new_ext))
+                            for f in remaining
+                        )
+                    else:
+                        has_unrelated = len(remaining) > 1
+                    if has_unrelated:
+                        self.status_label.setText(
+                            self.status_label.text() + " (kept shared folder name)"
+                        )
+                    else:
+                        os.rename(parent_dir, new_parent_dir)
+                        self.status_label.setText(self.status_label.text() + f" and folder to '{folder_new_name}'")
                     
             self.refresh()
         except Exception as e:
@@ -3066,7 +3358,9 @@ class Kadatha(QtWidgets.QWidget):
                 used_items_info.append((item.get("name"), "Folder contains used media"))
             elif item.get("is_folder") and item.get("path"):
                 # Deeper check for folders just in case scanner hasn't reached children
-                folder_path = os.path.normpath(item["path"]).replace('\\', '/') + "/"
+                folder_path = _norm_path_key(item["path"])
+                if not folder_path.endswith("/"):
+                    folder_path += "/"
                 for n_path, n_node in imported_files.items():
                     if n_path.startswith(folder_path):
                         used_items_info.append((item.get("name"), "Folder contains used media"))
@@ -3220,13 +3514,57 @@ class Kadatha(QtWidgets.QWidget):
 def start_kadatha():
     return Kadatha()
 
-# Registration code for Nuke
-if nukescripts:
+
+def _find_viewer_pane():
+    if not nuke:
+        return None
+    pane = nuke.getPaneFor("Viewer.1")
+    if pane:
+        return pane
+    for i in range(2, 10):
+        pane = nuke.getPaneFor(f"Viewer.{i}")
+        if pane:
+            return pane
+    try:
+        for node in nuke.allNodes("Viewer"):
+            pane = nuke.getPaneFor(node.name())
+            if pane:
+                return pane
+    except Exception:
+        pass
+    return nuke.getPaneFor("DAG.1")
+
+
+def open_kadatha_panel():
+    """Open a Kadatha tab inside the Viewer pane (falling back to DAG/active pane)."""
+    if not nuke or not nukescripts:
+        return None
+    panel_id = "com.Headshift.Kadatha"
+    target_pane = _find_viewer_pane()
+    if target_pane is None:
+        return nukescripts.panels.restorePanel(panel_id)
+
+    class _KadathaPanel(nukescripts.panels.PythonPanel):
+        def __init__(self):
+            nukescripts.panels.PythonPanel.__init__(self, "Kadatha", panel_id)
+            self.customKnob = nuke.PyCustom_Knob(
+                "Kadatha",
+                "",
+                "__import__('nukescripts').panels.WidgetKnob(__import__('kadatha').start_kadatha)",
+            )
+            self.addKnob(self.customKnob)
+
+    return _KadathaPanel().addToPane(target_pane)
+
+# Registration code for Nuke (skip if menu.py already registered this panel ID)
+_KADATHA_PANEL_ID = "com.Headshift.Kadatha"
+if nukescripts and _KADATHA_PANEL_ID not in getattr(nukescripts.panels, "__panels", {}):
     try:
         nukescripts.panels.registerWidgetAsPanel(
-            'kadatha.start_kadatha', 
-            'Kadatha', 
-            'com.Headshift.Kadatha'
+            "__import__('kadatha').start_kadatha",
+            "Kadatha",
+            _KADATHA_PANEL_ID,
+            False,
         )
         print("Kadatha panel registered successfully.")
     except Exception as e:

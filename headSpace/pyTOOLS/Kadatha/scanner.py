@@ -58,9 +58,15 @@ def _init_win_security():
 class FileScanner:
     def __init__(self, config=None):
         self.config = config or {}
-        self.extensions = set(self.config.get("extensions", [".mov", ".exr", ".png", ".mp4", ".jpg", ".jpeg", ".dpx", ".tiff", ".tif"]))
+        self.extensions = {
+            ext.lower()
+            for ext in self.config.get("extensions", [".mov", ".exr", ".png", ".mp4", ".jpg", ".jpeg", ".dpx", ".tiff", ".tif"])
+        }
         self.ignore_dirs = set(self.config.get("ignore_dirs", [".git", ".svn", "__pycache__", "thumbnail.jpg", "rendergallery"]))
-        self.non_sequence_extensions = set(self.config.get("non_sequence_extensions", [".mov", ".mp4"]))
+        self.non_sequence_extensions = {
+            ext.lower()
+            for ext in self.config.get("non_sequence_extensions", [".mov", ".mp4"])
+        }
         self.version_regex = re.compile(self.config.get("version_regex", r"[._]v(\d+)|v(\d+)"))
         self.max_workers = self.config.get("thread_count", 4)
         self.max_depth = self.config.get("max_depth", 25)
@@ -318,19 +324,37 @@ class FileScanner:
                 first_f = files[0]
                 last_f = files[-1]
                 
-                pad_len = len(first_f["frame_str"])
-                padding = "#" * pad_len
+                pad_lens = {len(f["frame_str"]) for f in files}
+                if len(pad_lens) == 1:
+                    pad_len = next(iter(pad_lens))
+                    padding = "#" * pad_len
+                    brace_pad = f"%0{pad_len}d"
+                else:
+                    padding = "#"
+                    brace_pad = "%d"
                 name = f"{prefix}{sep}{padding}{ext}"
                 
-                first_frame = files[0]['frame']
-                last_frame = files[-1]['frame']
-                frames = f"{first_frame}-{last_frame}"
+                frame_nums = [f["frame"] for f in files]
+                first_frame = frame_nums[0]
+                last_frame = frame_nums[-1]
+                expected_count = (last_frame - first_frame) + 1
+                unique_frames = set(frame_nums)
+                missing_count = max(0, expected_count - len(unique_frames))
+                missing_frames = []
+                if missing_count > 0:
+                    for num in range(first_frame, last_frame + 1):
+                        if num not in unique_frames:
+                            missing_frames.append(num)
+                            if len(missing_frames) >= 20:
+                                break
+                    frames = f"{first_frame}-{last_frame}~"
+                else:
+                    frames = f"{first_frame}-{last_frame}"
                 
                 total_size = sum(f["stat"].st_size for f in files)
                 max_mtime = max(f["stat"].st_mtime for f in files)
                 owner = self.get_owner(first_f["path"], first_f["stat"])
                 
-                brace_pad = f"%0{pad_len}d"
                 seq_path = f"{dirname}/{prefix}{sep}{brace_pad}{ext}".replace("\\", "/")
                 
                 item = {
@@ -341,6 +365,8 @@ class FileScanner:
                     "frames": frames,
                     "first_frame": first_frame,
                     "last_frame": last_frame,
+                    "missing_count": missing_count,
+                    "missing_frames": missing_frames,
                     "size": total_size,
                     "size_str": self.format_size_str(total_size),
                     "date": max_mtime,
@@ -375,7 +401,7 @@ class FileScanner:
             "size": 0 if is_directory else st.st_size,
             "size_str": "" if is_directory else self.format_size_str(st.st_size),
             "date": st.st_mtime,
-            "owner": self.get_owner(path, st),
+            "owner": "" if is_directory else self.get_owner(path, st),
             "extension": "" if is_directory else os.path.splitext(name)[1],
             "is_sequence": False,
             "is_folder": is_directory
@@ -416,10 +442,11 @@ class FileScanner:
         
         for key, group_items in groups.items():
             group_items.sort(key=lambda x: x["version"], reverse=True)
+            group_label = f"{key[0]}...{key[1]}"
             for i, item in enumerate(group_items):
                 item["is_latest_version"] = (i == 0)
                 item["version_rank"] = i
-                item["version_group"] = str(key)
+                item["version_group"] = group_label
                 final_output.append(item)
                 
         final_output.sort(key=lambda x: x["name"])
@@ -427,3 +454,10 @@ class FileScanner:
 
     def stop(self):
         self.cancel_event.set()
+
+    def shutdown(self):
+        self.cancel_event.set()
+        try:
+            self.executor.shutdown(wait=False)
+        except Exception:
+            pass
