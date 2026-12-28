@@ -14,9 +14,54 @@ import headspace_config as cfg
 GITHUB_URL = "https://github.com/pbhat99/headSpace"
 WEBSITE_URL = "https://pbhat99.github.io"
 EMAIL_URL = "mailto:pbhat99@gmail.com?subject=Headspace"
+NST_GITHUB_URL = "https://github.com/CreativeLyons/NukeSurvivalToolkit_publicRelease"
+NDK_GITHUB_URL = "https://github.com/pbhat99/nuke-NDK-pugins"
 
 ITEM_ROLE = QtCore.Qt.UserRole
 FLAG_CHECKABLE = QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsUserCheckable
+
+
+class _CollapsibleGroup(QtWidgets.QWidget):
+    toggled = QtCore.Signal(bool)
+
+    def __init__(self, title, expanded=True, parent=None):
+        super().__init__(parent)
+        outer = QtWidgets.QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(2)
+
+        self._toggle_btn = QtWidgets.QToolButton()
+        self._toggle_btn.setText(title)
+        self._toggle_btn.setCheckable(True)
+        self._toggle_btn.setChecked(expanded)
+        self._toggle_btn.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
+        self._toggle_btn.setArrowType(QtCore.Qt.DownArrow if expanded else QtCore.Qt.RightArrow)
+        self._toggle_btn.setAutoRaise(True)
+        self._toggle_btn.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
+        font = self._toggle_btn.font()
+        font.setBold(True)
+        self._toggle_btn.setFont(font)
+
+        self._content = QtWidgets.QWidget()
+        self.content_layout = QtWidgets.QVBoxLayout(self._content)
+        self.content_layout.setContentsMargins(14, 4, 0, 6)
+        self.content_layout.setSpacing(6)
+        self._content.setVisible(expanded)
+
+        self._toggle_btn.toggled.connect(self._on_toggled)
+        outer.addWidget(self._toggle_btn)
+        outer.addWidget(self._content)
+
+    def _on_toggled(self, checked):
+        self._toggle_btn.setArrowType(QtCore.Qt.DownArrow if checked else QtCore.Qt.RightArrow)
+        self._content.setVisible(checked)
+        self.toggled.emit(checked)
+
+    def is_expanded(self):
+        return self._toggle_btn.isChecked()
+
+    def set_expanded(self, expanded):
+        self._toggle_btn.setChecked(bool(expanded))
 
 
 def _exec(obj):
@@ -166,10 +211,19 @@ class HeadspaceManagerDialog(QtWidgets.QDialog):
 
         # Updater state
         self._entries = []
+        self._nst_entries = []
+        self._nst_fetched = False
+        self._ndk_entries = []
+        self._ndk_fetched = False
         self._fetch_thread = None
         self._fetch_worker = None
+        self._nst_fetch_thread = None
+        self._nst_fetch_worker = None
+        self._ndk_fetch_thread = None
+        self._ndk_fetch_worker = None
         self._update_thread = None
         self._update_worker = None
+        self._active_status_label = None
         self._repo_updating = False
 
         layout = QtWidgets.QVBoxLayout(self)
@@ -215,6 +269,12 @@ class HeadspaceManagerDialog(QtWidgets.QDialog):
         self._tabs.currentChanged.connect(self._on_tab_changed)
         layout.addWidget(self._tabs)
 
+        # Unified progress bar just above Save / Cancel
+        self._progress = QtWidgets.QProgressBar()
+        self._progress.setRange(0, 100)
+        self._progress.setValue(0)
+        layout.addWidget(self._progress)
+
         # Buttons
         btn_row = QtWidgets.QHBoxLayout()
         self._enable_all_btn = QtWidgets.QPushButton("Enable All")
@@ -238,6 +298,10 @@ class HeadspaceManagerDialog(QtWidgets.QDialog):
         self._fetch_versions()
 
     def _build_about_tab(self):
+        scroll = QtWidgets.QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QtWidgets.QFrame.NoFrame)
+
         tab = QtWidgets.QWidget()
         layout = QtWidgets.QVBoxLayout(tab)
 
@@ -267,7 +331,9 @@ class HeadspaceManagerDialog(QtWidgets.QDialog):
         layout.addWidget(sep)
         layout.addSpacing(4)
 
-        layout.addWidget(QtWidgets.QLabel("Update from GitHub:"))
+        # Foldable HeadSpace Update section (unfolded by default)
+        self._hs_group = _CollapsibleGroup("HeadSpace Update", expanded=True)
+        hs_layout = self._hs_group.content_layout
 
         combo_row = QtWidgets.QHBoxLayout()
         self._version_combo = QtWidgets.QComboBox()
@@ -276,27 +342,148 @@ class HeadspaceManagerDialog(QtWidgets.QDialog):
         self._refresh_btn.clicked.connect(self._fetch_versions)
         combo_row.addWidget(self._version_combo, 1)
         combo_row.addWidget(self._refresh_btn)
-        layout.addLayout(combo_row)
+        hs_layout.addLayout(combo_row)
 
-        self._progress = QtWidgets.QProgressBar()
-        self._progress.setRange(0, 100)
-        self._progress.setValue(0)
-        layout.addWidget(self._progress)
-
-        self._update_status_label = QtWidgets.QLabel("")
+        self._update_status_label = QtWidgets.QLabel(
+            self._format_installed_text(cfg.get_version_info())
+        )
         self._update_status_label.setWordWrap(True)
-        layout.addWidget(self._update_status_label)
+        hs_layout.addWidget(self._update_status_label)
 
         update_row = QtWidgets.QHBoxLayout()
         update_row.addStretch()
-        self._update_btn = QtWidgets.QPushButton("Update")
+        self._update_btn = QtWidgets.QPushButton("Replace")
         self._update_btn.setEnabled(False)
         self._update_btn.clicked.connect(self._start_update)
         update_row.addWidget(self._update_btn)
-        layout.addLayout(update_row)
+        hs_layout.addLayout(update_row)
+        layout.addWidget(self._hs_group)
+
+        sep2 = QtWidgets.QFrame()
+        sep2.setFrameShape(QtWidgets.QFrame.HLine)
+        sep2.setFrameShadow(QtWidgets.QFrame.Sunken)
+        layout.addWidget(sep2)
+
+        # Foldable Nuke Survival Toolkit section (collapsed by default)
+        self._nst_group = _CollapsibleGroup("Nuke Survival Toolkit", expanded=False)
+        self._nst_group.toggled.connect(self._on_nst_group_toggled)
+        nst_layout = self._nst_group.content_layout
+
+        nst_combo_row = QtWidgets.QHBoxLayout()
+        self._nst_version_combo = QtWidgets.QComboBox()
+        self._nst_version_combo.setEnabled(False)
+        self._nst_refresh_btn = QtWidgets.QPushButton("Refresh")
+        self._nst_refresh_btn.clicked.connect(self._fetch_nst_versions)
+        nst_combo_row.addWidget(self._nst_version_combo, 1)
+        nst_combo_row.addWidget(self._nst_refresh_btn)
+        nst_layout.addLayout(nst_combo_row)
+
+        nst_info = cfg.get_nst_version_info()
+        self._nst_status_label = QtWidgets.QLabel(self._format_nst_installed_text(nst_info))
+        self._nst_status_label.setWordWrap(True)
+        nst_layout.addWidget(self._nst_status_label)
+
+        nst_action_row = QtWidgets.QHBoxLayout()
+        nst_github_btn = QtWidgets.QPushButton("GitHub")
+        nst_github_btn.clicked.connect(lambda: webbrowser.open(NST_GITHUB_URL))
+        nst_action_row.addWidget(nst_github_btn)
+        nst_action_row.addStretch()
+        self._nst_remove_btn = QtWidgets.QPushButton("Remove")
+        self._nst_remove_btn.setVisible(nst_info["installed"])
+        self._nst_remove_btn.setEnabled(nst_info["installed"])
+        self._nst_remove_btn.clicked.connect(self._remove_nst)
+        nst_action_row.addWidget(self._nst_remove_btn)
+        self._nst_action_btn = QtWidgets.QPushButton("Replace" if nst_info["installed"] else "Install")
+        self._nst_action_btn.setEnabled(False)
+        self._nst_action_btn.clicked.connect(self._start_nst_update)
+        nst_action_row.addWidget(self._nst_action_btn)
+        nst_layout.addLayout(nst_action_row)
+        layout.addWidget(self._nst_group)
+
+        sep3 = QtWidgets.QFrame()
+        sep3.setFrameShape(QtWidgets.QFrame.HLine)
+        sep3.setFrameShadow(QtWidgets.QFrame.Sunken)
+        layout.addWidget(sep3)
+
+        # Foldable Nuke NDK Plugins section (OS-filtered, collapsed by default)
+        os_label = cfg.get_current_os_info()[2]
+        ndk_title = f"Nuke NDK Plugins ({os_label})" if os_label else "Nuke NDK Plugins"
+        self._ndk_group = _CollapsibleGroup(ndk_title, expanded=False)
+        self._ndk_group.toggled.connect(self._on_ndk_group_toggled)
+        ndk_layout = self._ndk_group.content_layout
+
+        ndk_combo_row = QtWidgets.QHBoxLayout()
+        self._ndk_version_combo = QtWidgets.QComboBox()
+        self._ndk_version_combo.setEnabled(False)
+        self._ndk_refresh_btn = QtWidgets.QPushButton("Refresh")
+        self._ndk_refresh_btn.clicked.connect(self._fetch_ndk_versions)
+        ndk_combo_row.addWidget(self._ndk_version_combo, 1)
+        ndk_combo_row.addWidget(self._ndk_refresh_btn)
+        ndk_layout.addLayout(ndk_combo_row)
+
+        ndk_info = cfg.get_ndk_version_info()
+        self._ndk_status_label = QtWidgets.QLabel(self._format_nst_installed_text(ndk_info))
+        self._ndk_status_label.setWordWrap(True)
+        ndk_layout.addWidget(self._ndk_status_label)
+
+        ndk_action_row = QtWidgets.QHBoxLayout()
+        ndk_github_btn = QtWidgets.QPushButton("GitHub")
+        ndk_github_btn.clicked.connect(lambda: webbrowser.open(NDK_GITHUB_URL))
+        ndk_action_row.addWidget(ndk_github_btn)
+        ndk_action_row.addStretch()
+        self._ndk_remove_btn = QtWidgets.QPushButton("Remove")
+        self._ndk_remove_btn.setVisible(ndk_info["installed"])
+        self._ndk_remove_btn.setEnabled(ndk_info["installed"])
+        self._ndk_remove_btn.clicked.connect(self._remove_ndk)
+        ndk_action_row.addWidget(self._ndk_remove_btn)
+        self._ndk_action_btn = QtWidgets.QPushButton("Replace" if ndk_info["installed"] else "Install")
+        self._ndk_action_btn.setEnabled(False)
+        self._ndk_action_btn.clicked.connect(self._start_ndk_update)
+        ndk_action_row.addWidget(self._ndk_action_btn)
+        ndk_layout.addLayout(ndk_action_row)
+        layout.addWidget(self._ndk_group)
 
         layout.addStretch()
-        return tab
+        scroll.setWidget(tab)
+        return scroll
+
+    def _on_nst_group_toggled(self, expanded):
+        if expanded and not self._nst_fetched:
+            self._fetch_nst_versions()
+
+    def _on_ndk_group_toggled(self, expanded):
+        if expanded and not self._ndk_fetched:
+            self._fetch_ndk_versions()
+
+    def _format_installed_text(self, info):
+        ver = info.get("version", "Unknown")
+        channel = info.get("channel", "")
+        commit = info.get("commit", "")
+        updated = info.get("last_updated", "")
+        meta = ver
+        if channel == "nightly" and commit:
+            meta += f" (nightly, {commit})"
+        elif commit:
+            meta += f" ({commit})"
+        if updated and updated != "Unknown":
+            meta += f" — {updated}"
+        return f"Installed: {meta}"
+
+    def _format_nst_installed_text(self, info):
+        if not info.get("installed"):
+            return "Not installed"
+        ver = info.get("version", "Unknown")
+        channel = info.get("channel", "")
+        commit = info.get("commit", "")
+        updated = info.get("last_updated", "")
+        meta = ver
+        if channel == "nightly" and commit:
+            meta += f" (nightly, {commit})"
+        elif commit:
+            meta += f" ({commit})"
+        if updated:
+            meta += f" — {updated}"
+        return f"Installed: {meta}"
 
     def _on_tab_changed(self, index):
         is_list_tab = index in (1, 2)
@@ -320,6 +507,21 @@ class HeadspaceManagerDialog(QtWidgets.QDialog):
             f"Location: {cfg.REPO_ROOT}"
         )
 
+    def _set_update_controls_enabled(self, enabled):
+        self._refresh_btn.setEnabled(enabled)
+        self._update_btn.setEnabled(enabled and bool(self._entries))
+        self._version_combo.setEnabled(enabled and bool(self._entries))
+        self._nst_refresh_btn.setEnabled(enabled)
+        self._nst_remove_btn.setEnabled(enabled and cfg.is_nst_installed())
+        self._nst_action_btn.setEnabled(enabled and bool(self._nst_entries))
+        self._nst_version_combo.setEnabled(enabled and bool(self._nst_entries))
+        self._ndk_refresh_btn.setEnabled(enabled)
+        self._ndk_remove_btn.setEnabled(enabled and cfg.is_ndk_installed())
+        self._ndk_action_btn.setEnabled(enabled and bool(self._ndk_entries))
+        self._ndk_version_combo.setEnabled(enabled and bool(self._ndk_entries))
+        self._save_btn.setEnabled(enabled)
+        self._cancel_btn.setEnabled(enabled)
+
     def _fetch_versions(self):
         if self._repo_updating or (self._fetch_thread is not None and self._fetch_thread.isRunning()):
             return
@@ -330,7 +532,7 @@ class HeadspaceManagerDialog(QtWidgets.QDialog):
         self._update_status_label.setText("Fetching releases from GitHub...")
 
         self._fetch_thread = QtCore.QThread(self)
-        self._fetch_worker = _FetchVersionsWorker()
+        self._fetch_worker = _FetchVersionsWorker(cfg.GITHUB_REPO, cfg.GITHUB_BRANCH)
         self._fetch_worker.moveToThread(self._fetch_thread)
         self._fetch_thread.started.connect(self._fetch_worker.run)
         self._fetch_worker.finished.connect(self._on_versions_loaded)
@@ -346,28 +548,117 @@ class HeadspaceManagerDialog(QtWidgets.QDialog):
             self._version_combo.addItem(entry["label"])
         if entries:
             self._version_combo.setCurrentIndex(0)  # Nightly selected by default
-            self._version_combo.setEnabled(True)
-            self._update_btn.setEnabled(True)
-            self._update_status_label.setText(f"Loaded {len(entries)} option(s). Nightly is selected by default.")
+            self._version_combo.setEnabled(not self._repo_updating)
+            self._update_btn.setEnabled(not self._repo_updating)
+            self._update_status_label.setText(self._format_installed_text(cfg.get_version_info()))
         else:
             self._update_status_label.setText("No versions found.")
-        self._refresh_btn.setEnabled(True)
+        self._refresh_btn.setEnabled(not self._repo_updating)
 
     def _on_versions_failed(self, err):
-        self._refresh_btn.setEnabled(True)
+        self._refresh_btn.setEnabled(not self._repo_updating)
         self._update_status_label.setText(f"Could not fetch from GitHub: {err}")
+
+    def _fetch_nst_versions(self):
+        if self._repo_updating or (
+            self._nst_fetch_thread is not None and self._nst_fetch_thread.isRunning()
+        ):
+            return
+        self._nst_fetched = True
+        self._nst_refresh_btn.setEnabled(False)
+        self._nst_action_btn.setEnabled(False)
+        self._nst_version_combo.setEnabled(False)
+        self._nst_version_combo.clear()
+        self._nst_status_label.setText("Fetching releases from GitHub...")
+
+        self._nst_fetch_thread = QtCore.QThread(self)
+        self._nst_fetch_worker = _FetchVersionsWorker(cfg.NST_GITHUB_REPO, cfg.NST_GITHUB_BRANCH)
+        self._nst_fetch_worker.moveToThread(self._nst_fetch_thread)
+        self._nst_fetch_thread.started.connect(self._nst_fetch_worker.run)
+        self._nst_fetch_worker.finished.connect(self._on_nst_versions_loaded)
+        self._nst_fetch_worker.failed.connect(self._on_nst_versions_failed)
+        self._nst_fetch_worker.finished.connect(self._nst_fetch_thread.quit)
+        self._nst_fetch_worker.failed.connect(self._nst_fetch_thread.quit)
+        self._nst_fetch_thread.start()
+
+    def _on_nst_versions_loaded(self, entries):
+        self._nst_entries = entries
+        self._nst_version_combo.clear()
+        for entry in entries:
+            self._nst_version_combo.addItem(entry["label"])
+        nst_info = cfg.get_nst_version_info()
+        self._nst_remove_btn.setVisible(nst_info["installed"])
+        self._nst_remove_btn.setEnabled(not self._repo_updating and nst_info["installed"])
+        self._nst_action_btn.setText("Replace" if nst_info["installed"] else "Install")
+        if entries:
+            self._nst_version_combo.setCurrentIndex(0)  # Nightly selected by default
+            self._nst_version_combo.setEnabled(not self._repo_updating)
+            self._nst_action_btn.setEnabled(not self._repo_updating)
+            self._nst_status_label.setText(self._format_nst_installed_text(nst_info))
+        else:
+            self._nst_status_label.setText("No versions found.")
+        self._nst_refresh_btn.setEnabled(not self._repo_updating)
+
+    def _on_nst_versions_failed(self, err):
+        self._nst_refresh_btn.setEnabled(not self._repo_updating)
+        self._nst_status_label.setText(f"Could not fetch from GitHub: {err}")
+
+    def _fetch_ndk_versions(self):
+        if self._repo_updating or (
+            self._ndk_fetch_thread is not None and self._ndk_fetch_thread.isRunning()
+        ):
+            return
+        self._ndk_fetched = True
+        self._ndk_refresh_btn.setEnabled(False)
+        self._ndk_action_btn.setEnabled(False)
+        self._ndk_version_combo.setEnabled(False)
+        self._ndk_version_combo.clear()
+        self._ndk_status_label.setText("Fetching releases from GitHub...")
+
+        self._ndk_fetch_thread = QtCore.QThread(self)
+        self._ndk_fetch_worker = _FetchVersionsWorker(fetcher=cfg.fetch_ndk_versions)
+        self._ndk_fetch_worker.moveToThread(self._ndk_fetch_thread)
+        self._ndk_fetch_thread.started.connect(self._ndk_fetch_worker.run)
+        self._ndk_fetch_worker.finished.connect(self._on_ndk_versions_loaded)
+        self._ndk_fetch_worker.failed.connect(self._on_ndk_versions_failed)
+        self._ndk_fetch_worker.finished.connect(self._ndk_fetch_thread.quit)
+        self._ndk_fetch_worker.failed.connect(self._ndk_fetch_thread.quit)
+        self._ndk_fetch_thread.start()
+
+    def _on_ndk_versions_loaded(self, entries):
+        self._ndk_entries = entries
+        self._ndk_version_combo.clear()
+        for entry in entries:
+            self._ndk_version_combo.addItem(entry["label"])
+        ndk_info = cfg.get_ndk_version_info()
+        self._ndk_remove_btn.setVisible(ndk_info["installed"])
+        self._ndk_remove_btn.setEnabled(not self._repo_updating and ndk_info["installed"])
+        self._ndk_action_btn.setText("Replace" if ndk_info["installed"] else "Install")
+        if entries:
+            self._ndk_version_combo.setCurrentIndex(0)  # Nightly selected by default
+            self._ndk_version_combo.setEnabled(not self._repo_updating)
+            self._ndk_action_btn.setEnabled(not self._repo_updating)
+            self._ndk_status_label.setText(self._format_nst_installed_text(ndk_info))
+        else:
+            os_label = cfg.get_current_os_info()[2]
+            self._ndk_status_label.setText(f"No builds found for {os_label}.")
+        self._ndk_refresh_btn.setEnabled(not self._repo_updating)
+
+    def _on_ndk_versions_failed(self, err):
+        self._ndk_refresh_btn.setEnabled(not self._repo_updating)
+        self._ndk_status_label.setText(f"Could not fetch from GitHub: {err}")
 
     def _start_update(self):
         idx = self._version_combo.currentIndex()
-        if idx < 0 or idx >= len(self._entries):
+        if idx < 0 or idx >= len(self._entries) or self._repo_updating:
             return
         entry = self._entries[idx]
         reply = QtWidgets.QMessageBox.question(
             self,
-            "Update HeadSpace",
+            "Replace HeadSpace",
             f"Replace all files in:\n{cfg.REPO_ROOT}\n\n"
             f"with: {entry['label']}\n\n"
-            "HeadspaceConfig.json and .git (if present) will be preserved.",
+            "HeadspaceConfig.json, version.json, installed extra repos, and .git (if present) will be preserved.",
             QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
             QtWidgets.QMessageBox.No,
         )
@@ -375,21 +666,98 @@ class HeadspaceManagerDialog(QtWidgets.QDialog):
             return
 
         self._repo_updating = True
-        self._refresh_btn.setEnabled(False)
-        self._update_btn.setEnabled(False)
-        self._version_combo.setEnabled(False)
-        self._save_btn.setEnabled(False)
-        self._cancel_btn.setEnabled(False)
+        self._active_status_label = self._update_status_label
+        self._set_update_controls_enabled(False)
         self._progress.setRange(0, 100)
         self._progress.setValue(0)
         self._update_status_label.setText("Starting update...")
 
         self._update_thread = QtCore.QThread(self)
-        self._update_worker = _UpdateRepoWorker(entry)
+        self._update_worker = _UpdateRepoWorker(entry, target="headspace")
         self._update_worker.moveToThread(self._update_thread)
         self._update_thread.started.connect(self._update_worker.run)
         self._update_worker.progress.connect(self._on_update_progress)
         self._update_worker.finished.connect(self._on_update_finished)
+        self._update_worker.failed.connect(self._on_update_failed)
+        self._update_worker.finished.connect(self._update_thread.quit)
+        self._update_worker.failed.connect(self._update_thread.quit)
+        self._update_thread.start()
+
+    def _start_nst_update(self):
+        idx = self._nst_version_combo.currentIndex()
+        if idx < 0 or idx >= len(self._nst_entries) or self._repo_updating:
+            return
+        entry = self._nst_entries[idx]
+        was_installed = cfg.is_nst_installed()
+        action = "Replace" if was_installed else "Install"
+        detail = (
+            f"Replace:\n{cfg.NST_DIR}\n\nwith: {entry['label']}"
+            if was_installed
+            else f"Download into:\n{cfg.NST_DIR}\n\nand add:\n{cfg.NST_PLUGIN_LINE}\nto {cfg.ROOT_INIT_PATH}"
+        )
+        reply = QtWidgets.QMessageBox.question(
+            self,
+            f"{action} Nuke Survival Toolkit",
+            detail,
+            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+            QtWidgets.QMessageBox.No,
+        )
+        if reply != QtWidgets.QMessageBox.Yes:
+            return
+
+        self._repo_updating = True
+        self._active_status_label = self._nst_status_label
+        self._set_update_controls_enabled(False)
+        self._progress.setRange(0, 100)
+        self._progress.setValue(0)
+        self._nst_status_label.setText(f"Starting {action.lower()}...")
+
+        self._update_thread = QtCore.QThread(self)
+        self._update_worker = _UpdateRepoWorker(entry, target="nst")
+        self._update_worker.moveToThread(self._update_thread)
+        self._update_thread.started.connect(self._update_worker.run)
+        self._update_worker.progress.connect(self._on_update_progress)
+        self._update_worker.finished.connect(self._on_nst_update_finished)
+        self._update_worker.failed.connect(self._on_update_failed)
+        self._update_worker.finished.connect(self._update_thread.quit)
+        self._update_worker.failed.connect(self._update_thread.quit)
+        self._update_thread.start()
+
+    def _start_ndk_update(self):
+        idx = self._ndk_version_combo.currentIndex()
+        if idx < 0 or idx >= len(self._ndk_entries) or self._repo_updating:
+            return
+        entry = self._ndk_entries[idx]
+        was_installed = cfg.is_ndk_installed()
+        action = "Replace" if was_installed else "Install"
+        detail = (
+            f"Replace:\n{cfg.NDK_DIR}\n\nwith: {entry['label']}"
+            if was_installed
+            else f"Download into:\n{cfg.NDK_DIR}\n\nand add:\n{cfg.NDK_PLUGIN_LINE}\nto {cfg.ROOT_INIT_PATH}"
+        )
+        reply = QtWidgets.QMessageBox.question(
+            self,
+            f"{action} Nuke NDK Plugins",
+            detail,
+            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+            QtWidgets.QMessageBox.No,
+        )
+        if reply != QtWidgets.QMessageBox.Yes:
+            return
+
+        self._repo_updating = True
+        self._active_status_label = self._ndk_status_label
+        self._set_update_controls_enabled(False)
+        self._progress.setRange(0, 100)
+        self._progress.setValue(0)
+        self._ndk_status_label.setText(f"Starting {action.lower()}...")
+
+        self._update_thread = QtCore.QThread(self)
+        self._update_worker = _UpdateRepoWorker(entry, target="ndk")
+        self._update_worker.moveToThread(self._update_thread)
+        self._update_thread.started.connect(self._update_worker.run)
+        self._update_worker.progress.connect(self._on_update_progress)
+        self._update_worker.finished.connect(self._on_ndk_update_finished)
         self._update_worker.failed.connect(self._on_update_failed)
         self._update_worker.finished.connect(self._update_thread.quit)
         self._update_worker.failed.connect(self._update_thread.quit)
@@ -402,45 +770,146 @@ class HeadspaceManagerDialog(QtWidgets.QDialog):
             if self._progress.maximum() == 0:
                 self._progress.setRange(0, 100)
             self._progress.setValue(pct)
-        self._update_status_label.setText(msg)
+        target_label = self._active_status_label or self._update_status_label
+        target_label.setText(msg)
 
     def _on_update_finished(self, ver_data):
         self._repo_updating = False
-        self._refresh_btn.setEnabled(True)
-        self._update_btn.setEnabled(True)
-        self._version_combo.setEnabled(True)
-        self._save_btn.setEnabled(True)
-        self._cancel_btn.setEnabled(True)
+        self._active_status_label = None
+        self._set_update_controls_enabled(True)
         self._progress.setRange(0, 100)
         self._progress.setValue(100)
         self._refresh_about_label(ver_data)
-        self._update_status_label.setText("Update complete. Restart Nuke to apply changes.")
+        self._update_status_label.setText(
+            f"Replaced! {ver_data['version']} ({ver_data['last_updated']}). Restart Nuke to apply changes."
+        )
         QtWidgets.QMessageBox.information(
             self,
             "Update Complete",
-            f"HeadSpace updated to {ver_data['version']} ({ver_data['last_updated']}).\n"
+            f"HeadSpace replaced with {ver_data['version']} ({ver_data['last_updated']}).\n"
+            "Restart Nuke to apply changes.",
+        )
+
+    def _remove_nst(self):
+        if self._repo_updating:
+            return
+        reply = QtWidgets.QMessageBox.question(
+            self,
+            "Remove Nuke Survival Toolkit",
+            f"Delete:\n{cfg.NST_DIR}\n\n"
+            f"remove:\n{cfg.NST_PLUGIN_LINE}\nfrom {cfg.ROOT_INIT_PATH}\n\n"
+            "and clear its entry from version.json?",
+            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+            QtWidgets.QMessageBox.No,
+        )
+        if reply != QtWidgets.QMessageBox.Yes:
+            return
+        try:
+            cfg.remove_nst()
+        except Exception as exc:
+            QtWidgets.QMessageBox.critical(self, "Remove Failed", str(exc))
+            return
+        self._progress.setRange(0, 100)
+        self._progress.setValue(0)
+        self._nst_remove_btn.setVisible(False)
+        self._nst_remove_btn.setEnabled(False)
+        self._nst_action_btn.setText("Install")
+        self._nst_status_label.setText("Removed! Restart Nuke to apply changes.")
+        QtWidgets.QMessageBox.information(
+            self,
+            "Nuke Survival Toolkit",
+            "Nuke Survival Toolkit removed.\nRestart Nuke to apply changes.",
+        )
+
+    def _on_nst_update_finished(self, ver_data):
+        self._repo_updating = False
+        self._active_status_label = None
+        self._set_update_controls_enabled(True)
+        self._progress.setRange(0, 100)
+        self._progress.setValue(100)
+        self._nst_remove_btn.setVisible(True)
+        self._nst_remove_btn.setEnabled(True)
+        self._nst_action_btn.setText("Replace")
+        verb = "Replaced!" if ver_data.get("replaced") else "Installed!"
+        self._nst_status_label.setText(
+            f"{verb} {ver_data['version']} ({ver_data['last_updated']}). Restart Nuke to apply changes."
+        )
+        QtWidgets.QMessageBox.information(
+            self,
+            "Nuke Survival Toolkit",
+            f"Nuke Survival Toolkit {verb.lower()[:-1]}: {ver_data['version']} ({ver_data['last_updated']}).\n"
+            "Restart Nuke to apply changes.",
+        )
+
+    def _remove_ndk(self):
+        if self._repo_updating:
+            return
+        reply = QtWidgets.QMessageBox.question(
+            self,
+            "Remove Nuke NDK Plugins",
+            f"Delete:\n{cfg.NDK_DIR}\n\n"
+            f"remove:\n{cfg.NDK_PLUGIN_LINE}\nfrom {cfg.ROOT_INIT_PATH}\n\n"
+            "and clear its entry from version.json?",
+            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+            QtWidgets.QMessageBox.No,
+        )
+        if reply != QtWidgets.QMessageBox.Yes:
+            return
+        try:
+            cfg.remove_ndk()
+        except Exception as exc:
+            QtWidgets.QMessageBox.critical(self, "Remove Failed", str(exc))
+            return
+        self._progress.setRange(0, 100)
+        self._progress.setValue(0)
+        self._ndk_remove_btn.setVisible(False)
+        self._ndk_remove_btn.setEnabled(False)
+        self._ndk_action_btn.setText("Install")
+        self._ndk_status_label.setText("Removed! Restart Nuke to apply changes.")
+        QtWidgets.QMessageBox.information(
+            self,
+            "Nuke NDK Plugins",
+            "Nuke NDK Plugins removed.\nRestart Nuke to apply changes.",
+        )
+
+    def _on_ndk_update_finished(self, ver_data):
+        self._repo_updating = False
+        self._active_status_label = None
+        self._set_update_controls_enabled(True)
+        self._progress.setRange(0, 100)
+        self._progress.setValue(100)
+        self._ndk_remove_btn.setVisible(True)
+        self._ndk_remove_btn.setEnabled(True)
+        self._ndk_action_btn.setText("Replace")
+        verb = "Replaced!" if ver_data.get("replaced") else "Installed!"
+        self._ndk_status_label.setText(
+            f"{verb} {ver_data['version']} ({ver_data['last_updated']}). Restart Nuke to apply changes."
+        )
+        QtWidgets.QMessageBox.information(
+            self,
+            "Nuke NDK Plugins",
+            f"Nuke NDK Plugins {verb.lower()[:-1]}: {ver_data['version']} ({ver_data['last_updated']}).\n"
             "Restart Nuke to apply changes.",
         )
 
     def _on_update_failed(self, err):
+        target_label = self._active_status_label or self._update_status_label
         self._repo_updating = False
-        self._refresh_btn.setEnabled(True)
-        self._update_btn.setEnabled(bool(self._entries))
-        self._version_combo.setEnabled(bool(self._entries))
-        self._save_btn.setEnabled(True)
-        self._cancel_btn.setEnabled(True)
+        self._active_status_label = None
+        self._set_update_controls_enabled(True)
         self._progress.setRange(0, 100)
         self._progress.setValue(0)
-        self._update_status_label.setText(f"Update failed: {err}")
+        target_label.setText(f"Update failed: {err}")
         QtWidgets.QMessageBox.critical(self, "Update Failed", str(err))
 
     def closeEvent(self, event):
         if self._repo_updating:
             event.ignore()
             return
-        if self._fetch_thread is not None and self._fetch_thread.isRunning():
-            self._fetch_thread.quit()
-            self._fetch_thread.wait(2000)
+        for thread in (self._fetch_thread, self._nst_fetch_thread, self._ndk_fetch_thread):
+            if thread is not None and thread.isRunning():
+                thread.quit()
+                thread.wait(2000)
         super().closeEvent(event)
 
     def _open_sanitize_dialog(self):
@@ -584,9 +1053,18 @@ class _FetchVersionsWorker(QtCore.QObject):
     finished = QtCore.Signal(list)
     failed = QtCore.Signal(str)
 
+    def __init__(self, repo=cfg.GITHUB_REPO, branch=cfg.GITHUB_BRANCH, fetcher=None):
+        super().__init__()
+        self._repo = repo
+        self._branch = branch
+        self._fetcher = fetcher
+
     def run(self):
         try:
-            entries = cfg.fetch_github_versions()
+            if self._fetcher is not None:
+                entries = self._fetcher()
+            else:
+                entries = cfg.fetch_github_versions(repo=self._repo, branch=self._branch)
             self.finished.emit(entries)
         except Exception as exc:
             self.failed.emit(str(exc))
@@ -597,16 +1075,20 @@ class _UpdateRepoWorker(QtCore.QObject):
     finished = QtCore.Signal(dict)
     failed = QtCore.Signal(str)
 
-    def __init__(self, entry):
+    def __init__(self, entry, target="headspace"):
         super().__init__()
         self._entry = entry
+        self._target = target
 
     def run(self):
         try:
-            ver_data = cfg.download_and_install_version(
-                self._entry,
-                progress_cb=lambda pct, msg: self.progress.emit(pct, msg),
-            )
+            cb = lambda pct, msg: self.progress.emit(pct, msg)
+            if self._target == "nst":
+                ver_data = cfg.download_and_install_nst(self._entry, progress_cb=cb)
+            elif self._target == "ndk":
+                ver_data = cfg.download_and_install_ndk(self._entry, progress_cb=cb)
+            else:
+                ver_data = cfg.download_and_install_version(self._entry, progress_cb=cb)
             self.finished.emit(ver_data)
         except Exception as exc:
             self.failed.emit(str(exc))

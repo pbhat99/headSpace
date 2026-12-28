@@ -5,6 +5,8 @@ headSpace/stamps/includes/tab_stats.dat
 _old/
 HeadspaceConfig.json
 Headspace.lock
+NukeSurvivalToolkit/
+COMPILED/
 
 
 # Windows
@@ -17,3 +19,5 @@ Desktop.ini
 .AppleDouble
 .LSOverride
 ._*
+version.json
+init.py

@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths-ignore:
-      - "headSpace/version.json"
+      - "version.json"
   release:
     types:
       - published
@@ -24,13 +24,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Generate headSpace/version.json
+      - name: Generate version.json
         env:
           EVENT_NAME: ${{ github.event_name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           python3 - <<'PY'
-          import json, os, subprocess
+          import json, os, re, subprocess
 
           def git(*args):
               try:
@@ -38,39 +38,65 @@ jobs:
               except Exception:
                   return ""
 
+          def bump_version(base_tag, commit_count, commits_per_bump=10):
+              m = re.match(r"^([^\d]*)(\d+)(?:\.(\d+))?", base_tag or "")
+              if not m:
+                  return base_tag or "v0.2"
+              prefix, major_s, minor_s = m.group(1), m.group(2), m.group(3)
+              major = int(major_s)
+              minor = int(minor_s) if minor_s is not None else 0
+              bumps = max(0, int(commit_count)) // commits_per_bump
+              new_major, new_minor = divmod(major * 10 + minor + bumps, 10)
+              return f"{prefix}{new_major}.{new_minor}"
+
           event = os.environ.get("EVENT_NAME", "")
           release_tag = os.environ.get("RELEASE_TAG", "")
+          bot_grep = "--grep=^chore: update version\\.json"
 
           if event == "release" and release_tag:
               version = release_tag
               channel = "release"
           else:
-              version = git("describe", "--tags", "--abbrev=0") or "v0.2.5"
+              base_tag = git("describe", "--tags", "--abbrev=0") or "v0.2"
+              rev_range = f"{base_tag}..HEAD" if git("rev-parse", "--verify", f"{base_tag}^{{commit}}") else "HEAD"
+              count_str = git("rev-list", "--count", "--invert-grep", bot_grep, rev_range)
+              commit_count = int(count_str) if count_str.isdigit() else 0
+              version = bump_version(base_tag, commit_count, commits_per_bump=10)
               channel = "nightly"
 
-          commit = git("rev-parse", "--short", "HEAD")
-          last_updated = git("log", "-1", "--format=%cs")
+          commit = git("log", "-1", "--invert-grep", bot_grep, "--format=%h") or git("rev-parse", "--short", "HEAD")
+          last_updated = git("log", "-1", "--invert-grep", bot_grep, "--format=%cs") or git("log", "-1", "--format=%cs")
 
-          data = {
+          existing = {}
+          if os.path.isfile("version.json"):
+              try:
+                  with open("version.json", "r", encoding="utf-8") as f:
+                      loaded = json.load(f)
+                  if isinstance(loaded, dict):
+                      existing = loaded
+              except Exception:
+                  existing = {}
+
+          existing["headSpace"] = {
               "version": version,
               "channel": channel,
               "commit": commit,
               "last_updated": last_updated,
           }
-          with open("headSpace/version.json", "w", encoding="utf-8") as f:
-              json.dump(data, f, indent=2)
+          with open("version.json", "w", encoding="utf-8") as f:
+              json.dump(existing, f, indent=2)
               f.write("\n")
-          print("Wrote headSpace/version.json:", data)
+          print("Wrote version.json:", existing)
           PY
 
       - name: Commit and push version.json if changed
         run: |
-          if git diff --quiet headSpace/version.json; then
+          if git diff --quiet version.json; then
             echo "version.json is already up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add headSpace/version.json
+          git add version.json
           git commit -m "chore: update version.json [skip ci]"
           git push origin HEAD:main

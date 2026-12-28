@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import urllib.request
 import zipfile
@@ -13,13 +14,54 @@ HEADSPACE_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(HEADSPACE_DIR)
 CONFIG_PATH = os.path.join(REPO_ROOT, "HeadspaceConfig.json")
 LOCK_PATH = os.path.join(REPO_ROOT, "Headspace.lock")
-VERSION_PATH = os.path.join(HEADSPACE_DIR, "version.json")
+VERSION_PATH = os.path.join(REPO_ROOT, "version.json")
+ROOT_INIT_PATH = os.path.join(REPO_ROOT, "init.py")
 PYTOOLS_DIR = os.path.join(HEADSPACE_DIR, "pyTOOLS")
 GRIZMOS_DIR = os.path.join(HEADSPACE_DIR, "GRiZMOS")
 
 GITHUB_REPO = "pbhat99/headSpace"
 GITHUB_BRANCH = "main"
-PRESERVE_ON_UPDATE = {"HeadspaceConfig.json", "Headspace.lock", ".git"}
+HEADSPACE_VERSION_KEY = "headSpace"
+NST_GITHUB_REPO = "CreativeLyons/NukeSurvivalToolkit_publicRelease"
+NST_GITHUB_BRANCH = "master"
+NST_FOLDER_NAME = "NukeSurvivalToolkit"
+NST_VERSION_KEY = "NukeSurvivalToolkit"
+NST_DIR = os.path.join(REPO_ROOT, NST_FOLDER_NAME)
+NST_PLUGIN_LINE = "nuke.pluginAddPath('./NukeSurvivalToolkit')"
+
+NDK_GITHUB_REPO = "pbhat99/nuke-NDK-pugins"
+NDK_GITHUB_BRANCH = "main"
+NDK_FOLDER_NAME = "COMPILED"
+NDK_VERSION_KEY = "COMPILED"
+NDK_DIR = os.path.join(REPO_ROOT, NDK_FOLDER_NAME)
+NDK_PLUGIN_LINE = "nuke.pluginAddPath('./COMPILED')"
+
+
+def get_current_os_info(platform_name=None):
+    """Return (platform_dir, asset_tokens, display_name) for the current OS."""
+    plat = (platform_name if platform_name is not None else sys.platform).lower()
+    if plat.startswith("win"):
+        return "WIN", ("windows", "win64", "win"), "Windows"
+    if plat.startswith("linux"):
+        return "LINUX", ("linux",), "Linux"
+    if plat.startswith("darwin"):
+        return "MAC", ("macos", "darwin", "mac", "osx"), "macOS"
+    return "", (), plat
+
+
+EXTRA_PLUGIN_ENTRIES = (
+    (NST_FOLDER_NAME, NST_PLUGIN_LINE),
+    (NDK_FOLDER_NAME, NDK_PLUGIN_LINE),
+)
+
+PRESERVE_ON_UPDATE = {
+    "HeadspaceConfig.json",
+    "Headspace.lock",
+    "version.json",
+    NST_FOLDER_NAME,
+    NDK_FOLDER_NAME,
+    ".git",
+}
 
 CONFIG_VERSION = 1
 DEFAULT_MENU_LABEL = "headSpace"
@@ -499,44 +541,90 @@ def apply_grizmo_sanitize(plans):
     }
 
 
-def get_version_info():
-    """Read headSpace/version.json with safe defaults."""
+def _read_all_versions(version_path=None):
+    path = version_path or VERSION_PATH
+    if not os.path.isfile(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_all_versions(data, version_path=None):
+    path = version_path or VERSION_PATH
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp_path = path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+    os.replace(tmp_path, path)
+    return data
+
+
+def get_repo_version_info(repo_key, default_version="Unknown", version_path=None):
+    """Read a single repo entry from REPO_ROOT/version.json."""
     fallback = {
-        "version": "v0.2.5",
-        "channel": "nightly",
+        "version": default_version,
+        "channel": "",
         "commit": "",
         "last_updated": "Unknown",
     }
-    if not os.path.isfile(VERSION_PATH):
+    entry = _read_all_versions(version_path).get(repo_key)
+    if not isinstance(entry, dict):
         return fallback
-    try:
-        with open(VERSION_PATH, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        if not isinstance(data, dict):
-            return fallback
-        return {
-            "version": str(data.get("version") or fallback["version"]).strip(),
-            "channel": str(data.get("channel") or fallback["channel"]).strip(),
-            "commit": str(data.get("commit") or "").strip(),
-            "last_updated": str(data.get("last_updated") or fallback["last_updated"]).strip(),
-        }
-    except (OSError, ValueError):
-        return fallback
+    return {
+        "version": str(entry.get("version") or fallback["version"]).strip(),
+        "channel": str(entry.get("channel") or "").strip(),
+        "commit": str(entry.get("commit") or "").strip(),
+        "last_updated": str(entry.get("last_updated") or fallback["last_updated"]).strip(),
+    }
 
 
-def write_version_info(version, channel="nightly", commit="", last_updated=""):
-    data = {
+def write_repo_version_info(
+    repo_key, version, channel="nightly", commit="", last_updated="", version_path=None
+):
+    """Update a single repo entry in REPO_ROOT/version.json, preserving all other repos."""
+    all_versions = _read_all_versions(version_path)
+    entry = {
         "version": str(version).strip(),
         "channel": str(channel).strip(),
         "commit": str(commit).strip(),
         "last_updated": str(last_updated).strip(),
     }
-    tmp_path = VERSION_PATH + ".tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
-        f.write("\n")
-    os.replace(tmp_path, VERSION_PATH)
-    return data
+    all_versions[repo_key] = entry
+    _write_all_versions(all_versions, version_path)
+    return entry
+
+
+def delete_repo_version_info(repo_key, version_path=None):
+    """Remove a single repo entry from REPO_ROOT/version.json, preserving all other repos."""
+    all_versions = _read_all_versions(version_path)
+    if repo_key not in all_versions:
+        return False
+    del all_versions[repo_key]
+    _write_all_versions(all_versions, version_path)
+    return True
+
+
+def get_version_info(version_path=None):
+    """Read headSpace entry from REPO_ROOT/version.json."""
+    return get_repo_version_info(
+        HEADSPACE_VERSION_KEY, default_version="v0.2.5", version_path=version_path
+    )
+
+
+def write_version_info(version, channel="nightly", commit="", last_updated="", version_path=None):
+    return write_repo_version_info(
+        HEADSPACE_VERSION_KEY,
+        version=version,
+        channel=channel,
+        commit=commit,
+        last_updated=last_updated,
+        version_path=version_path,
+    )
 
 
 def _github_get_json(url, timeout=15):
@@ -680,17 +768,24 @@ def download_and_install_version(entry, progress_cb=None, target_root=None, time
         # Preserve version from archive's version.json for nightly builds if present
         installed_version = entry.get("version", "v0.2.5")
         if entry.get("channel") == "nightly":
-            src_ver_path = os.path.join(src_root, "headSpace", "version.json")
-            if os.path.isfile(src_ver_path):
-                try:
-                    with open(src_ver_path, "r", encoding="utf-8") as f:
-                        src_ver = json.load(f)
-                    if isinstance(src_ver, dict) and src_ver.get("version"):
-                        installed_version = str(src_ver["version"]).strip()
-                except (OSError, ValueError):
-                    pass
+            src_ver_path = os.path.join(src_root, "version.json")
+            src_ver = _read_all_versions(src_ver_path).get(HEADSPACE_VERSION_KEY)
+            if isinstance(src_ver, dict) and src_ver.get("version"):
+                installed_version = str(src_ver["version"]).strip()
 
         report(55, "Replacing existing files...")
+        preserved_plugin_lines = []
+        root_init_path = os.path.join(dest_root, "init.py")
+        if os.path.isfile(root_init_path):
+            try:
+                with open(root_init_path, "r", encoding="utf-8") as f:
+                    old_init_content = f.read()
+                for folder_name, plugin_line in EXTRA_PLUGIN_ENTRIES:
+                    if _has_init_entry(old_init_content, folder_name):
+                        preserved_plugin_lines.append((folder_name, plugin_line))
+            except OSError:
+                pass
+
         existing = [n for n in os.listdir(dest_root) if n not in PRESERVE_ON_UPDATE]
         incoming = [n for n in os.listdir(src_root) if n not in PRESERVE_ON_UPDATE]
         total_ops = max(len(existing) + len(incoming), 1)
@@ -706,19 +801,409 @@ def download_and_install_version(entry, progress_cb=None, target_root=None, time
             done += 1
             report(55 + int((done / total_ops) * 40), f"Installing {name}...")
 
-        # Write version.json into dest_root/headSpace/version.json
-        dest_ver_path = os.path.join(dest_root, "headSpace", "version.json")
-        ver_data = {
-            "version": installed_version,
-            "channel": entry.get("channel", "nightly"),
-            "commit": entry.get("commit", ""),
-            "last_updated": entry.get("date", "") or datetime.now().strftime("%Y-%m-%d"),
-        }
-        tmp_ver = dest_ver_path + ".tmp"
-        with open(tmp_ver, "w", encoding="utf-8") as f:
-            json.dump(ver_data, f, indent=2)
-            f.write("\n")
-        os.replace(tmp_ver, dest_ver_path)
+        for folder_name, plugin_line in preserved_plugin_lines:
+            ensure_init_entry(folder_name, plugin_line, init_path=root_init_path)
 
-        report(100, "Update complete. Restart Nuke to apply changes.")
+        ver_data = write_version_info(
+            version=installed_version,
+            channel=entry.get("channel", "nightly"),
+            commit=entry.get("commit", ""),
+            last_updated=entry.get("date", "") or datetime.now().strftime("%Y-%m-%d"),
+            version_path=os.path.join(dest_root, "version.json"),
+        )
+
+        report(100, "Replaced! Restart Nuke to apply changes.")
+        return ver_data
+
+
+def _init_entry_pattern(folder_name):
+    escaped = re.escape(folder_name)
+    return re.compile(
+        rf"^[ \t]*nuke\.pluginAddPath\(\s*['\"]\.\/{escaped}['\"]\s*\)[ \t]*\r?\n?",
+        re.MULTILINE,
+    )
+
+
+def _has_init_entry(content, folder_name):
+    return bool(_init_entry_pattern(folder_name).search(content or ""))
+
+
+def ensure_init_entry(folder_name, plugin_line, init_path=None):
+    """Ensure REPO_ROOT/init.py contains plugin_line for folder_name without duplicating."""
+    path = init_path or ROOT_INIT_PATH
+    if not os.path.isfile(path):
+        return False
+    with open(path, "r", encoding="utf-8") as f:
+        content = f.read()
+    if _has_init_entry(content, folder_name):
+        return False
+    sep = "" if (not content or content.endswith("\n")) else "\n"
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(f"{sep}\n{plugin_line}\n")
+    return True
+
+
+def remove_init_entry(folder_name, init_path=None):
+    """Remove any nuke.pluginAddPath('./<folder_name>') line from REPO_ROOT/init.py."""
+    path = init_path or ROOT_INIT_PATH
+    if not os.path.isfile(path):
+        return False
+    with open(path, "r", encoding="utf-8") as f:
+        content = f.read()
+    new_content, count = _init_entry_pattern(folder_name).subn("", content)
+    if count == 0:
+        return False
+    new_content = re.sub(r"(?:\r?\n){3,}", "\n\n", new_content).rstrip()
+    if new_content:
+        new_content += "\n"
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(new_content)
+    return True
+
+
+def remove_extra_repo(folder_name, version_key, repo_root=None):
+    """Undo extra-repo install: remove init.py entry, delete folder, clear version.json key."""
+    root_dir = repo_root if repo_root is not None else REPO_ROOT
+    dest_dir = os.path.join(root_dir, folder_name)
+    init_path = os.path.join(root_dir, "init.py")
+    ver_path = os.path.join(root_dir, "version.json")
+
+    removed_init = remove_init_entry(folder_name, init_path=init_path)
+    removed_dir = False
+    if os.path.isdir(dest_dir) and not os.path.islink(dest_dir):
+        shutil.rmtree(dest_dir)
+        removed_dir = True
+    elif os.path.exists(dest_dir) or os.path.islink(dest_dir):
+        os.remove(dest_dir)
+        removed_dir = True
+    removed_ver = delete_repo_version_info(version_key, version_path=ver_path)
+    return {
+        "removed_init": removed_init,
+        "removed_dir": removed_dir,
+        "removed_version": removed_ver,
+    }
+
+
+def _has_nst_init_entry(content):
+    return _has_init_entry(content, NST_FOLDER_NAME)
+
+
+def ensure_nst_init_entry(init_path=None):
+    return ensure_init_entry(NST_FOLDER_NAME, NST_PLUGIN_LINE, init_path=init_path)
+
+
+def remove_nst_init_entry(init_path=None):
+    return remove_init_entry(NST_FOLDER_NAME, init_path=init_path)
+
+
+def remove_nst(repo_root=None):
+    return remove_extra_repo(NST_FOLDER_NAME, NST_VERSION_KEY, repo_root=repo_root)
+
+
+def _asset_matches_os(asset_name, asset_tokens):
+    low = (asset_name or "").lower()
+    if not low.endswith(".zip"):
+        return False
+    for tok in asset_tokens:
+        if re.search(rf"(?:^|[-_.]){re.escape(tok)}(?:[-_.]|\.zip$)", low):
+            return True
+    return False
+
+
+def is_ndk_installed(ndk_dir=None):
+    target = ndk_dir if ndk_dir is not None else NDK_DIR
+    return os.path.isdir(target)
+
+
+def get_ndk_version_info(ndk_dir=None, version_path=None):
+    """Read COMPILED entry from REPO_ROOT/version.json if folder exists."""
+    target = ndk_dir if ndk_dir is not None else NDK_DIR
+    if not os.path.isdir(target):
+        return {
+            "installed": False,
+            "version": "Not installed",
+            "channel": "",
+            "commit": "",
+            "last_updated": "",
+        }
+    info = get_repo_version_info(
+        NDK_VERSION_KEY, default_version="Installed (unknown version)", version_path=version_path
+    )
+    if info["last_updated"] == "Unknown":
+        info["last_updated"] = ""
+    info["installed"] = True
+    return info
+
+
+def remove_ndk(repo_root=None):
+    return remove_extra_repo(NDK_FOLDER_NAME, NDK_VERSION_KEY, repo_root=repo_root)
+
+
+def fetch_ndk_versions(
+    repo=NDK_GITHUB_REPO,
+    branch=NDK_GITHUB_BRANCH,
+    platform_name=None,
+    timeout=15,
+):
+    """Fetch OS-matching Nightly (COMPILED/<OS>) and OS-specific release zip assets."""
+    platform_dir, asset_tokens, os_label = get_current_os_info(platform_name)
+    if not platform_dir:
+        raise RuntimeError(f"Unsupported OS platform: {os_label}")
+
+    entries = []
+    commit_data = _github_get_json(
+        f"https://api.github.com/repos/{repo}/commits/{branch}",
+        timeout=timeout,
+    )
+    sha = str(commit_data.get("sha", ""))[:7]
+    commit_date = str(commit_data.get("commit", {}).get("committer", {}).get("date", ""))[:10]
+    details = ", ".join(p for p in (os_label, sha, commit_date) if p)
+    entries.append(
+        {
+            "id": "nightly",
+            "label": f"Nightly ({branch} - {details})" if details else f"Nightly ({branch})",
+            "version": sha or "nightly",
+            "channel": "nightly",
+            "commit": sha,
+            "date": commit_date,
+            "os_subdir": platform_dir,
+            "url": f"https://github.com/{repo}/archive/refs/heads/{branch}.zip",
+        }
+    )
+
+    releases = _github_get_json(
+        f"https://api.github.com/repos/{repo}/releases?per_page=100",
+        timeout=timeout,
+    )
+    for rel in releases:
+        if rel.get("draft"):
+            continue
+        tag = str(rel.get("tag_name", "")).strip()
+        if not tag:
+            continue
+        pub_date = str(rel.get("published_at") or "")[:10]
+        for asset in rel.get("assets") or []:
+            asset_name = str(asset.get("name") or "")
+            dl_url = asset.get("browser_download_url")
+            if not dl_url or not _asset_matches_os(asset_name, asset_tokens):
+                continue
+            label = f"Release: {tag} ({os_label}"
+            if pub_date:
+                label += f", {pub_date}"
+            label += ")"
+            entries.append(
+                {
+                    "id": f"{tag}-{platform_dir.lower()}",
+                    "label": label,
+                    "version": tag,
+                    "channel": "release",
+                    "commit": "",
+                    "date": pub_date,
+                    "os_subdir": platform_dir,
+                    "url": dl_url,
+                }
+            )
+            break
+
+    return entries
+
+
+def download_and_install_ndk(entry, progress_cb=None, repo_root=None, timeout=180):
+    """Download OS-specific COMPILED/<OS> contents directly into REPO_ROOT/COMPILED, update init.py and version.json."""
+    root_dir = repo_root if repo_root is not None else REPO_ROOT
+    dest_dir = os.path.join(root_dir, NDK_FOLDER_NAME)
+    init_path = os.path.join(root_dir, "init.py")
+    ver_path = os.path.join(root_dir, "version.json")
+    was_installed = os.path.isdir(dest_dir)
+    platform_dir = entry.get("os_subdir") or get_current_os_info()[0]
+    if not platform_dir:
+        raise RuntimeError("Could not determine OS subfolder for NDK plugins.")
+
+    def report(pct, msg):
+        if progress_cb:
+            progress_cb(pct, msg)
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        zip_path = os.path.join(tmp_dir, "ndk.zip")
+        extract_dir = os.path.join(tmp_dir, "extracted")
+        os.makedirs(extract_dir, exist_ok=True)
+
+        report(0, f"Downloading {entry['label']}...")
+        req = urllib.request.Request(
+            entry["url"],
+            headers={"User-Agent": "headSpace-Updater"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            total = int(resp.headers.get("Content-Length") or 0)
+            if total <= 0:
+                report(-1, f"Downloading {entry['label']}...")
+            downloaded = 0
+            with open(zip_path, "wb") as out:
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+                    downloaded += len(chunk)
+                    if total > 0:
+                        pct = int((downloaded / total) * 55)
+                        report(min(pct, 55), f"Downloading... {downloaded // 1024} KB / {total // 1024} KB")
+                    else:
+                        report(-1, f"Downloading... {downloaded // 1024} KB")
+
+        report(60, f"Extracting COMPILED/{platform_dir}...")
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            zf.extractall(extract_dir)
+
+        top_items = [os.path.join(extract_dir, n) for n in os.listdir(extract_dir)]
+        if len(top_items) == 1 and os.path.isdir(top_items[0]):
+            candidate = top_items[0]
+            if os.path.basename(candidate).upper() == "COMPILED":
+                compiled_src = candidate
+            else:
+                compiled_src = os.path.join(candidate, "COMPILED")
+        else:
+            compiled_src = os.path.join(extract_dir, "COMPILED")
+
+        if not os.path.isdir(compiled_src):
+            compiled_src = extract_dir
+
+        os_src = os.path.join(compiled_src, platform_dir)
+        if not os.path.isdir(os_src):
+            raise RuntimeError(f"Downloaded archive does not contain 'COMPILED/{platform_dir}'.")
+
+        report(75, f"Replacing {NDK_FOLDER_NAME}...")
+        if os.path.isdir(dest_dir):
+            shutil.rmtree(dest_dir)
+        elif os.path.exists(dest_dir):
+            os.remove(dest_dir)
+        shutil.copytree(os_src, dest_dir)
+
+        report(90, "Updating init.py and version.json...")
+        ensure_init_entry(NDK_FOLDER_NAME, NDK_PLUGIN_LINE, init_path=init_path)
+
+        ver_data = write_repo_version_info(
+            NDK_VERSION_KEY,
+            version=entry.get("version") or "Unknown",
+            channel=entry.get("channel") or "nightly",
+            commit=entry.get("commit") or "",
+            last_updated=entry.get("date") or datetime.now().strftime("%Y-%m-%d"),
+            version_path=ver_path,
+        )
+        ver_data = dict(ver_data, installed=True, replaced=was_installed)
+
+        done_msg = "Replaced! Restart Nuke to apply changes." if was_installed else "Installed! Restart Nuke to apply changes."
+        report(100, done_msg)
+        return ver_data
+
+
+def is_nst_installed(nst_dir=None):
+    target = nst_dir if nst_dir is not None else NST_DIR
+    return os.path.isdir(target)
+
+
+def get_nst_version_info(nst_dir=None, version_path=None):
+    """Read NukeSurvivalToolkit entry from REPO_ROOT/version.json if folder exists."""
+    target = nst_dir if nst_dir is not None else NST_DIR
+    if not os.path.isdir(target):
+        return {
+            "installed": False,
+            "version": "Not installed",
+            "channel": "",
+            "commit": "",
+            "last_updated": "",
+        }
+    info = get_repo_version_info(
+        NST_VERSION_KEY, default_version="Installed (unknown version)", version_path=version_path
+    )
+    if info["last_updated"] == "Unknown":
+        info["last_updated"] = ""
+    info["installed"] = True
+    return info
+
+
+def fetch_nst_versions(repo=NST_GITHUB_REPO, branch=NST_GITHUB_BRANCH, timeout=15):
+    return fetch_github_versions(repo=repo, branch=branch, timeout=timeout)
+
+
+def download_and_install_nst(entry, progress_cb=None, repo_root=None, timeout=120):
+    """Download NukeSurvivalToolkit (subfolder only) into REPO_ROOT/NukeSurvivalToolkit, update init.py and version.json."""
+    root_dir = repo_root if repo_root is not None else REPO_ROOT
+    dest_dir = os.path.join(root_dir, NST_FOLDER_NAME)
+    init_path = os.path.join(root_dir, "init.py")
+    ver_path = os.path.join(root_dir, "version.json")
+    was_installed = os.path.isdir(dest_dir)
+
+    def report(pct, msg):
+        if progress_cb:
+            progress_cb(pct, msg)
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        zip_path = os.path.join(tmp_dir, "nst.zip")
+        extract_dir = os.path.join(tmp_dir, "extracted")
+        os.makedirs(extract_dir, exist_ok=True)
+
+        report(0, f"Downloading {entry['label']}...")
+        req = urllib.request.Request(
+            entry["url"],
+            headers={"User-Agent": "headSpace-Updater"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            total = int(resp.headers.get("Content-Length") or 0)
+            if total <= 0:
+                report(-1, f"Downloading {entry['label']}...")
+            downloaded = 0
+            with open(zip_path, "wb") as out:
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+                    downloaded += len(chunk)
+                    if total > 0:
+                        pct = int((downloaded / total) * 50)
+                        report(min(pct, 50), f"Downloading... {downloaded // 1024} KB / {total // 1024} KB")
+                    else:
+                        report(-1, f"Downloading... {downloaded // 1024} KB")
+
+        report(55, "Extracting NukeSurvivalToolkit...")
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            zf.extractall(extract_dir)
+
+        top_items = [os.path.join(extract_dir, n) for n in os.listdir(extract_dir)]
+        if len(top_items) == 1 and os.path.isdir(top_items[0]):
+            src_root = top_items[0]
+        else:
+            src_root = extract_dir
+
+        nst_src = os.path.join(src_root, NST_FOLDER_NAME)
+        if not os.path.isdir(nst_src):
+            if os.path.isfile(os.path.join(src_root, "init.py")):
+                nst_src = src_root
+            else:
+                raise RuntimeError("Downloaded archive does not contain a 'NukeSurvivalToolkit' folder.")
+
+        report(70, "Replacing NukeSurvivalToolkit...")
+        if os.path.isdir(dest_dir):
+            shutil.rmtree(dest_dir)
+        elif os.path.exists(dest_dir):
+            os.remove(dest_dir)
+
+        shutil.copytree(nst_src, dest_dir)
+
+        report(90, "Updating init.py and version.json...")
+        ensure_nst_init_entry(init_path)
+
+        ver_data = write_repo_version_info(
+            NST_VERSION_KEY,
+            version=entry.get("version") or "Unknown",
+            channel=entry.get("channel") or "nightly",
+            commit=entry.get("commit") or "",
+            last_updated=entry.get("date") or datetime.now().strftime("%Y-%m-%d"),
+            version_path=ver_path,
+        )
+        ver_data = dict(ver_data, installed=True, replaced=was_installed)
+
+        done_msg = "Replaced! Restart Nuke to apply changes." if was_installed else "Installed! Restart Nuke to apply changes."
+        report(100, done_msg)
         return ver_data
