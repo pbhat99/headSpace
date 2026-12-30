@@ -672,10 +672,7 @@ def fetch_github_versions(repo=GITHUB_REPO, branch=GITHUB_BRANCH, extra_branches
     for extra in extra_branches:
         if not extra or extra == branch:
             continue
-        try:
-            entries.append(_make_nightly_entry(repo, extra, timeout=timeout))
-        except Exception:
-            continue
+        entries.append(_make_nightly_entry(repo, extra, timeout=timeout))
 
     releases = _github_get_json(
         f"https://api.github.com/repos/{repo}/releases?per_page=100",
