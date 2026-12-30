@@ -6,13 +6,29 @@
 #
 #----------------------------------------------------------------------------------------------------------
 
-for n in nuke.selectedNodes():
-    n['from1'].fromScript(n['to1'].toScript())
-    n['from1'].clearAnimated()
-    n['from2'].fromScript(n['to2'].toScript())
-    n['from2'].clearAnimated()
-    n['from3'].fromScript(n['to3'].toScript())
-    n['from3'].clearAnimated()
-    n['from4'].fromScript(n['to4'].toScript())
-    n['from4'].clearAnimated()
-    n.knob('label').setValue('ref : ' + str(nuke.frame()))
+import re
+
+ref_frame = nuke.frame()
+ref_line = f"ref : {ref_frame}"
+
+undo = nuke.Undo()
+undo.begin("CornerPin2D Set Ref")
+try:
+    for node in nuke.selectedNodes():
+        for i in range(1, 5):
+            from_knob = node[f"from{i}"]
+            to_knob = node[f"to{i}"]
+            from_knob.clearAnimated()
+            from_knob.setValue(to_knob.getValueAt(ref_frame))
+
+        label_knob = node["label"]
+        label = label_knob.value() or ""
+        if re.search(r"(?m)^ref\s*:\s*.*$", label):
+            new_label = re.sub(r"(?m)^ref\s*:\s*.*$", ref_line, label, count=1)
+        elif label.strip():
+            new_label = f"{label.rstrip()}\n{ref_line}"
+        else:
+            new_label = ref_line
+        label_knob.setValue(new_label)
+finally:
+    undo.end()
