@@ -247,7 +247,7 @@ def registerNukeAction():
                 _plugin,
                 space_mode_order=tabtabtab_prefs.prefs_singleton.get("space_mode_order"),
             ),
-            "\",
+            "ctrl+tab",
         )
 
     # Eagerly construct the popup widget so the first user invocation hits
