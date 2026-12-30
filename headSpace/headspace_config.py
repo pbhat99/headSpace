@@ -21,6 +21,7 @@ GRIZMOS_DIR = os.path.join(HEADSPACE_DIR, "GRiZMOS")
 
 GITHUB_REPO = "pbhat99/headSpace"
 GITHUB_BRANCH = "main"
+GITHUB_EXTRA_BRANCHES = ("dev",)
 HEADSPACE_VERSION_KEY = "headSpace"
 NST_GITHUB_REPO = "CreativeLyons/NukeSurvivalToolkit_publicRelease"
 NST_GITHUB_BRANCH = "master"
@@ -639,32 +640,39 @@ def _github_get_json(url, timeout=15):
         return json.loads(resp.read().decode("utf-8"))
 
 
-def fetch_github_versions(repo=GITHUB_REPO, branch=GITHUB_BRANCH, timeout=15):
-    """Fetch Nightly (latest main) and all published GitHub releases."""
-    entries = []
-
+def _make_nightly_entry(repo, branch_name, timeout=15):
     commit_data = _github_get_json(
-        f"https://api.github.com/repos/{repo}/commits/{branch}",
+        f"https://api.github.com/repos/{repo}/commits/{branch_name}",
         timeout=timeout,
     )
     sha = str(commit_data.get("sha", ""))[:7]
     commit_date = str(commit_data.get("commit", {}).get("committer", {}).get("date", ""))[:10]
-    nightly_label = f"Nightly ({branch}"
+    label = f"Nightly ({branch_name}"
     if sha or commit_date:
         details = ", ".join(p for p in (sha, commit_date) if p)
-        nightly_label += f" - {details}"
-    nightly_label += ")"
-    entries.append(
-        {
-            "id": "nightly",
-            "label": nightly_label,
-            "version": sha or "nightly",
-            "channel": "nightly",
-            "commit": sha,
-            "date": commit_date,
-            "url": f"https://github.com/{repo}/archive/refs/heads/{branch}.zip",
-        }
-    )
+        label += f" - {details}"
+    label += ")"
+    return {
+        "id": "nightly" if branch_name == GITHUB_BRANCH else f"nightly-{branch_name}",
+        "label": label,
+        "version": sha or "nightly",
+        "channel": "nightly",
+        "commit": sha,
+        "date": commit_date,
+        "url": f"https://github.com/{repo}/archive/refs/heads/{branch_name}.zip",
+    }
+
+
+def fetch_github_versions(repo=GITHUB_REPO, branch=GITHUB_BRANCH, extra_branches=None, timeout=15):
+    """Fetch Nightly branch(es) and all published GitHub releases."""
+    entries = [_make_nightly_entry(repo, branch, timeout=timeout)]
+
+    if extra_branches is None:
+        extra_branches = GITHUB_EXTRA_BRANCHES if repo == GITHUB_REPO else ()
+    for extra in extra_branches:
+        if not extra or extra == branch:
+            continue
+        entries.append(_make_nightly_entry(repo, extra, timeout=timeout))
 
     releases = _github_get_json(
         f"https://api.github.com/repos/{repo}/releases?per_page=100",
